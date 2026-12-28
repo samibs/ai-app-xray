@@ -11,7 +11,7 @@ async def main():
       if mock:await pg.add_init_script(MOCK)
       await pg.goto('file:///home/claude/app/index.html',wait_until='domcontentloaded')
       if not mock:
-        await pg.fill('#q','X');await pg.click('#go');await pg.wait_for_timeout(500);print('nosample:',await pg.inner_text('#etext'),errs);continue
+        await pg.click('label:has(#app-other)');await pg.fill('#q','X');await pg.click('#go');await pg.wait_for_timeout(500);print('nosample:',await pg.inner_text('#etext'),errs);continue
       await pg.screenshot(path='home.png',full_page=True)
       async def scan(f):
         t=time.time();await pg.set_input_files('#file',f);await pg.wait_for_selector('#busy',state='hidden',timeout=300000)
