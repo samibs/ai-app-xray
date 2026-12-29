@@ -11,7 +11,8 @@ One HTML page that investigates AI desktop apps in the browser, starting with **
 5. **Recordings** (Process Monitor on Windows, fs_usage on Mac) show what the app did, including code that was hidden or fetched later.
 6. **Proof** is the evidence text, the scanner version and SHA-256 fingerprints, so others can repeat the result.
 
-7. **Company conduct** covers what files cannot show: credit, fair access, patents, unanswered applications, and testing without notice. Each claim in a case is rated separately (confirmed, reported, not proven, goes too far, needed for fairness) and carries its own source.
+7. **Company conduct** covers what files cannot show: credit, fair access, patents, unanswered applications, and testing without notice. Each claim in a case is rated separately (confirmed, reported, not proven, goes too far, needed for fairness) and carries its own source. Each case also states where the company stands, and gives a ready letter so the company can answer first.
+8. **Quiet changes**: compare your original file with what an AI returned, to see what it removed or altered.
 
 ## Limits
 
@@ -27,7 +28,7 @@ Add a block to `CASES` in `index.html`. Every claim needs a source, the maker's 
 
 ## Tests
 
-- `tests/check_hidden.py`: nine hidden checks under invented names must be caught, and six ordinary apps must not be accused. Pass real packages as arguments to calibrate.
+- `tests/check_hidden.py`: ten hidden checks under invented names must be caught, and twelve ordinary apps must not be accused. Pass real packages as arguments to calibrate.
 - `tests/check_apps.py`: both app profiles, recognition and buttons.
-- `tests/check_conduct.py`: conduct cases, both searches and the free software check.
+- `tests/check_conduct.py`: conduct cases, letters, progress, both searches, the before-and-after comparison and the free software check.
 - `tests/check_buttons.py`: general scanner; its test packages and paths are local, so adjust them first.

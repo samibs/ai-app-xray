@@ -19,11 +19,13 @@ BAD={ # name: files
  'as hex in a script':{'main.js':'const p="'+R(9000).hex()+'";'+OPEN},
  'behind a readable header':{'model.bin':json.dumps({'v':1,'note':words(400)}).encode()+blocks(),'main.js':OPEN},
  'inside an add-on':{'x.node':ADDON+blocks()+b'\3'*5000,'main.js':OPEN},
+ 'inside compressed data':{'cache.bin':zlib.compress(('const p="'+base64.b64encode(blocks()).decode()+'";'+OPEN).encode())},
  'opened from two scripts':{'data.db':blocks(),'x.node':ADDON,**dict(FAR)},
 }
 GOOD={
  'plain chat app':{'main.js':words(9000),'icon.png':PNG,'data.json':json.dumps({'a':words(3000)})},
  'compressed data':{'main.js':'zlib.inflate(x)','cache.bin':zlib.compress(words(200000).encode(),9)},
+ **{f'compressed data {i}':{'main.js':'x','cache.bin':zlib.compress(words(60000*i).encode(),9)} for i in range(2,8)},
  'app that encrypts your notes':{'main.js':"c.createDecipheriv('aes-256-gcm',k,n)"+words(4000)},
  'common libraries':{'main.js':'WebAssembly.instantiate(x)'+' '*4000+words(100),'tree-sitter.wasm':b'\0asm\1\0\0\0'+b'\0'*3000},
  'diagnostics tool':{'main.js':"read('MachineGuid');os.networkInterfaces();spawn('tasklist')"},
