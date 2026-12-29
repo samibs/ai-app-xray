@@ -1,10 +1,19 @@
 # AI app X-ray
 
-One HTML page that inspects **Claude Desktop** and **ChatGPT desktop** in the browser. It answers a list of checks made for each app, then lists general signs (locked files, device checks, tracking, remote switches) with evidence. Files never leave the device. Other AI apps get the general checks.
+One HTML page that investigates AI desktop apps in the browser, starting with **Claude Desktop** and **ChatGPT desktop**. Files never leave the device. Open `index.html`, pick the app and follow "How do I get the folder?". "Search public reports" and "Save this report as a file" only work in the claude.ai version.
 
-Open `index.html` in a browser, pick the app and follow "How do I get the folder?". "Search public reports" and "Save this report as a file" only work in the published claude.ai version.
+## Method
 
-It shows what an app contains, not what it did or sent.
+1. **Seven rules**, judged on behaviour and not on known names: nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused.
+2. **Hidden content** is found by its bytes. Encrypted data uses all 256 byte values equally. This is tested on whole files, in 32 KB blocks, inside programs, after the end of pictures, and in text inside scripts. A file's contents must match its name.
+3. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
+4. **What changed** compares each scan with your previous scan of the same app.
+5. **Recordings** (Process Monitor on Windows, fs_usage on Mac) show what the app did, including code that was hidden or fetched later.
+6. **Proof** is the evidence text, the scanner version and SHA-256 fingerprints, so others can repeat the result.
+
+## Limits
+
+No scanner catches everything. Code can be fetched after the scan, split into small pieces or written to look innocent. A recording does not show what was inside messages. A result is a reason to ask the maker, not proof of wrongdoing and not a legal finding.
 
 ## Add another app
 
@@ -12,4 +21,6 @@ Copy a block in the `APPS` list at the top of the script in `index.html` and cha
 
 ## Tests
 
-`tests/check_apps.py` checks both app profiles, automatic recognition and every button added with them. `tests/check_buttons.py` covers the general scanner; its test packages and paths are local, so adjust them first.
+- `tests/check_hidden.py`: nine hidden checks under invented names must be caught, and six ordinary apps must not be accused. Pass real packages as arguments to calibrate.
+- `tests/check_apps.py`: both app profiles, recognition and buttons.
+- `tests/check_buttons.py`: general scanner; its test packages and paths are local, so adjust them first.

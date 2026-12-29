@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI app X-ray</title>
-<meta name="claude:search" content="A scanner for the Claude Desktop and ChatGPT desktop apps, with room for other AI apps. Pick the app, choose its file or folder and it is unpacked on your device. It then answers a list of checks made for that app and lists hidden or locked parts, device checks, tracking and remote switches in plain words, with the evidence. Also searches the web for public reports about a named AI tool, and compares two scans. Aluminium, black and orange look. Also called a privacy scanner, telemetry checker or static analyser.">
+<meta name="claude:search" content="A scanner for the Claude Desktop and ChatGPT desktop apps, with room for other AI apps. Pick the app, choose its file or folder and it is unpacked on your device. It judges seven rules by behaviour rather than known names, reads activity recordings, and lists hidden or locked parts, device checks, tracking and remote switches in plain words, with the evidence. Also searches the web for public reports about a named AI tool, and compares two scans. Aluminium, black and orange look. Also called a privacy scanner, telemetry checker or static analyser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#101113,#f1f2f4);--soft:light-dark(#4d5157,#a9adb5);--panel:light-dark(#fff,#1f2124);--line:light-dark(#c3c6cb,#3a3d42);--hot:#ff4f00;--hotink:light-dark(#b83800,#ff8a52);--mid:light-dark(#101113,#f1f2f4);--low:light-dark(#9a9ea6,#6d727a)}
@@ -24,7 +24,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <style>header{padding-top:28px;padding-bottom:22px}
 .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .box{background:var(--panel);border-radius:10px;padding:20px}#drop.over{outline:3px dashed var(--hot);outline-offset:-8px}</style>
-<header><h1>AI app X-ray</h1><p>See what Claude Desktop and ChatGPT desktop carry inside: locked files, device checks, activity recording, tracking and remote switches.</p></header>
+<header><h1>AI app X-ray</h1><p>See whether Claude Desktop or ChatGPT desktop breaks the rules: hidden parts, device checks, activity recording and tracking, whatever they are called.</p></header>
 <main>
 <style>#apps{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}#apps legend{font-weight:500;padding:0;margin-bottom:8px}#apps label{margin:0;position:relative;display:flex;align-items:center;min-height:52px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}#apps input{position:absolute;opacity:0}#apps label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}#apps label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
 .cmd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}.cmd code{flex:1 1 220px;background:var(--bg);padding:10px;border-radius:6px}</style>
@@ -37,6 +37,11 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
   <p class="small soft">Opens .apk, .vsix, .crx, .msix, .zip, .tgz and .asar. You can also drop files here.</p>
   <details><summary id="wh"></summary><div id="where"></div></details>
  </div>
+ <div class="box" id="watch"><h2>Check what it really did</h2>
+  <p>Files show what an app could do. A recording from your computer shows what it did, even if the code was hidden or fetched later. It is read on this device.</p>
+  <div class="row"><button class="main" id="picklog">Choose a recording to check</button></div><input type="file" id="logfile" accept=".csv,.txt,.log,text/csv,text/plain" hidden>
+  <details><summary>How do I record an app?</summary><div id="how"></div></details>
+ </div>
  <form class="box" id="ask"><h2>Search public reports</h2>
   <p id="ap"></p>
   <div id="qbox" style="margin-top:14px"><label for="q">Name of the AI tool</label><input type="text" id="q" maxlength="80" autocomplete="off" aria-describedby="qh"><p class="small soft" id="qh">For example Cursor, Copilot or Gemini.</p></div>
@@ -48,7 +53,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #atext h3{margin-top:18px}#atext ul{padding-left:20px;margin:8px 0;max-width:75ch}</style>
 <section id="busy" class="box" hidden aria-live="polite"><h2>Reading the app…</h2><p id="btext" class="soft"></p><div class="bar"><i id="bfill"></i></div><div class="row"><button id="cancel">Stop this scan</button></div></section>
 <section id="err" class="box" style="margin-top:16px" hidden role="alert"><h3>That did not work</h3><p id="etext"></p></section>
-<section id="answer" class="box" hidden><h2 id="atitle" tabindex="-1"></h2><div id="atext" aria-live="polite"></div><div id="asrc"></div></section>
+<section id="log" hidden style="margin-top:16px"><h2 id="ltitle" tabindex="-1"></h2><p id="lsub" class="soft"></p><div class="find" id="lfind"></div><div class="row"><button id="lcopy">Copy these results</button><button id="lclose">Close these results</button></div></section>
+<section id="answer" class="box" hidden style="margin-top:16px"><h2 id="atitle" tabindex="-1"></h2><div id="atext" aria-live="polite"></div><div id="asrc"></div></section>
 <style>
 #rhead{padding:20px 0 0}#strip{display:flex;height:120px;margin-top:20px;border-block:2px solid var(--ink);gap:1px;background:var(--bg)}
 #strip button{all:unset;cursor:pointer;background:var(--low);flex:1 1 0;min-width:2px;height:55%;align-self:flex-end}#strip button.l2{background:var(--mid);height:78%}#strip button.l3{background:var(--hot);height:100%}#strip button:focus-visible{outline:3px solid var(--hot)}
@@ -63,6 +69,9 @@ section>h2{margin-top:26px}.box>h2{margin-top:0}</style>
  <div id="strip" role="group" aria-label="Largest and flagged files in the app"></div>
  <p id="stripnote" class="small soft">Each bar is one file. Tall orange bars deserve a closer look. Press one for its name.</p>
  <div class="nums" id="nums"></div>
+ <style>#rules{background:var(--panel);border-radius:10px;padding:6px 20px;margin-bottom:16px}#rules>div{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.4fr);gap:6px 20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}#rules>div:first-child{border:0}#rules .tag{margin:0;justify-self:start}#rules b{font-weight:500}#rules a{overflow-wrap:break-word}@media(max-width:760px){#rules>div{grid-template-columns:minmax(0,1fr)}}</style>
+ <h2 style="margin-top:10px">Does it follow the rules?</h2><p class="soft" style="margin-bottom:12px">Seven rules a trustworthy app should keep. They are judged on what the files contain, not on known names, so a new trick can show up here too.</p>
+ <div id="rules"></div>
  <div id="pattern"></div>
  <div class="row" style="margin-top:0"><button class="main" id="copy">Copy this report</button><button id="save" hidden>Save this report as a file</button><button id="again">Inspect another app</button></div>
  <div id="appchecks"></div>
@@ -71,9 +80,10 @@ section>h2{margin-top:26px}.box>h2{margin-top:0}</style>
 </section>
 <section id="hist" hidden><h2>Earlier scans</h2><p class="soft">Kept only in this browser. Open one, or compare it with the scan on screen.</p><div class="find" id="hlist"></div><div class="row"><button id="clear">Delete all earlier scans</button></div></section>
 <section><h2>What this can and cannot tell you</h2>
- <p>It shows what an app contains and could do. It cannot show what the app actually did on your computer, or what was sent. A finding is a reason to ask the maker, not proof of spying. An app with no findings may still hide something in code that is scrambled or fetched later.</p>
+ <p>It shows what an app contains and could do. The files cannot show what the app actually did; a recording shows more, but not what was inside the messages it sent. A finding is a reason to ask the maker, not proof of spying. No scanner can promise to catch everything: code can be fetched later, or written to look innocent.</p>
  <div class="row"><button id="test">Test the scanner on a harmless sample</button></div>
- <p class="small soft">Builds a small dummy app here with planted signs for the app chosen above, then checks that every one is caught.</p></section>
+ <p class="small soft">Builds a small dummy app here with planted signs for the app chosen above, then checks that every one is caught.</p>
+ <p class="small soft">The rules are this app’s own. In the EU, Article 5(3) of the ePrivacy Directive generally requires consent before an app reads information from your device, unless that is strictly needed for the service you asked for. The <a href="https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf">European Data Protection Board’s guidelines</a> explain how widely it applies. A result here is not a legal finding.</p></section>
 </main>
 <footer class="small soft" style="padding-top:28px;padding-bottom:40px"><p>Known-case details come from public analyses, checked on 28 December 2026: <span id="srcs"></span>. Most are independent research that the makers have not confirmed.</p></footer>
 <p id="toast" role="status" hidden style="position:fixed;left:16px;right:16px;bottom:20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;z-index:9"></p>
@@ -83,11 +93,12 @@ section>h2{margin-top:26px}.box>h2{margin-top:0}</style>
 const APPS=[
 {id:'claude',name:'Claude Desktop',maker:'Anthropic',search:'Claude Desktop, the Windows and Mac app by Anthropic',
  match:/^claude$|claude[ -]?desktop|anthropicclaude|^@ant\/desktop/i,place:/Claude\.app\/|claude-resources|Claude_\d/,
+ proc:/^claude/i,mac_proc:'Claude "Claude Helper"',
  win:['Open PowerShell on the computer that has Claude, paste this, and press Enter. It makes a copy called claude-resources in your user folder. If Windows refuses, open PowerShell as administrator.','Get-AppxPackage -Name Claude | % { Copy-Item "$($_.InstallLocation)\\app\\resources" "$HOME\\claude-resources" -Recurse -Force }'],
  mac:['Open Terminal, paste this, and press Enter. It makes a copy called claude-resources in your home folder.','ditto /Applications/Claude.app/Contents/Resources ~/claude-resources'],
  versions:{'20.3155.1':'Researchers report that this version contains Umber Finch. Update the app.','19.39161.4':'Researchers report that this version contains Umber Finch. Update the app.','19.39161.7':'Researchers report that this version contains Umber Finch. Update the app.','20.3155.2':'Researchers report that Umber Finch was removed from this version.','19.39161.8':'Researchers report that Umber Finch was removed from this version.'},
  checks:[
- ['umber',3,/umber-?finch|umberFinchAsk/gi,'native.umberFinchAsk()','Hidden device check (“Umber Finch”)','An encrypted program that could read hardware IDs, security settings and network details. Anthropic confirmed a test on some accounts to catch resold access and says it is off. Researchers found no sign that it read chats or typed text. On 28 December, Homebrew, WinGet and the company-install package were still reported to offer older versions.'],
+ ['umber',3,/umber-?finch|umberFinchAsk/gi,'native.umberFinchAsk()','Hidden device check (“Umber Finch”)','An encrypted program that could read hardware IDs, security settings and network details. Anthropic says it was a test against resold accounts that ran from 15 to 27 December on fewer than 10% of personal accounts, is off, and that the data is being deleted. Researchers found no sign that it read chats or typed text. On 28 December, Homebrew, WinGet and the company-install package were still reported to offer older versions.'],
  ['ticket',3,/device_check_token/g,"post('/device_check_token')",'Asks Anthropic’s servers to approve this device','The request that fetched the key and the list of checks for Umber Finch.'],
  ['installid',2,/\bant-did\b/g,"read('ant-did')",'Gives this installation its own ID','A stored number that lets Anthropic recognise the same installation again.'],
  ['usage',2,/event_logging/g,"post('/api/event_logging/v2/batch')",'Sends usage records to Anthropic','Records of what is used in the app. Researchers say refusing usage statistics does not stop every report.'],
@@ -96,6 +107,7 @@ const APPS=[
  sources:[['LiteLoaderCC on Claude Desktop','https://github.com/LiteLoaderCC/claude-risk-control-report'],['WindowsForum on Umber Finch','https://windowsforum.com/news/anthropic-disables-umber-finch-device-checks-removes-module-from-claude-desktop.458829/'],['Zerotb on which versions still had it','https://www.zerotb.ai/blogs/claude-desktop-umber-finch-device-check-soc-2/']]},
 {id:'chatgpt',name:'ChatGPT desktop',maker:'OpenAI',search:'the ChatGPT desktop app for Windows and Mac by OpenAI (it now also contains Codex)',
  match:/chatgpt|^codex$|openai[-. ]?codex[-. ]?(?:electron|desktop|app)|^openai\.(?:codex|chatgpt)/i,place:/ChatGPT\.app\/|Codex\.app\/|chatgpt-resources|OpenAI\.(?:ChatGPT|Codex)/,
+ proc:/^(chatgpt|codex)/i,mac_proc:'ChatGPT "ChatGPT Helper"',
  win:['Open PowerShell on the computer that has ChatGPT, paste this, and press Enter. It makes copies whose names start with chatgpt-resources in your user folder. If Windows refuses, open PowerShell as administrator.','Get-AppxPackage -Name OpenAI.* | % { Copy-Item "$($_.InstallLocation)\\app\\resources" "$HOME\\chatgpt-resources-$($_.Name)" -Recurse -Force }'],
  mac:['Open Terminal, paste this, and press Enter. It makes a copy called chatgpt-resources in your home folder.','ditto /Applications/ChatGPT.app/Contents/Resources ~/chatgpt-resources'],
  versions:{},
@@ -111,30 +123,46 @@ const APPS=[
  sources:[['MemoryPlugin on Computer History','https://blog.memoryplugin.com/chatgpt-computer-history/'],['The Register on Chronicle','https://www.theregister.com/software/2026/04/22/openai-now-lets-you-screenshot-your-privacy-in-the-foot/5225717'],['AY Automate on Skydive','https://www.ayautomate.com/blog/openai-skydive'],['reddpy on ChatGPT desktop','https://github.com/reddpy/chatgpt-app-analysis']]},
 {id:'other',name:'Another AI app',maker:'',checks:[],versions:{},sources:[]}];
 // Scanner. Runs inside a worker so the page stays responsive.
+const VERSION='3.0 (29 December 2026)';
 function engine(){
  const RULES=[
   ['known',3,/umber-?finch|umberFinchAsk/gi],
-  ['hardware',2,/MachineGuid|IOPlatformUUID|IOPlatformSerialNumber|node-machine-id|Tbsi_GetDeviceInfo|PCP_EKPUB|PCP_SRKPUB|\/etc\/machine-id|wmic csproduct|SMBiosData|Win32_ComputerSystemProduct|getMediaDrmUniqueId|device_check_token/g],
-  ['defences',2,/CheckRemoteDebuggerPresent|AntiVirusProduct|SecureBootEnabled|UEFISecureBootEnabled|Win32_EncryptableVolume|VBoxGuest|VBoxService|vmtoolsd|SbieDll|frida-(?:server|agent|gadget)|csrutil status|fdesetup status/g],
+  ['hardware',2,/MachineGuid|IOPlatformUUID|IOPlatformSerialNumber|node-machine-id|Tbsi_GetDeviceInfo|PCP_EKPUB|PCP_SRKPUB|\/etc\/machine-id|wmic csproduct|SMBiosData|Win32_ComputerSystemProduct|getMediaDrmUniqueId|device_check_token|GetSystemFirmwareTable|HwProfileGuid|SQMClient|DigitalProductId|Win32_(?:BIOS|BaseBoard|DiskDrive)|ro\.serialno/g],
+  ['defences',2,/CheckRemoteDebuggerPresent|AntiVirusProduct|SecureBootEnabled|UEFISecureBootEnabled|Win32_EncryptableVolume|VBoxGuest|VBoxService|vmtoolsd|SbieDll|frida-(?:server|agent|gadget)|csrutil status|fdesetup status|SecurityCenter2|WscGetSecurityProviderHealth|IsTamperProtected|Win32_DeviceGuard|MinHook|EasyHook|manage-bde|Get-MpComputerStatus/g],
   ['activity',2,/GetAsyncKeyState|SetWindowsHookEx[AW]?|CGEventTapCreate|CGEventSourceCounterForEventType|GetLastInputInfo|uiohook|iohook|getSystemIdleTime|GetRawInputData/g],
   ['screen',2,/desktopCapturer|CGWindowListCreateImage|SCScreenshotManager|clipboard\.readText\(|GetForegroundWindow|NSWorkspaceDidActivateApplication|active-win\b/g],
-  ['network',2,/GetExtendedTcpTable|drivers[\\\/]+etc[\\\/]+hosts|GetAdaptersAddresses|\.networkInterfaces\(\)|\bnetstat -|\blsof -i/g],
-  ['programs',2,/CurrentVersion\\+Uninstall|CreateToolhelp32Snapshot|NtQuerySystemInformation|\btasklist(?:\.exe)?\b|\bps -?a?ux\b|system_profiler|getInstalledPackages|getInstalledApplications/g],
+  ['network',2,/GetExtendedTcpTable|drivers[\\\/]+etc[\\\/]+hosts|GetAdaptersAddresses|\.networkInterfaces\(\)|\bnetstat -|\blsof -i|GetTcpTable|GetIpNetTable|WlanEnumInterfaces|CWWiFiClient/g],
+  ['programs',2,/CurrentVersion\\+Uninstall|CreateToolhelp32Snapshot|NtQuerySystemInformation|\btasklist(?:\.exe)?\b|\bps -?a?ux\b|system_profiler|getInstalledPackages|getInstalledApplications|EnumProcessModules|K32EnumProcesses|EnumServicesStatus|Win32_Process\b/g],
   ['secrets',2,/Chrome[\\\/]+User Data|Login Data\b|cookies\.sqlite|\.ssh[\\\/]+id_|\.aws[\\\/]+credentials/g],
   ['switches',2,/growthbook|launchdarkly|statsig|firebaseremoteconfig|remoteconfig\.googleapis|optimizely|getFeatureFlag|\/api\/desktop\/features/gi],
   ['tracking',2,/\bposthog|mixpanel|api2?\.amplitude\.com|segment\.(?:io|com)\/v1|ingest\.(?:[a-z]+\.)?sentry\.io|datadoghq\.com|google-analytics\.com|googletagmanager|siftscience|appsflyer|adjust\.com|bugsnag|event_logging|play\.googleapis\.com\/log/gi],
   ['commands',1,/child_process|CreateProcess[AW]\b|posix_spawnp?\b/g],
   ['off',0,/\b(?:[A-Z][A-Z0-9]*_)*(?:DISABLE|NO|OPT_OUT)_(?:[A-Z0-9]+_)*(?:TELEMETRY|TRACKING|ANALYTICS|NONESSENTIAL_TRAFFIC|ERROR_REPORTING|USAGE_STATISTICS)\b|\bDO_NOT_TRACK\b|\b[A-Z]+(?:_[A-Z]+)*_TELEMETRY_(?:ENABLED|DISABLED|OPTOUT|OPT_OUT)\b/g]
  ];
- const LEVEL={locked:3,unlock:3,wasm:2,native:1};for(const r of RULES)LEVEL[r[0]]=r[1];
+ const LEVEL={locked:3,unlock:3,misname:3,blob:3,mangled:3,profile:3,wasmx:2,odd:2,section:2,fetchrun:2,wasm:1,native:1};for(const r of RULES)LEVEL[r[0]]=r[1];
  const MEDIA=/\.(png|jpe?g|gif|webp|avif|ico|icns|svg|woff2?|ttf|otf|eot|mp[34]|m4a|ogg|opus|wav|webm|mov|pdf|br|zst|gz|xz|7z|lz4|bz2|cab|car|heic|riv|onnx|gguf|safetensors|tflite|jsc)$/i;
+ // what a file must start with for its name to be true
+ const ftyp=h=>h.slice(4,8)==='ftyp',riff=h=>/^RIFF/.test(h),font=h=>/^(\0\x01\0\0|true|OTTO|ttcf|wOFF|wOF2)/.test(h);
+ const TRUE={png:h=>h.startsWith('\x89PNG'),jpg:h=>h.startsWith('\xff\xd8'),jpeg:h=>h.startsWith('\xff\xd8'),gif:h=>/^GIF8/.test(h),webp:riff,wav:riff,ico:h=>/^\0\0[\x01\x02]\0/.test(h),icns:h=>/^icns/.test(h),woff:font,woff2:font,ttf:font,otf:font,eot:h=>h.slice(34,36)==='LP',mp4:ftyp,m4a:ftyp,mov:ftyp,heic:ftyp,avif:ftyp,mp3:h=>/^(ID3|\xff[\xe0-\xff])/.test(h),ogg:h=>/^OggS/.test(h),opus:h=>/^OggS/.test(h),webm:h=>/^\x1aE\xdf\xa3/.test(h),pdf:h=>/^%PDF/.test(h),car:h=>/^BOMStore/.test(h),zst:h=>/^\x28\xb5\x2f\xfd/.test(h),gz:h=>/^\x1f\x8b/.test(h),xz:h=>/^\xfd7zXZ/.test(h),'7z':h=>/^7z\xbc\xaf/.test(h),bz2:h=>/^BZh/.test(h),cab:h=>/^MSCF/.test(h),lz4:h=>/^\x04\x22\x4d\x18/.test(h)};
+ for(const t of['js','mjs','cjs','json','css','html','txt','md','map','xml','svg','yml','yaml','ts','plist','strings'])TRUE[t]=()=>false;
+ const SEALED=/^(\x89PNG|\xff\xd8|GIF8|RIFF|wOF|OggS|ID3|%PDF|7z\xbc|BZh|PK\x03\x04|\x1f\x8b|\x28\xb5\x2f\xfd|\xfd7zXZ|MSCF|Cr24|BOMStore|\x04\x22\x4d\x18|\x1aE\xdf\xa3|Rar!|xar!|icns)/;
+ const PLAIN=/^(\0asm|bplist|SQLite format|dex\n|\x02\0\x0c\0|\x03\0\x08\0|\0\0[\x01\x02]\0|ustar)/;
+ const USUAL=/(^|\/)(icudtl\.dat|snapshot_blob\.bin|v8_context_snapshot[^\/]*|resources\.pri|\.ds_store|coderesources)$|\.(pak|asar|nib|car|mo|pyc|class|lib|a|o|pdb|cat|p7x|p7s|der|cer|crt|traineddata|onnx|gguf|safetensors|tflite|ggml|tiktoken|icc|lottie|riv|dll|exe|so|dylib|node|wasm|scpt|storyboardc|metallib|lproj|cur|br|jsc|ttf|otf|eot|arrow|sqlite|db)$/i;
+ const KNOWNWASM=/tree.?sitter|tiktoken|yoga|resvg|onig|sqlite|sql-wasm|lz4|llhttp|undici|onnx|ort-|sharp|canvaskit|mermaid|graphviz|ffmpeg|esbuild|swc|rollup|pdfium|openjpeg|jbig2|quickjs|qcms|argon2|blake|xxhash|hash-wasm|brotli|zstd|shiki|rapier|webp|avif|squoosh|loro|automerge|lexer|source-map|mappings|libsodium|tokenizer|draco|basis|hunspell|typst|photon|bash|sherpa|vad|rnnoise/i;
+ // evenness: truly encrypted bytes use all 256 values equally, compressed or normal data do not
+ const chi=u=>{const h=new Float64Array(256);for(let i=0;i<u.length;i++)h[u[i]]++;const e=u.length/256;let c=0;for(const x of h)c+=(x-e)**2/e;return c};
+ const BL=32768,even=u=>{const a=[];for(let o=0;o+BL<=u.length;o+=BL)a.push(chi(u.subarray(o,o+BL))<340);return a};
+ const decode=(s,hex)=>{if(hex){const u=new Uint8Array(Math.min(s.length>>1,49152));for(let i=0;i<u.length;i++)u[i]=parseInt(s.substr(i*2,2),16);return u}const b=atob(s.slice(0,Math.min(65536,s.length)&~3).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
  const DOC=/\.(md|map|d\.[cm]?ts|markdown|rst)$|(^|\/)(licen[cs]es?|notice|changelog|authors|third.?party)[^\/]*$/i;
  const NOISE=/(^|\.)(w3\.org|schema\.org|example\.(com|org|net)|json-schema\.org|mozilla\.org|whatwg\.org|ietf\.org|npmjs\.(com|org)|nodejs\.org|wikipedia\.org|stackoverflow\.com|reactjs\.org|react\.dev|openxmlformats\.org|purl\.org|apache\.org|opensource\.org|unicode\.org|ecma-international\.org|digicert\.com|adobe\.com|xmlsoap\.org|chromium\.org|crbug\.com|test|local|localhost|invalid|example)$/i;
  const latin=new TextDecoder('latin1');
+ // the browser's latin1 decoder alters bytes 80 to 9f, so file starts are read one byte at a time
+ const start=u=>String.fromCharCode(...u);
  const bytes=async(b,a,z)=>new Uint8Array(await b.slice(a,z).arrayBuffer());
  const clean=s=>s.replace(/[^\x20-\x7e]+/g,' ').trim();
  const CAP=700*1048576;
  async function limited(stream){let n=0;const parts=[],r=stream.getReader();for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>CAP){r.cancel();throw Error('larger than 700 MB when unpacked')}parts.push(value)}return new Blob(parts)}
+ const sha=async b=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}};
  const unzip=(b,kind)=>limited(b.stream().pipeThrough(new DecompressionStream(kind)));
  function wasmImports(u,at){ // names of the outside functions a WebAssembly program asks for
   let p=at+8;const out=[];
@@ -143,7 +171,7 @@ function engine(){
   try{while(p<u.length){const id=u[p++],len=leb(),end=p+len;if(id>13)break;if(id===2){let n=leb();while(n--){const m=str(),f=str(),k=u[p++];if(k===0)leb();else if(k===1){p++;const fl=leb();leb();if(fl&1)leb()}else if(k===2){const fl=leb();leb();if(fl&1)leb()}else if(k===3)p+=2;else throw 0;if(k===0)out.push(clean(m+'.'+f))}return out}p=end}}catch(e){}
   return out}
  return async function scan(inputs,tick){
-  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null};let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
+  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[]};let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
   const report=path=>{const t=Date.now();if(t-last>120){last=t;tick({path,files:R.files,part:Math.min(.99,doneBytes/total)})}};
   const add=(id,path,text,n,engineFile)=>{const f=R.found[id]??={id,n:0,files:0,ev:[],own:0,_p:new Set};f.n+=n;if(!f._p.has(path)){f._p.add(path);f.files++;if(!engineFile)f.own++}if(f.ev.length<12&&f.ev.filter(e=>e.path===path).length<3)f.ev.push({path,text:clean(text).slice(0,260),eng:!!engineFile})};
   const see=(key,path,text,n)=>{const c=R.checks[key]??={n:0,ev:[],_p:new Set};c.n+=n;c._p.add(path);if(c.ev.length<5&&!c.ev.some(e=>e.path===path))c.ev.push({path,text:clean(text).slice(0,260)})};
@@ -162,7 +190,7 @@ function engine(){
    return null}
   async function leaf(path,b,head){
    R.files++;R.bytes+=b.size;report(path);
-   const base=path.split('/').pop(),hs=latin.decode(head),isExe=/^MZ|^\x7fELF/.test(hs)||(head[0]===0xcf&&head[1]===0xfa&&head[2]===0xed)||(head[0]===0xca&&head[1]===0xfe&&head[2]===0xba&&head[3]===0xbe);
+   const base=path.split('/').pop(),hs=start(head),isExe=/^MZ|^\x7fELF/.test(hs)||(head[0]===0xcf&&head[1]===0xfa&&head[2]===0xed)||(head[0]===0xca&&head[1]===0xfe&&head[2]===0xba&&head[3]===0xbe);
    let hot=0;const mark=(id,eng)=>{const l=eng?1:LEVEL[id];if(l>hot)hot=l};
    if(base==='package.json'&&b.size<2e6){const d=path.split('/').length;if(!/node_modules\//.test(path)&&(!R.pkg||d<R.pkg.d)){try{const j=JSON.parse(await b.text());if(j.name&&j.version)R.pkg={d,name:String(j.productName||j.displayName||j.name).slice(0,80),version:String(j.version).slice(0,40)};const o=Object.entries(j.optionalDependencies||{}).filter(x=>/win32|darwin|linux/.test(x[0]+x[1]));if(d<=3&&o.length)shut(path,'The main program comes in separate packages that are not in this file. To check it, get the one for your computer with npm pack, for example: '+(String(o[0][1]).startsWith('npm:')?o[0][1].slice(4):o[0][0]+'@'+o[0][1]))}catch(e){}}}
    if(/^AndroidManifest\.xml$|^AppxManifest\.xml$/.test(base)&&!R.pkg){const s=latin.decode(await bytes(b,0,200000));const m=/<Identity[^>]*\bName="([^"]+)"/.exec(s),v=/<Identity[^>]*\bVersion="([^"]+)"/.exec(s);if(m)R.pkg={d:9,name:m[1],version:v?v[1]:''}}
@@ -170,28 +198,49 @@ function engine(){
    for(const[key,lv,re]of CHECKS){re.lastIndex=0;if(re.test(base)){see(key,path,'File name: '+base,1);if(lv>hot)hot=lv}}
    if(/umber-?finch/i.test(base)){add('known',path,'File name: '+base,1);mark('known')}
    if(/\.node$/i.test(base)){add('native',path,'Add-on file: '+base,1);mark('native')}
-   const media=MEDIA.test(base)||/^(\x89PNG|\xff\xd8|GIF8|RIFF|wOF|OggS|ID3|%PDF|7z\xbc|BZh)/.test(hs)||(head[0]===0x28&&head[1]===0xb5&&head[2]===0x2f&&head[3]===0xfd)||hs.slice(4,8)==='ftyp';
-   if(b.size>=4096&&!media&&!isExe){const u=await bytes(b,0,8388608),h=new Float64Array(256);for(let i=0;i<u.length;i++)h[u[i]]++;const e=u.length/256;let c=0;for(const x of h)c+=(x-e)**2/e;if(c<400){add('locked',path,Math.round(b.size/1024)+' KB of evenly scrambled bytes with no recognised file type',1);mark('locked')}}
+   const ext=(/\.([a-z0-9]+)$/i.exec(base)||[])[1]?.toLowerCase(),sealed=SEALED.test(hs)||ftyp(hs);let note='',listed=isExe||hs.startsWith('\0asm');
+   const flag=(id,text)=>{add(id,path,text,1,eng);mark(id,eng);listed=true};
+   const kb=Math.max(1,Math.round(b.size/1024))+' KB';
+   if(b.size>=2048&&!isExe&&!sealed&&!PLAIN.test(hs)){
+    const u=await bytes(b,0,8388608),e=even(u),mix=chi(u)<400||(e.length>1&&e.filter(Boolean).length/e.length>=.8);let odd=0;const n=Math.min(u.length,4096);for(let i=0;i<n;i++)if(u[i]===0||(u[i]<9)||(u[i]>13&&u[i]<32&&u[i]!==27))odd++;
+    if(mix){if(TRUE[ext]&&!TRUE[ext](hs))flag('misname',`Named as .${ext}, but it holds ${kb} of scrambled bytes`);else if(ext==='br')shut(path,'Compressed with a method (Brotli) that this scanner cannot open.');else if(!/^(onnx|gguf|safetensors|tflite|ggml)$/.test(ext||''))flag('locked',`${kb} of evenly scrambled bytes with no recognised file type`)}
+    else if(odd/n>.02&&!/^(\xff\xfe|\xfe\xff)/.test(hs)&&!USUAL.test(path)&&!(TRUE[ext]&&TRUE[ext](hs)))flag('odd',`${kb}, starts with: ${[...head.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join(' ')}`)}
+   if(TRUE[ext]&&(isExe||hs.startsWith('\0asm')))flag('misname',`Named as .${ext}, but it is a program`);
+   if(ext==='jsc')flag('mangled','Program code stored in compiled form, so it cannot be read');
+   if(hs.startsWith('\x89PNG')&&b.size<5e7){const t=latin.decode(await bytes(b,0,b.size)),p=t.lastIndexOf('IEND');if(p>0&&t.length-p-8>1024)flag('misname',`${Math.round((t.length-p-8)/1024)} KB of extra data hidden after the end of the picture`)}
+   if(isExe&&!eng&&b.size>131072&&b.size<6e7){const e=even(await bytes(b,0,b.size));let run=0,best=0;for(const x of e){run=x?run+1:0;if(run>best)best=run}if(best>=4)flag('section',`About ${best*32} KB of evenly scrambled bytes inside this program`)}
+   const media=sealed||(MEDIA.test(base)&&ext!=='svg');
    if(isExe&&b.size>1e6){let hi=0;const N=40;for(let i=0;i<N;i++){const o=Math.floor(b.size*.03+(b.size*.94-65536)*i/(N-1)),u=await bytes(b,o,o+65536),h=new Float64Array(256);for(const x of u)h[x]++;let s=0;for(const x of h)if(x)s-=x/u.length*Math.log2(x/u.length);if(s>7.9)hi++}if(hi/N>.6)shut(path,'This installer keeps its contents compressed. Install the app, then inspect its installed folder.')}
    if(!media&&!DOC.test(path)){
     const STEP=8388608;let sawE=0,sawC=0,sawB=0;const hits=[];
     for(let o=0;o<b.size;o+=STEP){
      const u=await bytes(b,Math.max(0,o-512),o+STEP);let t=latin.decode(u);const bin=isExe||t.slice(0,4096).includes('\0');
-     let at=bin?t.indexOf('\0asm\x01\0\0\0'):-1,k=0;while(at>=0&&k<20){k++;const im=wasmImports(u,at);hits.push(['wasm',(at===0&&o===0?'WebAssembly program':'WebAssembly program tucked inside this file')+(im.length?'. Asks the app for: '+im.slice(0,10).join(', '):''),1]);at=t.indexOf('\0asm\x01\0\0\0',at+8)}
+     let at=bin?t.indexOf('\0asm\x01\0\0\0'):-1,k=0;while(at>=0&&k<20){k++;const im=wasmImports(u,at);const lib=KNOWNWASM.test(path);hits.push([lib?'wasm':'wasmx',(at===0&&o===0?'WebAssembly program':'WebAssembly program tucked inside this file')+(im.length?'. Asks the app for: '+im.slice(0,10).join(', '):''),1]);at=t.indexOf('\0asm\x01\0\0\0',at+8)}
      if(!bin&&t.includes('AGFzbQEAAA'))hits.push(['wasm','WebAssembly program stored as text inside this script',1]);
      if(bin){const w=t.match(/(?:[\x20-\x7e]\0){6,}/g);if(w)t+='\n'+w.join('\n').replace(/\0/g,'');if(!sawE)sawE=t.includes('Electron/');if(!sawC)sawC=t.includes('Chromium');if(!sawB)sawB=/\bBun v\d|NODE_SEA_BLOB/.test(t)}
+     if(!bin){
+      for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z)||/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360)continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
+      const ob=t.match(/\b_0x[0-9a-f]{4,6}\b/g);if(ob&&ob.length>=30)hits.push(['mangled',`${ob.length} scrambled names such as ${[...new Set(ob)].slice(0,4).join(', ')}`,1])}
      for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
       if(n&&id!=='off')first.forEach((s,i)=>hits.push([id,s,i?0:n]))}
      for(const[key,lv,re]of CHECKS){re.lastIndex=0;const m=re.exec(t);if(m){see(key,path,t.slice(Math.max(0,m.index-70),m.index+m[0].length+90),1);if(!eng&&lv>hot)hot=lv}}
-     if(!bin){const run=[...t.matchAll(/WebAssembly\.(?:instantiate|compile|Module)|new Function\(|\brunIn(?:This|New)?Context\(|process\.dlopen\(/g)].map(m=>m.index);if(run.length){let n=0,s='',j=0;for(const m of t.matchAll(/createDecipheriv|subtle\.decrypt|aes-256-gcm|AES-GCM/g)){while(j<run.length&&run[j]<m.index-3000)j++;if(j<run.length&&run[j]<m.index+3000){n++;s||=t.slice(Math.max(0,m.index-60),m.index+110)+' … '+t.slice(run[j],run[j]+90)}}if(n)hits.push(['unlock',s,n])}}
+     if(!bin){
+      const at=re=>[...t.matchAll(re)].map(m=>m.index),run=at(/WebAssembly\.(?:instantiate|compile|Module)|new Function\(|\brunIn(?:This|New)?Context\(|process\.dlopen\(|new (?:\w+\.)?Script\(|SourceTextModule\(/g),hard=run.filter(i=>!t.startsWith('new Function(',i)),dec=at(/createDecipher(?:iv)?\b|subtle\.decrypt|aes-(?:128|256)-(?:gcm|ctr|cbc)|AES-GCM|chacha20/gi),net=at(/\bfetch\(|\bnet\.request\(|\bhttps?\.(?:get|request)\(|\baxios[.(]/g);
+      if(dec.length)R.sig.decrypt=1;if(hard.length)R.sig.run=1;
+      const near=(a,b,d)=>{let j=0,n=0,s='';for(const x of a){while(j<b.length&&b[j]<x-d)j++;if(j<b.length&&b[j]<x+d){n++;s||=t.slice(Math.max(0,x-60),x+110)+' … '+t.slice(b[j],b[j]+90)}}return n?[s,n]:0};
+      const u=near(dec,run,3000),f=near(net,hard,1200);if(u)hits.push(['unlock',...u]);if(f)hits.push(['fetchrun',...f])}
      for(const m of t.matchAll(/\b(?:https?|wss?):\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,18})(?![a-z0-9.-])/gi)){const h=m[1].toLowerCase();if(!NOISE.test(h)){if(R.hosts[h])R.hosts[h]++;else if(Object.keys(R.hosts).length<1500)R.hosts[h]=1}}
      if(b.size>STEP)report(path)}
     if(isExe&&b.size>3e7&&sawE&&sawC&&!sawB)eng=true;
-    for(const[id,s,n]of hits){add(id,path,s,n,eng);mark(id,eng)}}
+    const kinds=new Set(hits.map(h=>h[0]).filter(i=>/^(hardware|defences|network|programs|activity)$/.test(i)));
+    if(kinds.size>=3&&!eng&&b.size<2e7&&kinds.has('hardware')&&kinds.has('defences'))hits.push(['profile','This one file covers: '+[...kinds].map(k=>({hardware:'hardware IDs',defences:'security setup',network:'network',programs:'running programs',activity:'input or idle time'})[k]).join(', '),1]);
+    for(const[id,s,n]of hits){add(id,path,s,n,eng);mark(id,eng);if(/^(wasmx|blob|mangled|profile)$/.test(id))listed=true}}
+   if(hot===3&&!eng&&b.size<1e8&&R.sha.length<60){const h=await sha(b);if(h)R.sha.push([path,h])}
+   if(listed&&!eng&&R.inv.length<1200)R.inv.push([path.split('/').slice(1).join('/')||base,b.size,hot]);
    R.map.push({p:path,s:b.size,l:hot});if(R.map.length>4000){R.map.sort((a,b)=>b.l-a.l||b.s-a.s);R.map.length=1500}
   }
   async function walk(path,b,depth){
-   if(!b.size)return;const head=await bytes(b,0,520),hs=latin.decode(head),dv=new DataView(head.buffer);
+   if(!b.size)return;const head=await bytes(b,0,520),hs=start(head),dv=new DataView(head.buffer);
    if(depth<5){
     if(head.length>=20&&dv.getUint32(0,true)===4&&hs.slice(16,40).includes('"files"')){
      const jl=dv.getUint32(12,true),base=8+dv.getUint32(4,true);let j;try{j=JSON.parse(new TextDecoder().decode(await bytes(b,16,16+jl)))}catch(e){shut(path,'The app archive is damaged.');return leaf(path,b,head)}
@@ -206,6 +255,7 @@ function engine(){
    if(b.size>512&&latin.decode(await bytes(b,b.size-512,b.size-508))==='koly'){shut(path,'This is a Mac disk image. Open it, then drop the app’s Contents/Resources folder here.');R.files++;R.bytes+=b.size;R.map.push({p:path,s:b.size,l:0});return}
    if(/^(7z\xbc\xaf|\xfd7zXZ|!<arch>|Rar!|\xed\xab\xee\xdb|MSCF|\xd0\xcf\x11\xe0)/.test(hs)&&!/\.(lib|a)$/i.test(path))shut(path,'This package type cannot be opened here. Install the app, then inspect its installed folder.');
    return leaf(path,b,head)}
+  if(inputs.length===1&&inputs[0].blob.size<5e8){const h=await sha(inputs[0].blob);if(h)R.sha.push([inputs[0].path+' (the file you chose)',h])}
   let sum=0;for(const i of inputs){doneBytes=sum;try{await walk(i.path,i.blob,0)}catch(e){shut(i.path,'Could not be read: '+(e.message||'unknown reason')+'.')}sum+=i.blob.size;doneBytes=sum}
   R.found=Object.values(R.found).map(f=>({id:f.id,n:f.n,files:f.files,level:f.own?LEVEL[f.id]:1,engine:!f.own,ev:f.ev}));
   // the mass-produced add-on finding is background unless it sits beside others
@@ -220,8 +270,16 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const T={
 known:['Matches a known hidden check (“Umber Finch”)','This app contains names from the encrypted device check found in Claude Desktop in December 2026. Researchers say it could read hardware IDs, security settings and network details. They found no sign it read chats or typed text.','Anthropic confirmed a test on some accounts to catch resold access, and says it is switched off. Reports say versions 20.3155.2 and 19.39161.8 no longer include it, so update. Having the file does not prove it ran for you.'],
 locked:['A locked file with unreadable contents','This file is scrambled from start to end, so nobody can see what it does without a key. Only its maker knows.','It can be a protected AI model, licence data or an unusual compressed format.'],
+misname:['A file that is not what its name says','It is labelled as a picture, font or script, but holds scrambled data or a program. That is a classic way to hide something.','Rarely, a build tool saves compressed data under a wrong name.'],
+blob:['Scrambled data tucked inside a script','A long block of unreadable data is written into the code as text. It could be anything, including a locked program.','It can be compressed data, a certificate bundle or a test file.'],
+mangled:['Code made unreadable on purpose','The names or the whole program were disguised so that people cannot follow it.','Some makers do this to stop copying. Ordinary shortening of code is not counted here.'],
+profile:['One file gathers many details about your computer','The same file can read hardware IDs, your security setup and at least one more thing, such as network or running programs. Together they identify a computer.','System libraries for diagnostics or licences can look like this.'],
+wasmx:['A mini-program that nobody can identify by name','It is compiled (WebAssembly), hard to read, and not named after a common library. The evidence lists what it asks the app for, when visible.','It may be the maker’s own code for speed. Ask what it does.'],
+odd:['Files of an unknown kind','These are not text, pictures, fonts or any common format this scanner knows.','Many apps use private formats for models, caches or settings.'],
+section:['A scrambled section inside a program file','Part of this program cannot be read without a key.','Often compressed resources. More serious when the app also contains code to unlock things.'],
+fetchrun:['May download code and run it','Code that fetches from the internet sits next to code that starts programs. What runs could differ from what you installed.','Often just loads the app’s own files. Read the evidence.'],
 unlock:['Unlocks scrambled content close to code that runs','The same stretch of code can decrypt something and start a program. That is how hidden features are switched on later.','Large scripts bundle many libraries together, so the two may be unrelated. Read the evidence.'],
-wasm:['Contains compiled mini-programs (WebAssembly)','These are small programs that are hard to read by eye. The evidence lists what each one asks the app to do for it, when that is visible.','Very common for fast work such as counting tokens, reading code or handling images.'],
+wasm:['Contains common compiled mini-programs (WebAssembly)','These are small programs that are hard to read by eye. These carry the names of well-known libraries, which is a hint and not proof.','Very common for fast work such as counting tokens, reading code or handling images.'],
 hardware:['Can read an ID that is unique to your computer','A hardware or system ID lets the maker recognise your machine even after you reinstall or change account.','Often used for licences, fraud checks and counting installs.'],
 defences:['Checks your security setup or looks for analysts','It can look at antivirus, disk encryption, virtual machines or debugging tools.','Used against fraud and cheating, and by libraries that adapt to virtual machines.'],
 activity:['Can notice keyboard or mouse activity','It has access to functions that watch input or measure how long you have been idle.','Needed for global shortcuts, voice hotkeys and “away” status. It does not prove typed text is recorded.'],
@@ -242,7 +300,9 @@ function setApp(id){app=APPS.find(a=>a.id===id)||APPS[0];$('app-'+app.id).checke
  const o=app.id==='other';$('ih').textContent=o?'Inspect the app itself':'Inspect '+app.name;$('wh').textContent=o?'Where do I find an app’s file?':`How do I get the ${app.name} folder?`;
  $('qbox').hidden=!o;$('ap').textContent=o?'No file at hand? Claude searches the web for what others have found in a tool.':`No computer at hand? Claude searches the web for what others have found in ${app.name}.`;
  const cmd=(h,x)=>`<p><b>${h}.</b> ${x[0]}</p><div class="cmd"><code>${esc(x[1])}</code><button type="button" data-copy="${esc(x[1])}" aria-label="Copy the ${h} command">Copy the command</button></div>`;
- $('where').innerHTML=o?OTHER.map(w=>`<p><b>${w[0]}.</b> ${w[1]}</p>`).join(''):`<p>Do this on the computer where the app is installed, and open this page there.</p>`+cmd('Windows',app.win)+cmd('Mac',app.mac)+'<p>Then press “Choose a folder to inspect”, or drop the copied folder here. Delete the copy when you are done.</p>'}
+ $('where').innerHTML=o?OTHER.map(w=>`<p><b>${w[0]}.</b> ${w[1]}</p>`).join(''):`<p>Do this on the computer where the app is installed, and open this page there.</p>`+cmd('Windows',app.win)+cmd('Mac',app.mac)+'<p>Then press “Choose a folder to inspect”, or drop the copied folder here. Delete the copy when you are done.</p>';
+ const mc=`sudo fs_usage -w -t 300 -f filesys ${app.mac_proc||'"App name"'} > ~/app-recording.txt`,nm=o?'the app':app.name;
+ $('how').innerHTML=`<p><b>Windows.</b> Get <a href="https://learn.microsoft.com/sysinternals/downloads/procmon">Process Monitor</a>, Microsoft’s free tool, and start it. Then open ${nm}, sign in and use it for five minutes. In Process Monitor choose File, Save, pick the CSV format, and choose that file here.</p>${cmd('Mac',['Open Terminal, paste this and enter your Mac password. Then open '+nm+' and use it. After five minutes, choose app-recording.txt from your home folder here. A Mac recording covers files only.',mc])}<p>The recording can contain names of your own files. Delete it when you are done.</p>`}
 $('apps').onchange=e=>setApp(e.target.value);
 // which app was scanned: its own name first, then its folder, then the choice on screen
 const known=r=>{const n=r.pkg?.name||'';if(/claude-code|^@openai\/codex/i.test(n))return'other';const p=[r.source,...r.map.slice(0,20).map(f=>f.p)].join(' ');return(APPS.find(a=>a.match?.test(n))||APPS.find(a=>a.place?.test(p)))?.id};
@@ -269,41 +329,61 @@ async function inspect(inputs,source,test){
  $('err').hidden=true;$('busy').hidden=false;$('result').hidden=true;lock(true);$('btext').textContent='Opening '+source;$('bfill').style.width='2%';$('busy').scrollIntoView({block:'center'});
  try{const r=await run(inputs,p=>{$('btext').textContent=`${p.files.toLocaleString()} files read. Now: ${p.path.split('/').pop()}`;$('bfill').style.width=Math.max(2,p.part*100)+'%'});
   if(!r.files&&!r.closed.length)throw Error('There was nothing readable inside. Try another file.');
-  const seen=test?'':known(r);Object.assign(r,{id:Date.now(),source,test:!!test,app:seen||app.id,sure:!!seen});if(seen&&seen!==app.id){if(seen!=='other'||app.id!=='other')toast(seen==='other'?'This is not '+app.name+', so only the general checks were used':'This is '+appOf(r).name+', so its checks were used');setApp(seen)}if(!test){scans.unshift(r);scans=scans.slice(0,12);keep()}show(r);history_()}
+  const seen=test?'':known(r);Object.assign(r,{id:Date.now(),by:VERSION,source,test:!!test,app:seen||app.id,sure:!!seen});if(seen&&seen!==app.id){if(seen!=='other'||app.id!=='other')toast(seen==='other'?'This is not '+app.name+', so only the general checks were used':'This is '+appOf(r).name+', so its checks were used');setApp(seen)}if(!test){scans.unshift(r);scans=scans.slice(0,12);keep()}show(r);history_()}
  catch(e){if(e.stopped)toast('Scan stopped');else fail(e.message)}
  finally{$('busy').hidden=true;lock(false)}}
-const PLANT=['known','locked','unlock','wasm','hardware'];
-const lockedShape=r=>['locked','unlock'].every(i=>r.found.some(f=>f.id===i&&!f.engine))&&r.found.some(f=>['hardware','defences','network'].includes(f.id)&&!f.engine);
+const PLANT=['known','locked','misname','blob','mangled','unlock','profile','hardware','wasmx'];
+const has=(r,...ids)=>ids.filter(i=>r.found.some(f=>f.id===i&&!f.engine));
+const HIDE=['locked','misname','blob','section'];
+// the shape of a hidden check, whatever it is called: something sealed, plus the means to open and run it
+const shape=r=>has(r,...HIDE).length&&(has(r,'unlock').length||(r.sig?.decrypt&&r.sig?.run&&has(r,'locked','misname','blob').length&&has(r,'hardware','defences','network','profile').length));
+const probes=r=>has(r,'hardware','defences','network','profile','activity').length;
+const RB=[
+ ['Nothing inside is hidden from you',['locked','misname','blob','mangled'],['section','odd','wasmx'],'Everything in the app can be opened and recognised.'],
+ ['What you installed is all that runs',['unlock'],['fetchrun','switches'],'Nothing is unlocked, downloaded or switched on later.'],
+ ['It does not identify your computer',['profile'],['hardware','network'],'It does not collect the details that single out your machine.'],
+ ['It does not examine your security or avoid being studied',['known'],['defences'],'It leaves antivirus, encryption and analysis tools alone.'],
+ ['It does not watch what you do',[],['activity','screen'],'It does not follow keys, mouse, screen or clipboard.',['history','chronicle','skydive']],
+ ['It stays out of other programs and private files',[],['programs','secrets'],'It does not list programs or read keys and passwords.'],
+ ['You can refuse tracking',[],['tracking'],'No usage or error tracking was recognised.']];
+const ST={bad:['Looks broken','t3'],ask:['Ask the maker','t2'],ok:['No sign found',''],unk:['Cannot tell','']};
+function rules(r){const sealed=has(r,...HIDE,'mangled').length;return RB.map(([name,bad,ask,good,ids=[]],i)=>{let b=has(r,...bad),a=has(r,...ask);const c=own(r).filter(x=>x.hit&&ids.includes(x.c[0]));
+ if(i===1&&!sealed){a=[...b,...a];b=[]}
+ const st=b.length?'bad':a.length||c.length?'ask':r.closed.length||(sealed&&i)?'unk':'ok';
+ return{name,st,links:[...b,...a].map(x=>[x==='known'&&r.app==='claude'?'c-umber':'f-'+x,T[x][0]]).concat(c.map(x=>['c-'+x.c[0],x.c[4]])),text:st==='ok'?good:st==='unk'?(sealed?'Nothing was seen, but the unreadable parts could do anything.':'Nothing was seen, but some parts could not be opened.'):''}})}
 const own=r=>appOf(r).checks.map(c=>({c,hit:r.checks?.[r.app+':'+c[0]]}));
 // Umber Finch has its own row in the Claude list, so it is not repeated as a card
 const cards=r=>r.found.filter(f=>!(f.id==='known'&&r.app==='claude'));
 const count=(r,l)=>cards(r).filter(f=>f.level===l).length+own(r).filter(x=>x.hit&&x.c[1]===l).length;
-function headline(r){const n=count(r,3);if(!r.found.length&&!own(r).some(x=>x.hit))return r.closed.length?'Some of this could not be opened':'No signs found in what could be read';return n?`${n} ${n===1?'thing':'things'} to look at closely`:'No locked files found, but read the notes below'}
+function headline(r){const v=rules(r),n=v.filter(x=>x.st==='bad').length,q=v.filter(x=>x.st==='ask').length;return has(r,'known').length?'Known hidden check found':shape(r)?'Possible hidden check found':n?`${n} of 7 rules ${n===1?'looks':'look'} broken`:q?`No rule looks broken, ${q} ${q===1?'question':'questions'} for the maker`:r.closed.length?'Some of this could not be opened':'No sign of a broken rule'}
 function show(r,quiet){cur=r;$('result').hidden=false;$('rtitle').textContent=headline(r);
  $('rsub').textContent=`${label(r)}${r.pkg&&r.source!==label(r)?', from '+r.source:''}. ${r.files.toLocaleString()} ${r.files===1?'file':'files'}, ${size(r.bytes)}, read ${when(r.id)}.`;
  $('strip').innerHTML=r.map.map((f,i)=>`<button type="button" class="l${f.l}" data-i="${i}" style="flex-grow:${Math.max(1,Math.log2(f.s/2048+2)).toFixed(1)}" aria-label="${esc(f.p)}" title="${esc(f.p)}"></button>`).join('');
  $('stripnote').textContent='Each bar is one file. Tall orange bars deserve a closer look. Press one for its name.';
- $('nums').innerHTML=[3,2,1].map(l=>`<div class="${l===3?'h':''}"><b>${count(r,l)}</b>${LV[l]}</div>`).join('')+`<div><b>${r.closed.length}</b>Could not be opened</div>`;
+ const V=rules(r);$('nums').innerHTML=['bad','ask','ok','unk'].map(k=>`<div class="${k==='bad'?'h':''}"><b>${V.filter(x=>x.st===k).length}</b>${ST[k][0]}</div>`).join('');
+ $('rules').innerHTML=V.map(x=>`<div><span class="tag ${ST[x.st][1]}">${ST[x.st][0]}</span><b>${x.name}</b><span class="soft">${x.text||x.links.map(l=>`<a href="#${l[0]}" data-go="${l[0]}">${l[1]}</a>`).join('. ')+'.'}</span></div>`).join('');
  let p='';
  if(r.test){const mine=own(r),all=PLANT.length+mine.length,ok=PLANT.filter(i=>r.found.some(f=>f.id===i)).length+mine.filter(x=>x.hit).length;p+=`<div class="box" style="margin-bottom:16px"><h3>${ok===all?'The scanner works':'The scanner missed something'}: ${ok} of ${all} planted signs caught</h3><p>This is a dummy app made on this page, not a real product.</p></div>`}
- else if(lockedShape(r))p+=`<div class="box" style="margin-bottom:16px"><h3>Together, these resemble a hidden device check</h3><p>There is a locked file, code that can unlock and run things, and a way to read details of your computer. The three may be unrelated. Ask the maker what the locked file is for.</p></div>`;
+ else if(shape(r))p+=`<div class="box" style="margin-bottom:16px"><h3>This has the shape of a hidden check</h3><p>Something is sealed inside the app, and the app has the means to unlock and run things.${probes(r)?' It can also read details of your computer.':''} Umber Finch had the same shape. The parts may be unrelated, so ask the maker what the sealed part is for.</p></div>`;
  const others=scans.filter(s=>s.id!==r.id).sort((a,b)=>(b.app===r.app)-(a.app===r.app));
- if(!r.test&&others.length)p+=`<div class="box" style="margin-bottom:16px"><label for="cmp">Compare with an earlier scan</label><select id="cmp"><option value="">Choose a scan, such as an older version</option>${others.map(s=>`<option value="${s.id}">${esc(label(s))}, ${esc(when(s.id))}</option>`).join('')}</select><div id="diff"></div></div>`;
- $('pattern').innerHTML=p;$('cmp')?.addEventListener('change',e=>compare(+e.target.value));
+ if(!r.test&&others.length)p+=`<div class="box" style="margin-bottom:16px"><label for="cmp">What changed since an earlier scan</label><select id="cmp"><option value="">Do not compare</option>${others.map(s=>`<option value="${s.id}">${esc(label(s))}, ${esc(when(s.id))}</option>`).join('')}</select><div id="diff"></div></div>`;
+ $('pattern').innerHTML=p;$('cmp')?.addEventListener('change',e=>compare(+e.target.value));const base=others.find(s=>s.app===r.app&&s.id<r.id&&s.source!==undefined&&(r.app!=='other'||s.pkg?.name===r.pkg?.name));if(base&&$('cmp')){$('cmp').value=base.id;compare(base.id)}
  const A=appOf(r),v=r.pkg&&A.versions[r.pkg.version.replace(/\.0$/,'')]||r.pkg&&A.versions[r.pkg.version];
- $('appchecks').innerHTML=A.checks.length?`<h2 style="margin-top:26px">Checks made for ${A.name}</h2>${r.sure||r.test?'':`<p class="soft">The files do not say which app they belong to. These checks assume ${A.name}, as you chose.</p>`}${v?`<p><b>Version ${esc(r.pkg.version)}.</b> ${v}</p>`:''}<div class="find">${own(r).sort((a,b)=>!!b.hit-!!a.hit).map(({c,hit})=>`<article><span class="tag ${hit?'t'+c[1]:''}">${hit?'Found: '+LV[c[1]].toLowerCase():'Not found in these files'}</span><h3>${c[4]}</h3><p class="${hit?'':'soft'}">${c[5]}</p>${hit?`<details><summary>Show the evidence (${hit.files} ${hit.files===1?'file':'files'})</summary>${hit.ev.map(e=>`<div class="ev"><code class="p">${esc(e.path)}</code><code>${esc(e.text)}</code></div>`).join('')}</details>`:''}</article>`).join('')}</div>`:'';
+ $('appchecks').innerHTML=A.checks.length?`<h2 style="margin-top:26px">Checks made for ${A.name}</h2>${r.sure||r.test?'':`<p class="soft">The files do not say which app they belong to. These checks assume ${A.name}, as you chose.</p>`}${v?`<p><b>Version ${esc(r.pkg.version)}.</b> ${v}</p>`:''}<div class="find">${own(r).sort((a,b)=>!!b.hit-!!a.hit).map(({c,hit})=>`<article id="c-${c[0]}"><span class="tag ${hit?'t'+c[1]:''}">${hit?'Found: '+LV[c[1]].toLowerCase():'Not found in these files'}</span><h3>${c[4]}</h3><p class="${hit?'':'soft'}">${c[5]}</p>${hit?`<details><summary>Show the evidence (${hit.files} ${hit.files===1?'file':'files'})</summary>${hit.ev.map(e=>`<div class="ev"><code class="p">${esc(e.path)}</code><code>${esc(e.text)}</code></div>`).join('')}</details>`:''}</article>`).join('')}</div>`:'';
  $('fh').textContent=A.checks.length?'Other signs found':'What was found';
  $('find').innerHTML=cards(r).length?cards(r).map(f=>{const t=T[f.id];return`<article id="f-${f.id}"><span class="tag t${f.level}">${LV[f.level]}</span><h3>${t[0]}</h3><p>${t[1]}</p><p class="soft"><b>${f.id==='known'?'What has been said since:':'Possible ordinary reason:'}</b> ${t[2]}${f.engine?' Here it was only seen in the built-in browser engine that many apps share.':''}</p><details><summary>Show the evidence (${f.files.toLocaleString()} ${f.files===1?'file':'files'})</summary>${f.ev.map(e=>`<div class="ev"><code class="p">${esc(e.path)}</code><code>${esc(e.text)}</code></div>`).join('')}${f.files>new Set(f.ev.map(e=>e.path)).size?'<p class="small soft">Only the first examples are shown.</p>':''}</details></article>`}).join(''):'<article><h3>None of the signs this scanner knows were found</h3><p>That is not a guarantee. Check whether any part could not be opened.</p></article>';
  const list=(h,n,a,none)=>`<div class="box"><h3>${h}</h3><p>${n}</p>${a.length?`<ul>${a.join('')}</ul>`:`<p class="soft">${none}</p>`}</div>`;
+ const finger=(r.sha||[]).map(x=>`<li><b>${esc(x[0])}</b><br><code>${x[1]}</code></li>`);
  $('lists').innerHTML=(r.closed.length?list('Parts that could not be opened','These were not fully checked.',r.closed.map(c=>`<li><b>${esc(c.path)}</b><br>${esc(c.why)}</li>`),''):'')
  +list(`Web addresses named in the app (${r.hosts.length})`,'Places the code mentions. It may never contact some of them.',r.hosts.map(h=>`<li>${esc(h)}</li>`),'None found.')
- +list('Off switches left by the maker','Advanced: names of settings that may reduce tracking when set on your computer. Check the maker’s help page first.',r.off.map(o=>`<li><code>${esc(o)}</code></li>`),'None found.');
+ +list('Off switches left by the maker','Advanced: names of settings that may reduce tracking when set on your computer. Check the maker’s help page first.',r.off.map(o=>`<li><code>${esc(o)}</code></li>`),'None found.')+list('Proof others can check',`Digital fingerprints (SHA-256) of the suspicious files. Anyone with the same version gets the same numbers. Made by scanner version ${esc(r.by||'before 3.0')}.`,finger,'No suspicious files to fingerprint.');
  if(!quiet){$('rtitle').scrollIntoView({block:'start'});$('rtitle').focus({preventScroll:true})}}
 function compare(id){const o=scans.find(s=>s.id===id),r=cur;if(!o){$('diff').innerHTML='';return}
  const ids=s=>[...own(s).filter(x=>x.hit).map(x=>x.c[4]),...cards(s).map(f=>T[f.id][0])],L=(h,a)=>`<h3 style="margin-top:16px">${h}</h3>${a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="soft">Nothing.</p>'}`;
- $('diff').innerHTML=L('Only in the scan on screen',[...ids(r).filter(i=>!ids(o).includes(i)),...r.hosts.filter(h=>!o.hosts.includes(h)).slice(0,25)])+L('Only in '+esc(label(o)),[...ids(o).filter(i=>!ids(r).includes(i)),...o.hosts.filter(h=>!r.hosts.includes(h)).slice(0,25)])}
+ const N=p=>p.replace(/[-.][A-Za-z0-9_-]{8,}(?=\.\w+$)/,''),F=(a,b)=>{if(!a.inv||!b.inv)return[];const k=new Set(b.inv.map(x=>N(x[0])));return a.inv.filter(x=>!k.has(N(x[0]))).sort((x,y)=>y[2]-x[2]).slice(0,25).map(x=>`File: ${x[0]}, ${size(x[1])}${x[2]===3?' (look closely)':''}`)};
+ $('diff').innerHTML=L('Only in the scan on screen',[...ids(r).filter(i=>!ids(o).includes(i)),...F(r,o),...r.hosts.filter(h=>!o.hosts.includes(h)).slice(0,25)])+L('Only in '+esc(label(o)),[...ids(o).filter(i=>!ids(r).includes(i)),...F(o,r),...o.hosts.filter(h=>!r.hosts.includes(h)).slice(0,25)])}
 function history_(){$('hist').hidden=!scans.length;$('hlist').innerHTML=scans.map(s=>`<article><h3>${esc(label(s))}</h3><p class="soft">${esc(when(s.id))}. ${headline(s)}.</p><div class="row"><button type="button" data-open="${s.id}">Open this scan</button><button type="button" data-del="${s.id}">Delete it</button></div></article>`).join('')}
-function report(r){return[`AI app X-ray: ${label(r)}`,`Source: ${r.source}${r.test?' (scanner test, not a real app)':''}`,`Read: ${when(r.id)}. ${r.files} files, ${size(r.bytes)}`,headline(r),'',...(own(r).length?['Checks made for '+appOf(r).name+':',...own(r).flatMap(({c,hit})=>[`  [${hit?'Found':'Not found in these files'}] ${c[4]}`,...(hit?hit.ev.map(e=>`    ${e.path}: ${e.text}`):[])]),'']:[]),...cards(r).flatMap(f=>[`[${LV[f.level]}] ${T[f.id][0]}`,T[f.id][1],(f.id==='known'?'What has been said since: ':'Possible ordinary reason: ')+T[f.id][2],...f.ev.map(e=>`  ${e.path}: ${e.text}`),'']),'Could not be opened:',...(r.closed.length?r.closed.map(c=>`  ${c.path}: ${c.why}`):['  none']),'','Web addresses named in the app:',...(r.hosts.length?r.hosts.map(h=>'  '+h):['  none']),'','Off switches:',...(r.off.length?r.off.map(h=>'  '+h):['  none']),'','This shows what the app contains, not what it did or sent.'].join('\n')}
+function report(r){return[`AI app X-ray: ${label(r)}`,`Source: ${r.source}${r.test?' (scanner test, not a real app)':''}`,`Read: ${when(r.id)}. ${r.files} files, ${size(r.bytes)}`,`Scanner version: ${r.by||'before 3.0'}`,headline(r),'','Does it follow the rules?',...rules(r).map(x=>`  [${ST[x.st][0]}] ${x.name}${x.links.length?': '+x.links.map(l=>l[1]).join('; '):''}`),'',...(own(r).length?['Checks made for '+appOf(r).name+':',...own(r).flatMap(({c,hit})=>[`  [${hit?'Found':'Not found in these files'}] ${c[4]}`,...(hit?hit.ev.map(e=>`    ${e.path}: ${e.text}`):[])]),'']:[]),...cards(r).flatMap(f=>[`[${LV[f.level]}] ${T[f.id][0]}`,T[f.id][1],(f.id==='known'?'What has been said since: ':'Possible ordinary reason: ')+T[f.id][2],...f.ev.map(e=>`  ${e.path}: ${e.text}`),'']),'Could not be opened:',...(r.closed.length?r.closed.map(c=>`  ${c.path}: ${c.why}`):['  none']),'','Web addresses named in the app:',...(r.hosts.length?r.hosts.map(h=>'  '+h):['  none']),'','Off switches:',...(r.off.length?r.off.map(h=>'  '+h):['  none']),'','Fingerprints (SHA-256):',...((r.sha||[]).length?r.sha.map(x=>`  ${x[1]}  ${x[0]}`):['  none']),'','A result is a reason to ask the maker, not proof of wrongdoing. This shows what the app contains, not what it did or sent.'].join('\n')}
 // buttons
 $('pick').onclick=()=>$('file').click();$('pickdir').onclick=()=>$('dir').click();
 if(!('webkitdirectory'in $('dir'))||matchMedia('(pointer:coarse) and (hover:none)').matches)$('pickdir').hidden=true;
@@ -321,9 +401,9 @@ const copyText=async(t,done)=>{try{await navigator.clipboard.writeText(t);toast(
 $('copy').onclick=()=>copyText(report(cur),'Report copied');
 $('hlist').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del;if(o)show(scans.find(s=>s.id==o));if(d){scans=scans.filter(s=>s.id!=d);keep();history_();if(cur&&!$('result').hidden)show(cur,1);toast('Scan deleted')}};
 let armed=0;$('clear').onclick=()=>{if(!armed){armed=1;$('clear').textContent='Press again to delete them all';setTimeout(()=>{armed=0;$('clear').textContent='Delete all earlier scans'},4000);return}scans=[];keep();history_();if(cur&&!$('result').hidden)show(cur,1);toast('Earlier scans deleted')};
-$('test').onclick=()=>{ // a real .asar archive, built here, with five planted signs
+$('test').onclick=()=>{ // a real .asar archive, built here, with planted signs
  const E=new TextEncoder,noise=crypto.getRandomValues(new Uint8Array(65536)),wasm=new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,2,12,1,3,97,112,112,4,114,101,97,100,0,0]);
- const F={'package.json':E.encode('{"name":"scanner-check","version":"1.0.0"}'),'main.js':E.encode("const d=crypto.createDecipheriv('aes-256-gcm',key,iv);const m=await WebAssembly.instantiate(d.update(file));reg.read('MachineGuid');native.umberFinchAsk();"+app.checks.map(c=>c[3]).join(';')),'payload.bin':noise,'probe.wasm':wasm};
+ const F={'package.json':E.encode('{"name":"scanner-check","version":"1.0.0"}'),'main.js':E.encode("const d=crypto.createDecipheriv('aes-256-gcm',key,iv);const m=await WebAssembly.instantiate(d.update(file));reg.read('MachineGuid');native.umberFinchAsk();q('AntiVirusProduct');q('GetExtendedTcpTable');const z='"+btoa(String.fromCharCode(...noise.subarray(0,9000)))+"';"+Array.from({length:40},(_,i)=>'_0x'+(4096+i).toString(16)).join(';')+';'+app.checks.map(c=>c[3]).join(';')),'payload.bin':noise,'logo.png':noise,'probe.wasm':wasm};
  let o=0;const h={files:{}};for(const k in F){h.files[k]={size:F[k].length,offset:String(o)};o+=F[k].length}
  const j=E.encode(JSON.stringify(h)),pad=(4-j.length%4)%4,hd=new DataView(new ArrayBuffer(16));hd.setUint32(0,4,true);hd.setUint32(4,j.length+pad+8,true);hd.setUint32(8,j.length+pad+4,true);hd.setUint32(12,j.length,true);
  inspect([{path:'scanner-check.asar',blob:new Blob([hd.buffer,j,new Uint8Array(pad),...Object.values(F)])}],'scanner-check.asar',true)};
@@ -343,7 +423,36 @@ Answer in English. Plain words, under 280 words, no introduction. Use these head
   ansText=r.text+(r.truncated?'\n\nThe answer was cut short.':'');ansSrc=r.sources||[];if(!ansSrc.length)ansText+='\n\nNo sources came back, so treat this answer as unverified.';drawAns();$('atitle').focus({preventScroll:true})}
  catch(x){drop();if(x.name==='AbortError'||mine.signal.aborted)toast('Search stopped');else fail(x.code==='not_granted'?'Permission to ask Claude was not given, so no search was made.':x.code==='rate_limited'?'You have reached your Claude limit for now. Try again later.':'The search failed. Check your connection and try again.')}
  finally{ac=null;$('go').disabled=false;$('stop').hidden=true}};
-document.addEventListener('click',async e=>{const c=e.target.dataset?.copy;if(c)copyText(c,'Command copied')});
+// recordings: Process Monitor CSV from Windows, fs_usage text from a Mac
+const LOG=[
+ ['Read an ID that is unique to your computer',/MachineGuid|HwProfileGuid|SQMClient|DigitalProductId|\\HARDWARE\\DESCRIPTION\\System\\BIOS|SystemInformation\\|\\TPM\\/i,'Windows parts used by the app may also read some of these.'],
+ ['Looked at your security setup or for analysis tools',/BitLocker|SecureBoot|Windows Defender|Security Center|DeviceGuard|VMware|VirtualBox|VBox|Sandboxie|frida|CI\\Policy/i,'Antivirus software can inject itself into an app and cause this.'],
+ ['Looked at private keys, passwords or browser data',/\\User Data\\.*(?:Login Data|Cookies|History|Web Data)|Library\/Application Support\/(?:Google|BraveSoftware|Microsoft Edge|Firefox)[^ ]*(?:Login Data|Cookies|History|logins)|[\\/]\.ssh[\\/]|[\\/]\.aws[\\/]|logins\.json|key4\.db/i,'An assistant may do this if you asked it to work with those files.'],
+ ['Looked at your list of installed programs',/CurrentVersion\\Uninstall/i,'Sometimes used to find a code editor or an older version.'],
+ ['Read the file that redirects web addresses',/drivers\\etc\\hosts|[ \/]etc\/hosts/i,'Normal network lookups can read it.'],
+ ['Looked at your saved networks',/NetworkList\\(?:Profiles|Signatures)|com\.apple\.wifi|airport\.preferences/i,'Rarely needed by a chat app.'],
+ ['Started other programs',/^Process Create/i,'Desktop apps start their own helpers. Look for programs you do not know.']];
+const cells=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const x=l[i];if(q){if(x==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){o.push(c);c=''}else c+=x}o.push(c);return o};
+let logText='',logBusy=false;
+async function readLog(f){if(logBusy)return;logBusy=true;$('picklog').disabled=true;$('err').hidden=true;$('log').hidden=false;$('ltitle').textContent='Reading the recording…';$('lsub').textContent='';$('lfind').innerHTML='';
+ try{const A=app,hits=LOG.map(()=>({n:0,ev:new Map})),hosts=new Map,seen=new Map;let used=0,all=0,col=null,first=true,rest='';
+  const line=l=>{if(!l.trim())return;if(first){first=false;const h=cells(l.replace(/^\uFEFF/,'')).map(x=>x.trim());if(h.includes('Process Name')&&h.includes('Path')){col={p:h.indexOf('Process Name'),o:h.indexOf('Operation'),t:h.indexOf('Path'),d:h.indexOf('Detail')};return}}
+   all++;let proc,op='',what=l;if(col){const c=cells(l);proc=c[col.p]||'';op=c[col.o]||'';what=op+' '+(c[col.t]||'')}else proc=(/\d\.\d{6}(?:\s+W)?\s+(.+?)\.\d+\s*$/.exec(l)||[])[1]?.trim()||'';
+   if(proc&&seen.size<60)seen.set(proc,(seen.get(proc)||0)+1);if(A.proc&&!A.proc.test(proc))return;used++;
+   const m=/^(?:TCP|UDP) \w+ .*-> ?(.+):(\S+)$/.exec(what);if(m){hosts.set(m[1],(hosts.get(m[1])||0)+1);return}
+   LOG.forEach((x,i)=>{if(x[1].test(what)){const h=hits[i];h.n++;const k=what.replace(/\s+/g,' ').trim().slice(0,240);if(h.ev.has(k)||h.ev.size<12)h.ev.set(k,(h.ev.get(k)||0)+1)}})};
+  const d=new TextDecoder,rd=f.stream().getReader();let k=0;for(;;){const{done,value}=await rd.read();if(done)break;const t=(rest+d.decode(value,{stream:true})).split(/\r?\n/);rest=t.pop();t.forEach(line);if(++k%40===0){$('lsub').textContent=all.toLocaleString()+' lines read';await new Promise(r=>setTimeout(r))}}if(rest)line(rest);
+  if(!all){throw Error('This recording is empty. Choose the .csv file saved by Process Monitor, or the text file made on the Mac.')}
+  if(!used){const top=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);throw Error(`${A.name} is not in this recording.${top.length?' It contains: '+top.join(', ')+'.':''} Start recording before you open the app, and check which app is chosen above.`)}
+  const got=LOG.map((x,i)=>({x,h:hits[i]})).filter(o=>o.h.n),hl=[...hosts].sort((a,b)=>b[1]-a[1]);
+  $('ltitle').textContent=got.length?`${A.name==='Another AI app'?'The recorded programs':A.name}: ${got.length} ${got.length===1?'thing':'things'} to know`:'Nothing notable in this recording';
+  $('lsub').textContent=`${f.name}. ${used.toLocaleString()} actions${A.proc?' by '+A.name:''}, out of ${all.toLocaleString()} recorded. Failed attempts count too.`;
+  $('lfind').innerHTML=got.map(({x,h})=>`<article><span class="tag t2">Seen ${h.n.toLocaleString()} ${h.n===1?'time':'times'}</span><h3>${x[0]}</h3><p class="soft"><b>Possible ordinary reason:</b> ${x[2]}</p><details><summary>Show what was recorded</summary>${[...h.ev].map(([k,n])=>`<div class="ev"><code>${esc(k)}</code>${n>1?`<span class="small soft">${n} times</span>`:''}</div>`).join('')}</details></article>`).join('')+`<article><h3>Computers it contacted (${hl.length})</h3><p class="soft">Many show only as numbers or hosting companies. What was sent is not visible.</p>${hl.length?`<details><summary>Show the list</summary>${hl.slice(0,200).map(([k,n])=>`<div class="ev"><code>${esc(k)}</code><span class="small soft">${n} ${n===1?'time':'times'}</span></div>`).join('')}</details>`:'<p>None recorded.</p>'}</article>`;
+  logText=[$('ltitle').textContent,$('lsub').textContent,'',...got.flatMap(({x,h})=>[`${x[0]} (${h.n})`,...[...h.ev].map(([k,n])=>`  ${k}${n>1?' x'+n:''}`),'']),'Computers it contacted:',...(hl.length?hl.map(x=>`  ${x[0]} (${x[1]})`):['  none recorded'])].join('\n');$('ltitle').scrollIntoView({block:'start'});$('ltitle').focus({preventScroll:true})}
+ catch(e){$('log').hidden=true;fail(e.message)}finally{logBusy=false;$('picklog').disabled=false}}
+$('picklog').onclick=()=>$('logfile').click();$('logfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readLog(f)};
+$('lcopy').onclick=()=>copyText(logText,'Results copied');$('lclose').onclick=()=>{$('log').hidden=true};
+document.addEventListener('click',async e=>{const g=e.target.closest?.('[data-go]');if(g){e.preventDefault();const t=$(g.dataset.go);if(t){const d=t.querySelector('details');if(d)d.open=true;t.tabIndex=-1;t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}return}const c=e.target.dataset?.copy;if(c)copyText(c,'Command copied')});
 setApp(app.id);history_();
 window.claude?.use?.('downloads').then(d=>{if(!d)return;$('save').hidden=false;$('save').onclick=async()=>{try{await d.save({filename:'ai-app-xray-'+label(cur).replace(/[^a-z0-9.]+/gi,'-').slice(0,60)+'.txt',data:report(cur)});toast('Report saved')}catch(e){toast('The report was not saved')}}}).catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,app:app.id,a:ac?null:[ansFor,ansText,ansSrc],id:cur&&!cur.test&&!$('result').hidden?cur.id:0}));
