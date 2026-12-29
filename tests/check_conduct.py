@@ -15,8 +15,8 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); c=await b.new_context(viewport={'width':1600,'height':900}); await c.grant_permissions(['clipboard-read','clipboard-write']); pg=await c.new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e))); await pg.add_init_script(MOCK); await pg.goto(PAGE,wait_until='domcontentloaded')
-        rule="[...document.querySelectorAll('#rules>div')][7].innerText.replace(/\\n/g,' | ')"
-        await pg.click('label:has(#app-other)'); assert 'No cases on file yet' in await pg.inner_text('#ccases')
+        rule="[...document.querySelectorAll('#rules>div')][10].innerText.replace(/\\n/g,' | ')"
+        await pg.click('#csum'); await pg.click('label:has(#app-other)'); assert 'No cases on file yet' in await pg.inner_text('#ccases')
         for d,want in (('bare','Ask the maker'),('notices','No sign found'),('clean','No sign found')):
             await pg.set_input_files('#dir',t+'/'+d); await pg.wait_for_timeout(300); x=await pg.evaluate(rule); print(d,x); assert x.startswith(want)
             if d=='bare': l=await pg.inner_text('#lists'); assert 'Free software it uses (2)' in l and 'Asks for sharing: @s/b' in l
@@ -31,7 +31,7 @@ async def main():
             for i in range(n):
                 await pg.locator('[data-letter]').nth(i).click(); await pg.wait_for_timeout(60); l=await pg.evaluate("navigator.clipboard.readText()"); assert 'My questions' in l and 'undefined' not in l
             await pg.locator('[data-prog]').first.select_option('1')
-        await pg.reload(); assert await pg.locator('[data-prog]').first.input_value()=='1' and await pg.locator('#kept article').count()==1
+        await pg.reload(); await pg.click('#csum'); assert await pg.locator('[data-prog]').first.input_value()=='1' and await pg.locator('#kept article').count()==1
         await pg.locator('[data-drop]').first.click(); assert await pg.locator('#kept article').count()==0
         def f(n,x): open(t+'/'+n,'w').write(x); return t+'/'+n
         async def cmp(a,b):

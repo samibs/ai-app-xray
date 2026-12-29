@@ -1,12 +1,12 @@
 # AI app X-ray
 
-One HTML page that investigates AI desktop apps in the browser, starting with **Claude Desktop** and **ChatGPT desktop**. Files never leave the device. Open `index.html`, pick the app and follow "How do I get the folder?". "Search public reports" and "Save this report as a file" only work in the claude.ai version.
+A backdoor and hidden feature detector for AI apps, in one HTML page, starting with **Claude Desktop** and **ChatGPT desktop**. Files never leave the device. Open `index.html`, pick the app and follow "How do I get the folder?". "Search public reports" and "Save this report as a file" only work in the claude.ai version.
 
 ## Method
 
-1. **Eight rules**, judged on behaviour and not on known names: nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
+1. **Eleven rules**, judged on behaviour and not on known names: nobody outside can command it; no secret modes; does not plant itself elsewhere; nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
 2. **Hidden content** is found by its bytes. Encrypted data uses all 256 byte values equally. This is tested on whole files, in 32 KB blocks, inside programs, after the end of pictures, and in text inside scripts. A file's contents must match its name.
-3. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
+3. **Possible backdoor** means a message that arrives is run directly as code or as a command. **Hidden switches** lists the feature names the maker can flip, so two versions can be compared. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
 4. **What changed** compares each scan with your previous scan of the same app.
 5. **Recordings** (Process Monitor on Windows, fs_usage on Mac) show what the app did, including code that was hidden or fetched later.
 6. **Proof** is the evidence text, the scanner version and SHA-256 fingerprints, so others can repeat the result.
@@ -28,7 +28,7 @@ Add a block to `CASES` in `index.html`. Every claim needs a source, the maker's 
 
 ## Tests
 
-- `tests/check_hidden.py`: ten hidden checks under invented names must be caught, and twelve ordinary apps must not be accused. Pass real packages as arguments to calibrate.
+- `tests/check_hidden.py`: ten hidden checks and five backdoors under invented names must be caught, and fourteen ordinary apps must not be accused. Pass real packages as arguments to calibrate.
 - `tests/check_apps.py`: both app profiles, recognition and buttons.
 - `tests/check_conduct.py`: conduct cases, letters, progress, both searches, the before-and-after comparison and the free software check.
 - `tests/check_buttons.py`: general scanner; its test packages and paths are local, so adjust them first.

@@ -27,7 +27,7 @@ async def main():
         assert (await scan('cli'))['app']=='other'
         assert (await scan('chatgpt-resources'))['app']=='chatgpt'
         await pick('claude'); r=await scan('plain'); assert r['app']=='claude' and 'do not say which app' in r['text']
-        for a,n in (('claude',15),('chatgpt',17),('other',9)):
+        for a,n in (('claude',22),('chatgpt',24),('other',15)):
             await pick(a); await pg.click('#test'); await pg.wait_for_timeout(400); x=await pg.inner_text('#pattern'); print(a,x[:60]); assert f'{n} of {n}' in x
             if a!='other':
                 await pg.evaluate("document.querySelector('#where').parentElement.open=true"); await c.grant_permissions(['clipboard-read','clipboard-write'])
