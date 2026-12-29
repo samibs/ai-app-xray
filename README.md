@@ -4,12 +4,14 @@ One HTML page that investigates AI desktop apps in the browser, starting with **
 
 ## Method
 
-1. **Seven rules**, judged on behaviour and not on known names: nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused.
+1. **Eight rules**, judged on behaviour and not on known names: nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
 2. **Hidden content** is found by its bytes. Encrypted data uses all 256 byte values equally. This is tested on whole files, in 32 KB blocks, inside programs, after the end of pictures, and in text inside scripts. A file's contents must match its name.
 3. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
 4. **What changed** compares each scan with your previous scan of the same app.
 5. **Recordings** (Process Monitor on Windows, fs_usage on Mac) show what the app did, including code that was hidden or fetched later.
 6. **Proof** is the evidence text, the scanner version and SHA-256 fingerprints, so others can repeat the result.
+
+7. **Company conduct** covers what files cannot show: credit, fair access, patents, unanswered applications, and testing without notice. Each claim in a case is rated separately (confirmed, reported, not proven, goes too far, needed for fairness) and carries its own source.
 
 ## Limits
 
@@ -19,8 +21,13 @@ No scanner catches everything. Code can be fetched after the scan, split into sm
 
 Copy a block in the `APPS` list at the top of the script in `index.html` and change its name, how it is recognised, the copy commands, the checks and the sources. The picker, scanner, report, self-test and web search all read from that list.
 
+## Add a conduct case
+
+Add a block to `CASES` in `index.html`. Every claim needs a source, the maker's side belongs in the case, and the same standard applies to every company. Cases are a snapshot: recheck the sources and update the date before publishing.
+
 ## Tests
 
 - `tests/check_hidden.py`: nine hidden checks under invented names must be caught, and six ordinary apps must not be accused. Pass real packages as arguments to calibrate.
 - `tests/check_apps.py`: both app profiles, recognition and buttons.
+- `tests/check_conduct.py`: conduct cases, both searches and the free software check.
 - `tests/check_buttons.py`: general scanner; its test packages and paths are local, so adjust them first.
