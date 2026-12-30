@@ -25,16 +25,17 @@ No scanner catches everything. Code can be fetched after the scan, split into sm
 
 ## First check on installed apps (30 December 2026, Linux)
 - Claude Desktop 19.56994.1: Umber Finch found (`umber-finch.bin`, 254,789 bytes, SHA-256 `2cc5e41c52ae2337075a7d28574760d62bd96520db93f35fa37d55c605c0d2f1`) and confirmed by reading the code. Presence does not prove it ran.
-- ChatGPT desktop (Codex 26.1218.51550): no sealed file found. Not read: `webview.asar` (425 MB) and the main program. For Claude, the main program was not read either.
+- Claude Desktop 20.10192.0, same day, main program included: the Umber Finch file, its code names and its switch (4002574122) are gone.
+- ChatGPT desktop (Codex 26.1218.51550): no sealed file found. Not read: `webview.asar` (425 MB) and the main program. In the first check of Claude, the main program was not read either.
 - False alarms this exposed, now covered by tests: compiled copies beside readable scripts, word and domain lists, a chip-flashing library. The public P-256 number table is recognised only when all 151,552 bytes match.
 
 ## Add another app (in `src/knowledge/apps.js`)
 
-Copy a block in the `APPS` list at the top of the script in `index.html` and change its name, how it is recognised, the copy commands, the checks and the sources. The picker, scanner, report, self-test and web search all read from that list.
+Copy a block in the `APPS` list and change its name, how it is recognised, the copy commands, the checks and the sources. The picker, scanner, report, self-test and web search all read from that list.
 
 ## Add a conduct case (in `src/knowledge/cases.js`)
 
-Add a block to `CASES` in `index.html`. Every claim needs a source, the maker's side belongs in the case, and the same standard applies to every company. Cases are a snapshot: recheck the sources and update the date before publishing.
+Add a block to `CASES`. Every claim needs a source, the maker's side belongs in the case, and the same standard applies to every company. Cases are a snapshot: recheck the sources and update the date before publishing.
 
 ## Code map
 - `xray.js`: the commands. `src/check.js`: one check from start to finish.
