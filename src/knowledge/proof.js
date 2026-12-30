@@ -1,4 +1,4 @@
-// For every finding: [what would prove a problem, what would clear it]. Asking the maker is never listed as proof.
+// For every finding: [what would prove a problem, what would clear it]. Asking the supplier is never listed as proof.
 export const PROOF={
 known:['A trace file on this computer, or a recording that shows the request for approval.','A version where the file and its switch are gone.'],
 locked:['Finding the key in the app and opening the file.','The opened file turns out to be a model, licence data or another harmless thing.'],
@@ -10,12 +10,12 @@ reach:['A recording that shows it writing into a browser’s folder while the us
 weaken:['Reading the code: the protection is off in the shipped app, not only in tests.','The option exists in a library but the app never uses it.'],
 misname:['Opening the content and seeing that it runs or collects something.','It is ordinary compressed data with a wrong name.'],
 blob:['Decoding the block and reading what it does.','It decodes to certificates, pictures or a known library.'],
-mangled:['Restoring the code and finding something the maker never mentioned.','The restored code does only what the app says it does.'],
-profile:['A recording that shows these details being read and then a request to the maker.','They are read only when the user opens a diagnostics page.'],
+mangled:['Restoring the code and finding something the supplier never mentioned.','The restored code does only what the app says it does.'],
+profile:['A recording that shows these details being read and then a request to the supplier.','They are read only when the user opens a diagnostics page.'],
 wasmx:['Reading the mini-program and finding undisclosed behaviour.','It matches a known library, byte for byte.'],
 odd:['Opening the file and finding a program or hidden data.','The format is identified and harmless.'],
 section:['Finding code in the app that unlocks and runs it.','It is compressed pictures or tables.'],
-credit:['The notice is missing in the app, in its credits page and on the maker’s site.','The notice is found in one of those places.'],
+credit:['The notice is missing in the app, in its credits page and on the supplier’s site.','The notice is found in one of those places.'],
 fetchrun:['A recording that shows a program arriving and then starting.','It only loads files that came with the app, or signed updates.'],
 unlock:['Following the code: what it unlocks is what it runs.','The two parts belong to unrelated libraries.'],
 wasm:['A mini-program that differs from the library it is named after.','It matches the published library.'],

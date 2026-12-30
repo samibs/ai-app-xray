@@ -6,6 +6,7 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {inflateRawSync} from 'node:zlib';
 import {compare} from '../src/compare.js';
+import {pageNumbers} from '../src/report/pages.js';
 import {findBrowser} from '../src/report/pdf.js';
 import {umberTraces} from '../src/traces.js';
 import {app,look,sealed,temp} from './helpers.js';
@@ -23,11 +24,11 @@ test('from check to report to comparison',()=>{const out=temp(),nasty='<img src=
  const second=readFileSync(path.join(out,'reports',folders[1],'report.html'),'utf8');assert.match(second,/Findings no longer present/);assert.match(sheet(path.join(out,'reports',folders[1],'details.xlsx'),'xl/worksheets/sheet9.xml'),/secret\.dat/);
  assert.match(sheet(path.join(first,'details.xlsx'),'xl/worksheets/sheet4.xml'),/Runs what someone else sends it/);assert.ok(!sheet(path.join(first,'details.xlsx'),'xl/worksheets/sheet4.xml').includes('<f>'))});
 
-test('the PDF is made',{skip:findBrowser()?false:'no browser here'},()=>{const out=temp(),a=run('check',app({'main.js':'x'}),'--out',out);const f=/Report: (.*\.pdf)/.exec(a.stdout);assert.ok(f,a.stdout);assert.equal(readFileSync(f[1]).toString('latin1',0,5),'%PDF-')});
+test('the PDF is made',{skip:findBrowser()?false:'no browser here'},()=>{const out=temp(),a=run('check',app({'main.js':'x'}),'--out',out);const f=/Report: (.*\.pdf)/.exec(a.stdout);assert.ok(f,a.stdout);const b=readFileSync(f[1]);assert.equal(b.toString('latin1',0,5),'%PDF-');const at=pageNumbers(b);assert.ok(at.get('summary')>=3&&at.get('method')>at.get('summary'),'page numbers');assert.match(readFileSync(f[1].replace('.pdf','.html'),'utf8'),new RegExp('<i>'+at.get('method')+'</i>'))});
 
 test('a comparison shows what is new and gone',async()=>{const a=await look({'main.js':'x','old.bin':sealed()}),b=await look({'main.js':'x','new.bin':sealed()}),c=compare(b,a);assert.deepEqual([c.files.added.map(x=>x[0]),c.files.gone.map(x=>x[0])],[['new.bin'],['old.bin']])});
 
-test('mistakes get a clear answer',()=>{for(const[a,m]of[[['check'],/Name the folder/],[['check','/no/such'],/does not exist/],[['dance'],/not a command/],[['compare','1','1','--out',temp()],/two different numbers/],[['--wrong'],/Unknown option/],[['check',temp()],/is empty/]]){const r=run(...a);assert.equal(r.status,1);assert.match(r.stderr,m);assert.ok(!r.stderr.includes('    at '),r.stderr)}});
+test('mistakes get a clear answer',()=>{for(const[a,m]of[[['check'],/Name the folder/],[['check','/no/such'],/does not exist/],[['dance'],/not a command/],[['compare','1','1','--out',temp()],/two different numbers/],[['--wrong'],/Unknown option/],[['check',temp()],/is empty/],[['check',app({'main.js':'x'}),'--out',temp(),'--no-pdf','--logo','/no/logo.svg'],/logo .* does not exist/]]){const r=run(...a);assert.equal(r.status,1);assert.match(r.stderr,m);assert.ok(!r.stderr.includes('    at '),r.stderr)}});
 
 test('links are not followed out of the folder',()=>{const d=app({'main.js':'x'}),o=temp();writeFileSync(path.join(o,'private.js'),"s.onmessage=e=>{eval(e.data)}");symlinkSync(o,path.join(d,'out'));assert.doesNotMatch(run('check',d,'--out',temp(),'--no-pdf').stdout,/backdoor/)});
 

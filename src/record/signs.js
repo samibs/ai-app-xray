@@ -26,7 +26,7 @@ export const PROGRAMS=[
 ];
 // [id, what it did, ordinary reason, findings it proves, test on address and path]
 export const ADDRESSES=[
- ['approve','Asked the maker’s servers to approve this device','Used against fraud and fake accounts.',['claude:umber','claude:ticket','chatgpt:device'],/device_check|device-check|attestation|\/sentinel\//i],
+ ['approve','Asked the supplier’s servers to approve this device','Used against fraud and fake accounts.',['claude:umber','claude:ticket','chatgpt:device'],/device_check|device-check|attestation|\/sentinel\//i],
  ['usage','Sent usage or error records','Very common. Look for a privacy setting.',['tracking','claude:usage','claude:errors','chatgpt:usage','chatgpt:errors'],/event_logging|\/telemetry|sentry\.io|datadoghq|segment\.(?:io|com)|\/ces\/v1|statsig.*(?:rgstr|log_event)|google-analytics|intercom|mixpanel|amplitude/i],
  ['switches','Asked which features to switch on','Standard for gradual releases.',['switches','claude:remote','chatgpt:remote'],/growthbook|statsig|\/features?(?:\/|$)|featuregates|feature_flags|\/bootstrap/i]
 ];

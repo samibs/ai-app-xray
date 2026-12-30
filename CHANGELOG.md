@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.0] - 2026-12-30
+### Changed
+- New report design: full cover with logo, contents with page numbers, margin headings and written paragraphs, Source Serif and Source Sans stored inside the file. Colour is kept for confirmed concerns.
+- The public edition keeps every finding with its ordinary explanation and recommendation.
+### Added
+- `--logo FILE` for another logo on the cover.
+
 ## [5.2.0] - 2026-12-30
 ### Added
 - Report rebuilt as an assessment: cover, executive summary, recommended actions with owner and timing, numbered findings, method, limits, terms, evidence in an appendix, page headers and numbers.

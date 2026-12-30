@@ -24,10 +24,11 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
   --no-pdf       Do not make the PDF
   --prepared-by NAME, --prepared-for NAME, --classification WORD
                  Shown on the cover. The classification is Internal unless you change it
+  --logo FILE    Put another logo on the cover (SVG, PNG, JPG or WebP)
   --out FOLDER   Keep checks and reports in this folder instead of beside the program`;
 
-let args;try{args=parseArgs({allowPositionals:true,options:{'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
-const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'],about={preparedBy:args.values['prepared-by'],preparedFor:args.values['prepared-for'],classification:args.values.classification,publish:args.values.public};
+let args;try{args=parseArgs({allowPositionals:true,options:{'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},logo:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
+const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'],about={preparedBy:args.values['prepared-by'],preparedFor:args.values['prepared-for'],classification:args.values.classification,publish:args.values.public,logo:args.values.logo};
 
 const live=process.stdout.isTTY;let last=0;
 const progress=p=>{if(!live||Date.now()-last<150)return;last=Date.now();const w=(process.stdout.columns||80)-1;process.stdout.write('\r'+`  ${Math.min(99,Math.round(p.part*100))}%, ${p.files.toLocaleString()} files. ${p.path.split('/').pop()}`.slice(0,w).padEnd(w))};

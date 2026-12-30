@@ -64,7 +64,7 @@ To publish something, for example on LinkedIn, add `--public`. This also makes `
 node xray.js record claude --public --prepared-by "Your name"
 ```
 
-To write the report of an earlier check again: `node xray.js report 1 --public`. The number comes from `node xray.js list`. You can also set `--prepared-for` and `--classification`.
+To write the report of an earlier check again: `node xray.js report 1 --public`. The number comes from `node xray.js list`. You can also set `--prepared-for`, `--classification` and `--logo` (SVG, PNG, JPG or WebP). The publisher on the cover is Hexalab. It is set at the top of `src/report/brand.js`.
 
 ## What it cannot tell you
 
