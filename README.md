@@ -18,6 +18,12 @@ A backdoor and hidden feature detector for AI apps, in one HTML page, starting w
 
 No scanner catches everything. Code can be fetched after the scan, split into small pieces or written to look innocent. A recording does not show what was inside messages. A result is a reason to ask the maker, not proof of wrongdoing and not a legal finding.
 
+## First check on installed apps (30 December 2026, Linux)
+- Claude Desktop 19.56994.1: Umber Finch found (`umber-finch.bin`, 254,789 bytes, SHA-256 `2cc5e41c52ae2337075a7d28574760d62bd96520db93f35fa37d55c605c0d2f1`) and confirmed by reading the code. Presence does not prove it ran.
+- ChatGPT desktop (Codex 26.1218.51550): no sealed file found. Not read: `webview.asar` (425 MB) and the main program. For Claude, the main program was not read either.
+- False alarms this exposed, now covered by tests: compiled copies beside readable scripts, word and domain lists, a chip-flashing library. The public P-256 number table is recognised only when all 151,552 bytes match.
+- Known gap: switches called by number through shortened helper names are not all listed.
+
 ## Add another app
 
 Copy a block in the `APPS` list at the top of the script in `index.html` and change its name, how it is recognised, the copy commands, the checks and the sources. The picker, scanner, report, self-test and web search all read from that list.

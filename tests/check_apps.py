@@ -31,7 +31,7 @@ async def main():
             await pick(a); await pg.click('#test'); await pg.wait_for_timeout(400); x=await pg.inner_text('#pattern'); print(a,x[:60]); assert f'{n} of {n}' in x
             if a!='other':
                 await pg.evaluate("document.querySelector('#where').parentElement.open=true"); await c.grant_permissions(['clipboard-read','clipboard-write'])
-                for i in (0,1):
+                for i in (0,1,2):
                     await pg.locator('[data-copy]').nth(i).click(); await pg.wait_for_timeout(80); print('  ',await pg.evaluate("navigator.clipboard.readText()"))
                 assert not await pg.is_visible('#q'); await pg.click('#go'); await pg.wait_for_timeout(200); assert 'ok' in await pg.inner_text('#atext')
             await pg.click('#copy')

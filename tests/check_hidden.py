@@ -38,6 +38,9 @@ GOOD={
  'app that encrypts your notes':{'main.js':"c.createDecipheriv('aes-256-gcm',k,n)"+words(4000)},
  'common libraries':{'main.js':'WebAssembly.instantiate(x)'+' '*4000+words(100),'tree-sitter.wasm':b'\0asm\1\0\0\0'+b'\0'*3000},
  'diagnostics tool':{'main.js':"read('MachineGuid');os.networkInterfaces();spawn('tasklist')"},
+ 'compiled copy beside its script':{'main.js':'x','cc/main.js.x64.jsc':R(300)+words(900).encode()+b'\1\2'*400,'w.js':'y','w.js.owl-cjs-cache':b'\1\2'*900},
+ 'word lists and domain lists':{'main.js':'const d="'+' '.join(f'site{i}.example.com' for i in range(40))+' statsig.com '+' '.join(f'b{i}.example.com' for i in range(40))+'";const k="attrib bcdedit chcp chkdsk cipher schtasks manage-bde tasklist shutdown whoami robocopy powercfg taskkill"'},
+ 'chip flashing tool':{'main.js':'async getSecureBootEnabled(l){return l}'},
  'large real picture':{'main.js':'x','shot.png':PNG[:33]+zlib.compress(R(200000))+PNG[-12:]},
 }
 async def main():
