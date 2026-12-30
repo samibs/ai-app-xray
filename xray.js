@@ -14,16 +14,20 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
   node xray.js                    Check Claude and ChatGPT where they are installed, and write a report
   node xray.js check FOLDER       Check another app, folder or downloaded file
   node xray.js record APP         Watch claude or chatgpt while you leave it alone, then write a report (Linux)
+  node xray.js report NUMBER      Write the report of an earlier check again (number from the list)
   node xray.js list               Show the earlier checks, newest first
   node xray.js compare OLD NEW    Write a report on what changed between two checks (numbers from the list)
   node xray.js help               Show this text
 
   --minutes N    How long to record. 10 unless you say otherwise
+  --public       Also make a short edition that is safe to publish
   --no-pdf       Do not make the PDF
+  --prepared-by NAME, --prepared-for NAME, --classification WORD
+                 Shown on the cover. The classification is Internal unless you change it
   --out FOLDER   Keep checks and reports in this folder instead of beside the program`;
 
-let args;try{args=parseArgs({allowPositionals:true,options:{'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
-const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'];
+let args;try{args=parseArgs({allowPositionals:true,options:{'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
+const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'],about={preparedBy:args.values['prepared-by'],preparedFor:args.values['prepared-for'],classification:args.values.classification,publish:args.values.public};
 
 const live=process.stdout.isTTY;let last=0;
 const progress=p=>{if(!live||Date.now()-last<150)return;last=Date.now();const w=(process.stdout.columns||80)-1;process.stdout.write('\r'+`  ${Math.min(99,Math.round(p.part*100))}%, ${p.files.toLocaleString()} files. ${p.path.split('/').pop()}`.slice(0,w).padEnd(w))};
@@ -33,7 +37,7 @@ async function one(target,app){
  console.log(`\nReading ${target}`);
  const r=await check(target,{app,progress});clear();
  const before=store.previous(await store.list(CHECKS),r);await store.save(CHECKS,r);
- tell(await write(REPORTS,r,before,{makePdf,rec:await store.recording(RECORDINGS,r)}))}
+ tell(await write(REPORTS,r,before,{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
 
 async function watch(name){const minutes=Number(args.values.minutes??10);if(!(minutes>=.2&&minutes<=720))throw Error('Give --minutes a number between 0.2 and 720.');
  const app=findApps().find(a=>a.id===name);if(!app)throw Error(['claude','chatgpt'].includes(name)?`${name} was not found in its usual place.`:'Name the app to record: node xray.js record claude, or node xray.js record chatgpt');if(!app.bin)throw Error(`The program that starts ${name} was not found in ${app.path}.`);
@@ -42,15 +46,15 @@ async function watch(name){const minutes=Number(args.values.minutes??10);if(!(mi
  const x=await record(app,{minutes,stop:stop.signal,say:s=>{clear();console.log(s)},progress:p=>{if(!live)return;const w=(process.stdout.columns||80)-1;process.stdout.write('\r'+`  ${Math.floor(p.left/60)}:${String(p.left%60).padStart(2,'0')} left. ${p.files.toLocaleString()} files, ${p.addresses} addresses.`.slice(0,w).padEnd(w))}});clear();
  process.off('SIGINT',early);process.off('SIGTERM',early);if(!x.started)console.log('The app was already open. For its first moments and exact web addresses, close it and record again.');else if(!x.full)console.log('For the full view with every file, install strace and record again.');
  console.log(`\nNow reading ${app.path}`);const r=await check(app.path,{app:name,progress});clear();x.version=r.pkg?.version||'';x.folder=r.folder;await nameAddresses(x,r.hosts);await store.saveRecording(RECORDINGS,x);
- const before=store.previous(await store.list(CHECKS),r);await store.save(CHECKS,r);tell(await write(REPORTS,r,before,{makePdf,rec:x}))}
+ const before=store.previous(await store.list(CHECKS),r);await store.save(CHECKS,r);tell(await write(REPORTS,r,before,{makePdf,about,rec:x}))}
 
 function tell({folder,data:d,pdf}){const bad=d.rules.filter(x=>x.state==='bad'),c=d.change,t=d.r.traces;
- console.log(`\n${d.name}\n  ${d.headline}`);for(const x of bad)console.log(`  - ${x.name}: ${x.why}`);
+ console.log(`\n${d.name}\n  ${d.grade}. ${d.verdict}`);for(const x of bad)console.log(`  - ${x.name}: ${x.why}`);
  if(d.rec){console.log(`  Recorded for ${clock(d.rec.seconds)} on ${when(d.rec.id)}:`);for(const s of d.rec.signs)console.log(`  - ${s.title}`);if(!d.rec.signs.length)console.log('  - None of the actions this program watches for were seen')}
  if(t)console.log(`  Umber Finch: ${t.verdict}`);
  if(c)console.log(`  Since ${c.from.label}: ${c.signs.added.length} new and ${c.signs.gone.length} gone signs, ${c.switches.added.length} new and ${c.switches.gone.length} gone switches`);
  if(d.r.closed.length)console.log(`  ${d.r.closed.length} ${d.r.closed.length===1?'part':'parts'} could not be opened`);
- console.log(`  Report: ${path.join(folder,pdf?.ok?'report.pdf':'report.html')}\n  Every detail: ${path.join(folder,'details.xlsx')}`);if(pdf&&!pdf.ok)console.log('  No PDF. '+pdf.why)}
+ console.log(`  Report: ${path.join(folder,pdf?.ok?'report.pdf':'report.html')}\n  Every detail: ${path.join(folder,'details.xlsx')}`);if(about.publish)console.log(`  To publish: ${path.join(folder,pdf?.ok?'report-public.pdf':'report-public.html')}`);if(pdf&&!pdf.ok)console.log('  No PDF. '+pdf.why)}
 
 try{
  if(args.values.help||cmd==='help')console.log(HELP);
@@ -59,6 +63,7 @@ try{
  else if(cmd==='check'){if(!rest[0])throw Error('Name the folder or file to check: node xray.js check FOLDER');if(!existsSync(rest[0]))throw Error(`“${rest[0]}” does not exist.`);await one(rest[0])}
  else if(cmd==='record')await watch(rest[0]);
  else if(cmd==='list'){const l=await store.list(CHECKS);console.log(l.length?l.map((r,i)=>`${String(i+1).padStart(3)}  ${when(r.id)}  ${label(r)}  ${headline(r)}`).join('\n'):'No checks yet. Run: node xray.js')}
- else if(cmd==='compare'){const l=await store.list(CHECKS),[a,b]=rest.map(x=>l[+x-1]);if(!a||!b||a===b)throw Error('Give two different numbers from the list, the older one first: node xray.js compare 2 1');const[o,n]=a.id<b.id?[a,b]:[b,a];if(o.app!==n.app)console.log('These are two different apps, so nearly everything will differ.');tell(await write(REPORTS,n,o,{makePdf,rec:await store.recording(RECORDINGS,n)}))}
+ else if(cmd==='report'){const l=await store.list(CHECKS),r=l[+(rest[0]??1)-1];if(!r)throw Error('Give a number from the list: node xray.js report 1');tell(await write(REPORTS,r,store.previous(l,r),{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
+ else if(cmd==='compare'){const l=await store.list(CHECKS),[a,b]=rest.map(x=>l[+x-1]);if(!a||!b||a===b)throw Error('Give two different numbers from the list, the older one first: node xray.js compare 2 1');const[o,n]=a.id<b.id?[a,b]:[b,a];if(o.app!==n.app)console.log('These are two different apps, so nearly everything will differ.');tell(await write(REPORTS,n,o,{makePdf,about,rec:await store.recording(RECORDINGS,n)}))}
  else throw Error(`“${cmd}” is not a command.\n\n${HELP}`)
 }catch(e){clear();console.error(e.message);process.exitCode=1}

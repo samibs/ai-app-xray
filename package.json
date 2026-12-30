@@ -1,6 +1,6 @@
 {
   "name": "ai-app-xray",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "Finds hidden features and backdoors in installed AI apps and writes a report",
   "type": "module",
   "private": true,

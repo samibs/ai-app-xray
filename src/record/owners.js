@@ -1,0 +1,4 @@
+// Who runs a network, from its public address range. Used only when no name was found.
+const NETS=[['Anthropic','160.79.104.0/21'],['Google','142.250.0.0/15'],['Google','172.217.0.0/16'],['Google','173.194.0.0/16'],['Google','74.125.0.0/16'],['Google','216.58.192.0/19'],['Google','64.233.160.0/19'],['Google','108.177.0.0/17'],['GitHub','140.82.112.0/20'],['GitHub','192.30.252.0/22'],['GitHub','185.199.108.0/22'],['Cloudflare','104.16.0.0/13'],['Cloudflare','172.64.0.0/13'],['Cloudflare','162.158.0.0/15'],['Cloudflare','188.114.96.0/20'],['Hetzner','157.90.0.0/16']];
+const num=a=>a.split('.').reduce((n,x)=>n*256+ +x,0);
+export function network(ip){if(!/^\d+(\.\d+){3}$/.test(ip))return'';const n=num(ip);return NETS.find(([,r])=>{const[b,k]=r.split('/'),s=2**(32-k);return Math.floor(n/s)===Math.floor(num(b)/s)})?.[0]||''}

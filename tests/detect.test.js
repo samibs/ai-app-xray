@@ -10,7 +10,7 @@ for(const[name,files]of Object.entries({
  'a locked file named as a picture':{'img/splash.png':sealed(),'main.js':OPEN},
  'locked data inside a script':{'main.js':'const p="'+sealed().toString('base64')+'";'+OPEN},
  'a locked file inside an app archive':{'app.asar':asar({'x.bin':sealed(),'main.js':OPEN})}
-}))test('finds '+name,async()=>{const r=await look(files);assert.ok(bad(r).includes('Nothing inside is hidden from you'),headline(r))});
+}))test('finds '+name,async()=>{const r=await look(files);assert.ok(bad(r).includes('Its contents can be inspected'),headline(r))});
 
 for(const[name,code]of Object.entries({
  'a message run as a command':"ws.on('message',async(m)=>{log(1);exec(m.toString())})",

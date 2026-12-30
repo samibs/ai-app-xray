@@ -15,7 +15,7 @@ node xray.js
 
 It takes about a minute per app. Each check gets its own folder in `reports/`:
 
-- `report.pdf`: the answers in plain words. It is made with Chrome, Chromium, Brave, Edge or Vivaldi if you have one.
+- `report.pdf`: the assessment report, with an executive summary, recommended actions, findings and evidence. It is made with Chrome, Chromium, Brave, Edge or Vivaldi if you have one.
 - `report.html`: the same report as a page.
 - `details.xlsx`: everything found, with filters, for Excel or LibreOffice.
 
@@ -38,21 +38,33 @@ A check shows what an app is able to do. A recording shows what it really does b
 
 1. Close the app first. The program then starts it, so its first moments are caught too, and closes it at the end.
 2. Leave it alone for the 10 minutes. The app may be slow during that time.
-3. Read the section "What did it do when left alone?" in the report.
+3. Read the section "Observed behaviour" in the report.
 
 If the app is already open, it is watched as it is and stays open, but its start is missed. For the full view, install `strace` (on Arch: `sudo pacman -S strace`). Without it, very short actions can be missed. No administrator rights are needed to record.
 
-Messages are encrypted, so a recording shows where data went and not what was in it. To put names to addresses, the program asks your normal internet name service about names found in the app. Reports list files and commands from your computer, so read one before you share it.
+Messages are encrypted, so a recording shows where data went and not what was in it. To put names to addresses, the program asks your normal internet name service about names found in the app.
 
-## How to read the answers
+## How to read the results
 
-- **Looks broken**: a sign was found that ordinary apps do not have.
-- **Able to, not proven**: the app has the means, and its files cannot show whether it misuses them. Each finding says what would prove it and what would clear it.
-- **Did this**: a recording caught it doing at least one of the things named. There can still be a good reason.
-- **No sign found**: nothing this program knows was seen. That is not a guarantee.
-- **Cannot tell**: some parts could not be opened.
+- **Concern found**: signs that ordinary applications do not have.
+- **Seen in use**: a recording caught the application doing at least one of the things named. There can still be a good reason.
+- **Possible, not proven**: the application has the means, and its files cannot show whether they are misused. Each finding says what would confirm a problem and what would clear it.
+- **Could not be checked**: some parts could not be opened.
+- **No concern found**: nothing this program knows was seen. That is not a guarantee.
 
-For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on your computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.
+For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on the computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.
+
+## Before you share a report
+
+`report.pdf` and `details.xlsx` contain folders, commands and addresses from your computer. They are for internal use.
+
+To publish something, for example on LinkedIn, add `--public`. This also makes `report-public.pdf`: a shorter edition without folders, commands, your own servers, copied code or the supplier's public record. Read it once before you post it.
+
+```
+node xray.js record claude --public --prepared-by "Your name"
+```
+
+To write the report of an earlier check again: `node xray.js report 1 --public`. The number comes from `node xray.js list`. You can also set `--prepared-for` and `--classification`.
 
 ## What it cannot tell you
 

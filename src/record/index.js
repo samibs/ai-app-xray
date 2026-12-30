@@ -66,13 +66,13 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
 
  function finish({seconds,total,log}){const signs=new Map;
   const add=([id,title,reason,proves],text,e)=>{let s=signs.get(id);if(!s)signs.set(id,s={id,title,reason,proves,times:0,first:e.first??null,examples:[]});s.times+=e.times;if(e.first!=null&&(s.first==null||e.first<s.first))s.first=e.first;if(s.examples.length<12&&!s.examples.includes(text))s.examples.push(text)};
-  const PART={cmdline:'what they were started with',environ:'their private settings',exe:'where they are installed',stat:'their state',status:'their state',maps:'their memory layout',fd:'their open files'},looked=new Map;
+  const PART={cmdline:'what they were started with',environ:'their private settings',exe:'where they are installed',stat:'their state',status:'their state',maps:'their memory layout',fd:'their open files'},looked=new Map,many=new Set([...files.keys()].map(f=>/^\/proc\/(\d+)\//.exec(f)?.[1]).filter(p=>p&&!own.has(+p))).size>1;
   const list=[];for(const[f,e]of files){const m=/^\/proc\/(\d+)(\/.*)?$/.exec(f),p=m&&!own.has(+m[1])?'/proc/OTHER'+(m[2]||'/'):f;if(f.startsWith(folder+'/'))continue;
-   for(const s of FILES)if(s[4].test(p)&&(!s[5]||e.write))add(s,p!==f?(k=>{(looked.get(k)||looked.set(k,new Set).get(k)).add(m[1]);return'\0'+k})(PART[(m[2]||'').split('/')[1]]||'other details'):f,e);list.push({path:f,write:e.write,times:e.times,first:e.first,ordinary:COMMON.test(p)})}
+   for(const s of FILES)if(s[4].test(p)&&(!s[5]||e.write)&&(s[0]!=='others'||many))add(s,p!==f?(k=>{(looked.get(k)||looked.set(k,new Set).get(k)).add(m[1]);return'\0'+k})(PART[(m[2]||'').split('/')[1]]||'other details'):f,e);list.push({path:f,write:e.write,times:e.times,first:e.first,ordinary:COMMON.test(p)})}
   for(const[c,e]of programs)for(const s of PROGRAMS)if(s[4].test(c))add(s,c,e);
   for(const[h,e]of asked)for(const s of ADDRESSES)if(s[4].test(h))add(s,'Looked up '+h,e);
   for(const u of log.urls)for(const s of ADDRESSES)if(s[4].test(u.host+u.path))add(s,`${u.method} ${u.host}${u.path}`,{times:u.times,first:null});
-  const o=signs.get('others');if(o)o.examples=o.examples.map(x=>x[0]==='\0'?`Read ${x.slice(1)}, for ${looked.get(x.slice(1)).size} programs`:x);
+  const o=signs.get('others');if(o)o.examples=o.examples.map(x=>x[0]==='\0'?`Read ${x.slice(1)}, for ${looked.get(x.slice(1)).size} other programs`:x);
   if(refused)add(REFUSED,refused,{times:1,first:null});
   return{kind:'recording',id:t0,app:app.id,folder,seconds,planned:minutes*60,full,started:!running,note:busy,urlsKnown:log.worked,asked:[...asked].map(([name,e])=>({name,times:e.times,first:e.first})).sort((a,b)=>b.times-a.times),
    signs:[...signs.values()].sort((a,b)=>b.proves.length-a.proves.length),programs:[...programs].map(([command,e])=>({command,times:e.times,first:e.first})),
@@ -82,5 +82,5 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
 // Puts names to numeric addresses by asking the computer's normal name service for the names the app is known to use.
 export async function nameAddresses(rec,hosts=[]){const want=new Set(rec.addresses.filter(a=>a.place==='internet').map(a=>a.to)),names=[...new Set([...rec.asked.map(a=>a.name),...rec.urls.map(u=>u.host),...hosts])].filter(h=>/^[\w-]+(\.[\w-]+)+$/.test(h)&&!/^[\d.]+$/.test(h)).slice(0,400),found=new Map;
  if(want.size)for(let i=0;i<names.length;i+=25)await Promise.all(names.slice(i,i+25).map(async h=>{try{const l=await Promise.race([lookup(h,{all:true}),wait(4000).then(()=>[])]);for(const x of l)if(want.has(x.address)){const s=found.get(x.address)||[];if(!s.includes(h))s.push(h);found.set(x.address,s)}}catch{}}));
- const mine=OWNERS[rec.app];for(const a of rec.addresses){const known=new Set([...rec.asked.map(x=>x.name),...rec.urls.map(u=>u.host)]),all=found.get(a.to)||[],sure=all.filter(h=>known.has(h));a.names=(sure.length?sure:all).slice(0,4);a.sure=sure.length>0;a.whose=a.port===53?'Your name service, which finds addresses':a.place==='here'?'Inside this computer':a.place==='home'?'Your own network':!a.names.length?'Unknown':mine&&a.names.some(n=>mine.test(n))?'The maker':'Another company'}
+ const mine=OWNERS[rec.app];for(const a of rec.addresses){const known=new Set([...rec.asked.map(x=>x.name),...rec.urls.map(u=>u.host)]),all=found.get(a.to)||[],sure=all.filter(h=>known.has(h));a.names=(sure.length?sure:all).slice(0,4);a.sure=sure.length>0;a.whose=a.port===53?'Name service, which finds addresses':a.place==='here'?'Inside this computer':a.place==='home'?'Own network':!a.names.length?'Unknown':mine&&a.names.some(n=>mine.test(n))?'The supplier':'Another company'}
  return rec}

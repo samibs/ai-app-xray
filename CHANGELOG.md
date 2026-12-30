@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.2.0] - 2026-12-30
+### Added
+- Report rebuilt as an assessment: cover, executive summary, recommended actions with owner and timing, numbered findings, method, limits, terms, evidence in an appendix, page headers and numbers.
+- `--public` edition, `report` command, and cover details (`--prepared-by`, `--prepared-for`, `--classification`).
+- Owners of well-known networks are named from their address range. SSH sessions are explained.
+### Changed
+- Results are called Concern found, Seen in use, Possible not proven, Could not be checked, No concern found. App-specific and general entries on the same point are merged.
+### Fixed
+- One short look at a single program no longer counts as "Looked at other running programs".
+
 ## [5.1.0] - 2026-12-30
 ### Added
 - `record`: starts the app under `strace` (files, programs, connections, name lookups) without root, or polls `/proc` when strace is missing or the app is already open. Uses Chromium's `--log-net-log` when the app accepts it. An app that refuses is started without it, and the refusal is reported.
