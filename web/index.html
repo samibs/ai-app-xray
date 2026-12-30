@@ -243,6 +243,7 @@ function engine(){
  const NOISE=/(^|\.)(w3\.org|schema\.org|example\.(com|org|net)|json-schema\.org|mozilla\.org|whatwg\.org|ietf\.org|npmjs\.(com|org)|nodejs\.org|wikipedia\.org|stackoverflow\.com|reactjs\.org|react\.dev|openxmlformats\.org|purl\.org|apache\.org|opensource\.org|unicode\.org|ecma-international\.org|digicert\.com|adobe\.com|xmlsoap\.org|chromium\.org|crbug\.com|test|local|localhost|invalid|example)$/i;
  // public table of numbers that OpenSSL and BoringSSL carry for the P-256 curve; accepted only when every byte matches
  const P256='e373124f67e14a9deeb7a334cf17b3f0bcc262499061a3377788a357570e70d2';
+ const inside=(w,from,to)=>{const o=w.search(/\)\s*\{|=>\s*\{/);if(o<0||o>from+40)return true;let d=0;for(let i=w.indexOf('{',o);i<to;i++){if(w[i]==='{')d++;else if(w[i]==='}'&&!--d)return false}return true};
  const CACHED=/\.(jsc|owl-cjs-cache)$/i;
  // Numbered switches. Claude and others replace each feature name by a number made from it. The same sum is done here on every name found in the files, to put names back.
  const hashName=s=>{let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return String(h>>>0)};
@@ -256,7 +257,7 @@ function engine(){
    if(!best)for(const m of s.matchAll(/[.{,]([a-z]+(?:[A-Z][a-z]+){2,})\b/g)){const d=Math.abs(m.index-c);if(d<bs&&!/^(?:toLower|toUpper|toLocale|to[A-Z]|get[A-Z]\w{1,7}$|addEvent|removeEvent)/.test(m[1])){bs=d;best=m[1]}}
    try{best=decodeURIComponent(escape(best))}catch(e){best=best.replace(/[^ -~]+/g,' ')}
    return best.replace(/\s+/g,' ').slice(0,90)};
-  const put=(id,i,k)=>{if(!(+id<2**32)||/^(?:20[12]\d[01]\d[0-3]\d|(\d)\1+|1234567\d*)$/.test(id))return;let e=sw.get(id);if(!e)sw.set(id,e={k:0,n:0,fn:'',h:[]});e.k|=k;e.n++;
+  const put=(id,i,k)=>{if(!(+id<2**32)||/^(?:20[12]\d[01]\d[0-3]\d|(\d)\1+|\d?23456789\d?|1234567\d*)$/.test(id))return;let e=sw.get(id);if(!e)sw.set(id,e={k:0,n:0,fn:'',h:[]});e.k|=k;e.n++;
    if(i<0)return;if(!e.fn){const a=owner(i);const b=alias.get(a)||a;if(/[a-z][A-Z].*[a-z]/.test(b)&&b.length>7)e.fn=b}if(e.h.length<3){const h=near(i);if(h&&!e.h.includes(h))e.h.push(h)}};
   for(const m of t.matchAll(/(\.?)__gb__(\d{5,10})(\.?)/g))put(m[2],m[1]||m[3]?-1:m.index,1);
   for(const m of t.matchAll(/\(\s*["'`]([1-9]\d{6,9})["'`]\s*[,)]/g))if(!NOCALL.test(t.slice(Math.max(0,m.index-14),m.index)))put(m[1],m.index,2);
@@ -314,6 +315,7 @@ function engine(){
    if(base==='package.json'&&b.size<2e6){const d=path.split('/').length;if(!/node_modules\//.test(path)&&(!R.pkg||d<R.pkg.d)){try{const j=JSON.parse(await b.text());if(j.name&&j.version)R.pkg={d,name:String(j.productName||j.displayName||j.name).slice(0,80),version:String(j.version).slice(0,40)};const o=Object.entries(j.optionalDependencies||{}).filter(x=>/win32|darwin|linux/.test(x[0]+x[1]));if(d<=3&&o.length)shut(path,'The main program comes in separate packages that are not in this file. To check it, get the one for your computer with npm pack, for example: '+(String(o[0][1]).startsWith('npm:')?o[0][1].slice(4):o[0][0]+'@'+o[0][1]))}catch(e){}}}
    if(/^AndroidManifest\.xml$|^AppxManifest\.xml$/.test(base)&&!R.pkg){const s=latin.decode(await bytes(b,0,200000));const m=/<Identity[^>]*\bName="([^"]+)"/.exec(s),v=/<Identity[^>]*\bVersion="([^"]+)"/.exec(s);if(m)R.pkg={d:9,name:m[1],version:v?v[1]:''}}
    let eng=/electron framework|libffmpeg|ffmpeg\.dll|libgles|libegl|swiftshader|d3dcompiler|dxcompiler|dxil\.dll|vulkan-1|chrome_crashpad/i.test(path);
+   if(isExe&&!eng&&b.size>1e8){let n=0;for(let o=0;o<b.size&&!n;o+=8388608){const t=latin.decode(await bytes(b,o,o+8388608));if(/chrome:\/\/tracing|chrome-devtools:\/\/|ChromeMain|third_party\/blink/.test(t))n=1}if(n)eng=true}
    for(const[key,lv,re]of CHECKS){re.lastIndex=0;if(re.test(base)){see(key,path,'File name: '+base,1);if(lv>hot)hot=lv}}
    if(/umber-?finch/i.test(base)){add('known',path,'File name: '+base,1);mark('known')}
    if(/\.node$/i.test(base)){add('native',path,'Add-on file: '+base,1);mark('native')}
@@ -340,7 +342,7 @@ function engine(){
      if(!bin){
       for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z)||/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360)continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
       const ob=t.match(/\b_0x[0-9a-f]{4,6}\b/g);if(ob&&ob.length>=30)hits.push(['mangled',`${ob.length} scrambled names such as ${[...new Set(ob)].slice(0,4).join(', ')}`,1])}
-     for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){if(LISTED.test(id)){const c=t.slice(Math.max(0,m.index-90),m.index+m[0].length+90);if(/(?:[\w-]+(?:\.[\w-]+)+ ){4}/.test(c)||/(?:[\w-]+\|){7}/.test(c)||/(?:[a-z][a-z0-9-]* ){11}/.test(c)||/["']\/etc["']|\/Library\/KeyBindings|["']Library\/Scripts["']|LaunchDaemons\/com\.apple/.test(c))continue}n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
+     for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){if(LISTED.test(id)){const c=t.slice(Math.max(0,m.index-90),m.index+m[0].length+90);if(/(?:[\w-]+(?:\.[\w-]+)+(?:\s|\\n)+){4}/.test(c)||/(?:[\w-]+\|){7}/.test(c)||/(?:[a-z][a-z0-9-]* ){11}/.test(c)||/["']\/etc["']|\/Library\/KeyBindings|["']Library\/Scripts["']|LaunchDaemons\/com\.apple/.test(c))continue}n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
       if(n&&id!=='off')first.forEach((s,i)=>hits.push([id,s,i?0:n]))}
      for(const[key,lv,re]of CHECKS){re.lastIndex=0;const m=re.exec(t);if(m){see(key,path,t.slice(Math.max(0,m.index-70),m.index+m[0].length+90),1);if(!eng&&lv>hot)hot=lv}}
      if(!bin){
@@ -349,7 +351,7 @@ function engine(){
       const near=(a,b,d)=>{let j=0,n=0,s='';for(const x of a){while(j<b.length&&b[j]<x-d)j++;if(j<b.length&&b[j]<x+d){n++;s||=t.slice(Math.max(0,x-60),x+110)+' … '+t.slice(b[j],b[j]+90)}}return n?[s,n]:0};
       const u=near(dec,run,3000),f=near(net,hard,1200);if(u)hits.push(['unlock',...u]);if(f)hits.push(['fetchrun',...f]);
       // a way in: something arrives from outside and is run as code or as a command a moment later
-      for(const m of t.matchAll(/(?:onmessage\s*=|\.on\(\s*["'](?:message|data)["']\s*,|addEventListener\(\s*["']message["']\s*,)\s*(?:async\s*)?(?:function\s*)?\(?\s*\{?\s*([\w$]+)/g)){const v=m[1].replace(/\$/g,'\\$'),w=t.slice(m.index,m.index+500),k=new RegExp('(?:\\beval|new Function|(?<![\\w$.])exec|(?:\\bcp|child_?[pP]rocess|\\bshell)\\.exec|\\bexecSync|\\bspawn(?:Sync)?|\\brunIn(?:This|New)?Context)\\(\\s*(?:JSON\\.parse\\(|String\\(|\`)?[^,;)]{0,40}(?<![\\w$])'+v+'(?![\\w$])').exec(w);if(k)hits.push(['rce',w.slice(0,k.index+k[0].length+60),1])}
+      for(const m of t.matchAll(/(?:onmessage\s*=|\.on\(\s*["'](?:message|data)["']\s*,|addEventListener\(\s*["']message["']\s*,)\s*(?:async\s*)?(?:function\s*)?\(?\s*\{?\s*([\w$]+)/g)){const v=m[1].replace(/\$/g,'\\$'),w=t.slice(m.index,m.index+500),k=new RegExp('(?:\\beval|new Function|(?<![\\w$.])exec|(?:\\bcp|child_?[pP]rocess|\\bshell)\\.exec|\\bexecSync|\\bspawn(?:Sync)?|\\brunIn(?:This|New)?Context)\\(\\s*(?:JSON\\.parse\\(|String\\(|\`)?[^,;)]{0,40}(?<![\\w$])'+v+'(?![\\w$])').exec(w);if(k&&inside(w,m[0].length,k.index))hits.push(['rce',w.slice(0,k.index+k[0].length+60),1])}
       for(const m of t.matchAll(/(?:\beval|new Function|(?<![\w$.])exec|\bexecSync)\(\s*await\s*\(?\s*(?:await\s+)?(?:\(\s*await\s+)?(?:fetch|axios(?:\.get)?|got|net\.fetch)\(/g))hits.push(['rce',t.slice(Math.max(0,m.index-60),m.index+160),1]);
       const d=near(at(/\b(?:https?|net|http2)\.createServer\(|\bcreateServer\(|new (?:\w+\.)?WebSocketServer\(/g),at(/\.listen\(|\bport:/g),1500);if(d)hits.push(['door',...d]);
       const g=/appendSwitch\(\s*["'`]remote-debugging|--remote-debugging-port=|--inspect(?:-brk)?=/.exec(t);if(g)hits.push(['door',t.slice(Math.max(0,g.index-70),g.index+110),1])}

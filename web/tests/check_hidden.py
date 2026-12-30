@@ -40,6 +40,7 @@ GOOD={
  'diagnostics tool':{'main.js':"read('MachineGuid');os.networkInterfaces();spawn('tasklist')"},
  'compiled copy beside its script':{'main.js':'x','cc/main.js.x64.jsc':R(300)+words(900).encode()+b'\1\2'*400,'w.js':'y','w.js.owl-cjs-cache':b'\1\2'*900},
  'word lists and domain lists':{'main.js':'const d="'+' '.join(f'site{i}.example.com' for i in range(40))+' statsig.com '+' '.join(f'b{i}.example.com' for i in range(40))+'";const k="attrib bcdedit chcp chkdsk cipher schtasks manage-bde tasklist shutdown whoami robocopy powercfg taskkill"'},
+ 'timer trick in a library':{'main.js':'var s=new MessageChannel;s.port1.onmessage=function(e){d(e.data)};function q(e){"function"!=typeof e&&(e=new Function(""+e));return e}'},
  'chip flashing tool':{'main.js':'async getSecureBootEnabled(l){return l}'},
  'large real picture':{'main.js':'x','shot.png':PNG[:33]+zlib.compress(R(200000))+PNG[-12:]},
 }

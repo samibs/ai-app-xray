@@ -1,44 +1,46 @@
 # AI app X-ray
 
-A backdoor and hidden feature detector for AI apps, in one HTML page, starting with **Claude Desktop** and **ChatGPT desktop**. Files never leave the device. Open `index.html`, pick the app and follow "How do I get the folder?". "Search public reports" and "Save this report as a file" only work in the claude.ai version.
+Checks the Claude and ChatGPT apps installed on your computer for hidden features and backdoors, and writes a report you can read, print or send. It can check other apps too.
 
-## Method
+It only reads the apps. It changes nothing in them and sends nothing anywhere.
 
-1. **Eleven rules**, judged on behaviour and not on known names: nobody outside can command it; no secret modes; does not plant itself elsewhere; nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
-2. **Hidden content** is found by its bytes. Encrypted data uses all 256 byte values equally. This is tested on whole files, in 32 KB blocks, inside programs, after the end of pictures, and in text inside scripts. A file's contents must match its name.
-3. **Possible backdoor** means a message that arrives is run directly as code or as a command. **Hidden switches** lists the feature names the maker can flip, so two versions can be compared. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
-4. **What changed** compares each scan with your previous scan of the same app.
-5. **Recordings** (Process Monitor on Windows, fs_usage on Mac) show what the app did, including code that was hidden or fetched later.
-6. **Proof** is the evidence text, the scanner version and SHA-256 fingerprints, so others can repeat the result.
+## Start
 
-7. **Company conduct** covers what files cannot show: credit, fair access, patents, unanswered applications, and testing without notice. Each claim in a case is rated separately (confirmed, reported, not proven, goes too far, needed for fairness) and carries its own source. Each case also states where the company stands, and gives a ready letter so the company can answer first.
-8. **Quiet changes**: compare your original file with what an AI returned, to see what it removed or altered.
+You need Node.js 20 or newer. There is nothing else to install.
 
-## Remote switches
-Claude, and apps using Statsig, replace a feature name by a number computed from it (`h = h*31 + character`, 32 bits). The scanner collects the numbers (`__gb__123`, `fn("123")`, `x="123"`), does the same sum on every name found in the files, and puts names back where they match. For the rest it shows the exported function name and nearby words. These are clues, not proof. Switches used only inside compiled programs, or added by the server without appearing in the code, cannot be listed.
+```
+cd ~/apps/ai-app-xray
+node xray.js
+```
 
-Claude Desktop 19.56994.1 (Linux): 4,538 switches, 660 with their name, 604 with no clue. A separate search for quoted numbers in the same range found only sample tax numbers, an advert ID, icon tables and similar.
+It takes about a minute per app. Each check gets its own folder in `reports/`:
 
-## Limits
+- `report.pdf`: the answers in plain words. It is made with Chrome, Chromium, Brave, Edge or Vivaldi if you have one.
+- `report.html`: the same report as a page.
+- `details.xlsx`: everything found, with filters, for Excel or LibreOffice.
 
-No scanner catches everything. Code can be fetched after the scan, split into small pieces or written to look innocent. A recording does not show what was inside messages. A result is a reason to ask the maker, not proof of wrongdoing and not a legal finding.
+## Other things it does
 
-## First check on installed apps (30 December 2026, Linux)
-- Claude Desktop 19.56994.1: Umber Finch found (`umber-finch.bin`, 254,789 bytes, SHA-256 `2cc5e41c52ae2337075a7d28574760d62bd96520db93f35fa37d55c605c0d2f1`) and confirmed by reading the code. Presence does not prove it ran.
-- ChatGPT desktop (Codex 26.1218.51550): no sealed file found. Not read: `webview.asar` (425 MB) and the main program. For Claude, the main program was not read either.
-- False alarms this exposed, now covered by tests: compiled copies beside readable scripts, word and domain lists, a chip-flashing library. The public P-256 number table is recognised only when all 151,552 bytes match.
+| You want to | Type |
+|---|---|
+| Check another app, folder or downloaded file | `node xray.js check FOLDER` |
+| See your earlier checks | `node xray.js list` |
+| See what changed between two of them | `node xray.js compare 2 1` |
+| Skip the PDF | add `--no-pdf` |
 
-## Add another app
+After an app updates, run it again. The report then shows what is new and what is gone since the last version.
 
-Copy a block in the `APPS` list at the top of the script in `index.html` and change its name, how it is recognised, the copy commands, the checks and the sources. The picker, scanner, report, self-test and web search all read from that list.
+## How to read the answers
 
-## Add a conduct case
+- **Looks broken**: a sign was found that ordinary apps do not have.
+- **Ask the maker**: there may be a good reason, but only the maker can say.
+- **No sign found**: nothing this program knows was seen. That is not a guarantee.
+- **Cannot tell**: some parts could not be opened.
 
-Add a block to `CASES` in `index.html`. Every claim needs a source, the maker's side belongs in the case, and the same standard applies to every company. Cases are a snapshot: recheck the sources and update the date before publishing.
+For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on your computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.
 
-## Tests
+## What it cannot tell you
 
-- `tests/check_hidden.py`: ten hidden checks and five backdoors under invented names must be caught, and fourteen ordinary apps must not be accused. Pass real packages as arguments to calibrate.
-- `tests/check_apps.py`: both app profiles, recognition and buttons.
-- `tests/check_conduct.py`: conduct cases, letters, progress, both searches, the before-and-after comparison and the free software check.
-- `tests/check_buttons.py`: general scanner; its test packages and paths are local, so adjust them first.
+It shows what an app contains and could do, not what it did or sent. A result is a reason to ask the maker, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.
+
+This program was written with Claude, which is made by Anthropic, one of the companies it checks.

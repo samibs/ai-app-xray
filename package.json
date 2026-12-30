@@ -1,0 +1,10 @@
+{
+  "name": "ai-app-xray",
+  "version": "5.0.0",
+  "description": "Finds hidden features and backdoors in installed AI apps and writes a report",
+  "type": "module",
+  "private": true,
+  "bin": { "ai-app-xray": "xray.js" },
+  "scripts": { "start": "node xray.js", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
