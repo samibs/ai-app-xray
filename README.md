@@ -14,6 +14,11 @@ A backdoor and hidden feature detector for AI apps, in one HTML page, starting w
 7. **Company conduct** covers what files cannot show: credit, fair access, patents, unanswered applications, and testing without notice. Each claim in a case is rated separately (confirmed, reported, not proven, goes too far, needed for fairness) and carries its own source. Each case also states where the company stands, and gives a ready letter so the company can answer first.
 8. **Quiet changes**: compare your original file with what an AI returned, to see what it removed or altered.
 
+## Remote switches
+Claude, and apps using Statsig, replace a feature name by a number computed from it (`h = h*31 + character`, 32 bits). The scanner collects the numbers (`__gb__123`, `fn("123")`, `x="123"`), does the same sum on every name found in the files, and puts names back where they match. For the rest it shows the exported function name and nearby words. These are clues, not proof. Switches used only inside compiled programs, or added by the server without appearing in the code, cannot be listed.
+
+Claude Desktop 19.56994.1 (Linux): 4,538 switches, 660 with their name, 604 with no clue. A separate search for quoted numbers in the same range found only sample tax numbers, an advert ID, icon tables and similar.
+
 ## Limits
 
 No scanner catches everything. Code can be fetched after the scan, split into small pieces or written to look innocent. A recording does not show what was inside messages. A result is a reason to ask the maker, not proof of wrongdoing and not a legal finding.
@@ -22,7 +27,6 @@ No scanner catches everything. Code can be fetched after the scan, split into sm
 - Claude Desktop 19.56994.1: Umber Finch found (`umber-finch.bin`, 254,789 bytes, SHA-256 `2cc5e41c52ae2337075a7d28574760d62bd96520db93f35fa37d55c605c0d2f1`) and confirmed by reading the code. Presence does not prove it ran.
 - ChatGPT desktop (Codex 26.1218.51550): no sealed file found. Not read: `webview.asar` (425 MB) and the main program. For Claude, the main program was not read either.
 - False alarms this exposed, now covered by tests: compiled copies beside readable scripts, word and domain lists, a chip-flashing library. The public P-256 number table is recognised only when all 151,552 bytes match.
-- Known gap: switches called by number through shortened helper names are not all listed.
 
 ## Add another app
 
