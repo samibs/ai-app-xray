@@ -9,7 +9,8 @@ It changes nothing in the apps and sends no data about you or your computer. A r
 You need Node.js 20 or newer. There is nothing else to install.
 
 ```
-cd ~/apps/ai-app-xray
+git clone https://github.com/samibs/ai-app-xray
+cd ai-app-xray
 node xray.js
 ```
 
@@ -70,4 +71,4 @@ To write the report of an earlier check again: `node xray.js report 1 --public`.
 
 Without a recording, it shows what an app contains and could do, not what it did. A result is a reason to look further, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.
 
-This program was written with Claude, which is made by Anthropic, one of the companies it checks.
+This is an independent project. It is not connected to or approved by Anthropic or OpenAI, and product names belong to their owners. This program was written with Claude, which is made by Anthropic, one of the companies it checks.

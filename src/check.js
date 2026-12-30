@@ -5,7 +5,7 @@ import {appOf,known} from './rules.js';
 import {makeEngine} from './scan/engine.js';
 import {umberTraces} from './traces.js';
 
-export const VERSION='5.3.0';
+export const VERSION='5.3.1';
 export async function check(target,{app,progress=()=>{},traces=true}={}){
  const {root,name,inputs,unread}=await collect(target);
  if(!inputs.length)throw Error(unread.length?`Nothing in “${root}” could be read. ${unread[0].why}`:`“${root}” is empty.`);

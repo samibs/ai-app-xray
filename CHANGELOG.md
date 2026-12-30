@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.3.1] - 2026-12-30
+### Added
+- The report names the source code address and explains that the test can be repeated.
+
 ## [5.3.0] - 2026-12-30
 ### Changed
 - New report design: full cover with logo, contents with page numbers, margin headings and written paragraphs, Source Serif and Source Sans stored inside the file. Colour is kept for confirmed concerns.

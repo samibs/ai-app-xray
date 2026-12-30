@@ -9,7 +9,7 @@ async def main():
       pg.on('pageerror',lambda e:errs.append(str(e)))
       pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'ERR_' not in m.text else None)
       if mock:await pg.add_init_script(MOCK)
-      await pg.goto('file:///home/claude/app/index.html',wait_until='domcontentloaded')
+      await pg.goto('file://'+str(__import__('pathlib').Path(__file__).resolve().parent.parent/'index.html'),wait_until='domcontentloaded')
       if not mock:
         await pg.click('label:has(#app-other)');await pg.fill('#q','X');await pg.click('#go');await pg.wait_for_timeout(500);print('nosample:',await pg.inner_text('#etext'),errs);continue
       await pg.screenshot(path='home.png',full_page=True)
