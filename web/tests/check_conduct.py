@@ -17,7 +17,7 @@ async def main():
         pg.on('pageerror',lambda e:errs.append(str(e))); await pg.add_init_script(MOCK); await pg.goto(PAGE,wait_until='domcontentloaded')
         rule="[...document.querySelectorAll('#rules>div')][10].innerText.replace(/\\n/g,' | ')"
         await pg.click('#csum'); await pg.click('label:has(#app-other)'); assert 'No cases on file yet' in await pg.inner_text('#ccases')
-        for d,want in (('bare','Ask the maker'),('notices','No sign found'),('clean','No sign found')):
+        for d,want in (('bare','Able to, not proven'),('notices','No sign found'),('clean','No sign found')):
             await pg.set_input_files('#dir',t+'/'+d); await pg.wait_for_timeout(300); x=await pg.evaluate(rule); print(d,x); assert x.startswith(want)
             if d=='bare': l=await pg.inner_text('#lists'); assert 'Free software it uses (2)' in l and 'Asks for sharing: @s/b' in l
         for a,maker,n in (('claude','Anthropic',5),('chatgpt','OpenAI',5)):

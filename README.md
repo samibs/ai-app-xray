@@ -2,7 +2,7 @@
 
 Checks the Claude and ChatGPT apps installed on your computer for hidden features and backdoors, and writes a report you can read, print or send. It can check other apps too.
 
-It only reads the apps. It changes nothing in them and sends nothing anywhere.
+It changes nothing in the apps and sends no data about you or your computer. A recording starts and stops the app you name.
 
 ## Start
 
@@ -24,16 +24,31 @@ It takes about a minute per app. Each check gets its own folder in `reports/`:
 | You want to | Type |
 |---|---|
 | Check another app, folder or downloaded file | `node xray.js check FOLDER` |
+| Record what an app does when you leave it alone (Linux) | `node xray.js record claude` or `record chatgpt` |
+| Record for longer | add `--minutes 60` |
 | See your earlier checks | `node xray.js list` |
 | See what changed between two of them | `node xray.js compare 2 1` |
 | Skip the PDF | add `--no-pdf` |
 
 After an app updates, run it again. The report then shows what is new and what is gone since the last version.
 
+## Recording
+
+A check shows what an app is able to do. A recording shows what it really does by itself: files it opens, programs it starts, and addresses it contacts.
+
+1. Close the app first. The program then starts it, so its first moments are caught too, and closes it at the end.
+2. Leave it alone for the 10 minutes. The app may be slow during that time.
+3. Read the section "What did it do when left alone?" in the report.
+
+If the app is already open, it is watched as it is and stays open, but its start is missed. For the full view, install `strace` (on Arch: `sudo pacman -S strace`). Without it, very short actions can be missed. No administrator rights are needed to record.
+
+Messages are encrypted, so a recording shows where data went and not what was in it. To put names to addresses, the program asks your normal internet name service about names found in the app. Reports list files and commands from your computer, so read one before you share it.
+
 ## How to read the answers
 
 - **Looks broken**: a sign was found that ordinary apps do not have.
-- **Ask the maker**: there may be a good reason, but only the maker can say.
+- **Able to, not proven**: the app has the means, and its files cannot show whether it misuses them. Each finding says what would prove it and what would clear it.
+- **Did this**: a recording caught it doing at least one of the things named. There can still be a good reason.
 - **No sign found**: nothing this program knows was seen. That is not a guarantee.
 - **Cannot tell**: some parts could not be opened.
 
@@ -41,6 +56,6 @@ For Claude, the report also says whether Umber Finch, the hidden device check of
 
 ## What it cannot tell you
 
-It shows what an app contains and could do, not what it did or sent. A result is a reason to ask the maker, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.
+Without a recording, it shows what an app contains and could do, not what it did. A result is a reason to look further, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.
 
 This program was written with Claude, which is made by Anthropic, one of the companies it checks.

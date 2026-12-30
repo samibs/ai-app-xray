@@ -11,6 +11,8 @@ export const HIDE=['locked','misname','blob','section'];
 // the shape of a hidden check, whatever it is called: something sealed, plus the means to open and run it
 export const shape=r=>has(r,...HIDE).length&&(has(r,'unlock').length||(r.sig?.decrypt&&r.sig?.run&&has(r,'locked','misname','blob').length&&has(r,'hardware','defences','network','profile').length));
 export const probes=r=>has(r,'hardware','defences','network','profile','activity').length;
+// findings that a recording showed in action
+export const seenIds=rec=>new Set((rec?.signs||[]).flatMap(s=>s.proves));
 export const RB=[
  ['Nobody outside can command it',['rce'],['door','weaken'],'No code was seen that runs incoming messages or waits for connections.',['remotectl']],
  ['It has no secret modes',[],['staff'],'No staff-only or hidden mode was recognised.'],
@@ -23,7 +25,7 @@ export const RB=[
  ['It stays out of other programs and private files',[],['programs','secrets'],'It does not list programs or read keys and passwords.'],
  ['You can refuse tracking',[],['tracking'],'No usage or error tracking was recognised.'],
  ['It credits the free software it uses',[],['credit'],'Every free software package found comes with a licence text or a credits file.']];
-export const ST={bad:['Looks broken','t3'],ask:['Ask the maker','t2'],ok:['No sign found',''],unk:['Cannot tell','']};
+export const ST={bad:['Looks broken','t3'],ask:['Able to, not proven','t2'],did:['Did this','t3'],ok:['No sign found',''],unk:['Cannot tell','']};
 export function rules(r){const sealed=has(r,...HIDE,'mangled').length;return RB.map(([name,bad,ask,good,ids=[]],i)=>{let b=has(r,...bad),a=has(r,...ask);const c=own(r).filter(x=>x.hit&&ids.includes(x.c[0]));
  if(i===4&&!sealed){a=[...b,...a];b=[]}
  if(i===10&&!r.oss)return{name,st:'unk',links:[],text:'No separate free software packages were visible. They may be merged into the app’s own code.'};
@@ -33,7 +35,7 @@ export const own=r=>appOf(r).checks.map(c=>({c,hit:r.checks?.[r.app+':'+c[0]]}))
 // Umber Finch has its own row in the Claude list, so it is not repeated as a card
 export const cards=r=>r.found.filter(f=>!(f.id==='known'&&r.app==='claude'));
 export const count=(r,l)=>cards(r).filter(f=>f.level===l).length+own(r).filter(x=>x.hit&&x.c[1]===l).length;
-export function headline(r){const v=rules(r),n=v.filter(x=>x.st==='bad').length,q=v.filter(x=>x.st==='ask').length;return has(r,'rce').length?'Possible backdoor found':has(r,'known').length?'Known hidden check found':shape(r)?'Possible hidden check found':n?`${n} of ${RB.length} rules ${n===1?'looks':'look'} broken`:q?`No rule looks broken, ${q} ${q===1?'question':'questions'} for the maker`:r.closed.length?'Some of this could not be opened':'No sign of a broken rule'}
+export function headline(r){const v=rules(r),n=v.filter(x=>x.st==='bad').length,q=v.filter(x=>x.st==='ask').length;return has(r,'rce').length?'Possible backdoor found':has(r,'known').length?'Known hidden check found':shape(r)?'Possible hidden check found':n?`${n} of ${RB.length} rules ${n===1?'looks':'look'} broken`:q?`No rule looks broken, ${q} ${q===1?'needs':'need'} proof`:r.closed.length?'Some of this could not be opened':'No sign of a broken rule'}
 // groups are chosen from the words next to a switch, so they are clues and not proof
 export const SWG=[['device','Checks on your device or account',/\bumber.?finch|device.?check|finger.?print|machine.?id|attest|serial.?number|not_regulated|trusted.?device|risk|fraud|abuse/i],['watch','Screen, mouse, keyboard or clipboard',/screen.?shot|screen.?captur|captur|clipboard|key.?stroke|\bmouse|pointer|dictation|microphone|computer.?use|\bcu_|chicago/i],['guard','Permissions and protections',/permission|sandbox|bypass|approval|protected|\bedr|antivirus|consent|unattended/i],['track','Usage records and error reports',/telemetry|analytics|event.?logging|datadog|metrics|usage.?probe|tracking/i],['remote','Control from another device or browser',/remote|bridge|dispatch|chrome|browser/i]];
 export const swText=x=>[x[1],x[2],x[3]].join(' '),swIn=(x,g)=>g==='all'||(g==='name'?!!x[1]:g==='none'?!x[1]&&!x[2]&&!x[3]:SWG.find(y=>y[0]===g)[2].test(swText(x)));
