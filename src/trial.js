@@ -45,9 +45,10 @@ const programs=x=>[...new Set((x.programs||[]).map(p=>p.command.split(' ')[0].sp
 const later=x=>(x.later?.found||[]).map(f=>({id:f.id,title:T[f.id]?.[0]||APPS.flatMap(a=>a.checks.map(c=>[a.id+':'+c[0],c[4]])).find(c=>c[0]===f.id)?.[1]||f.id,only:f.only}));
 // an outside company behind the supplier’s own name counts as another company
 const theirs=(x,h)=>!KNOWN[h]?.leads&&(OWNERS[x.app]?.test(h)||BROWSER.test(h)),named=h=>code(h)+(KNOWN[h]?.leads?', which leads to '+KNOWN[h].service:'');
+const SERIOUS=new Set(APPS.flatMap(a=>a.checks.filter(c=>c[1]===3).map(c=>a.id+':'+c[0])));
 export function startNews(x,earlier){const before=earlier.filter(y=>!y.failed&&order(y.pkg.version,x.pkg.version)<0),was=(f,k)=>new Set(before.flatMap(y=>f(y).map(k))),fresh=(f,k)=>{const s=was(f,k);return f(x).filter(v=>!s.has(k(v)))},self=v=>v,id=v=>v.id;
  const o={first:!before.length,signs:fresh(signs,id),hosts:fresh(hosts,self),programs:fresh(programs,self),later:fresh(later,id),level:'quiet'};if(x.failed)return{...o,level:'look'};
- if(o.later.some(f=>f.id==='known'||f.id.includes(':'))||(!o.first&&o.signs.some(s=>s.id==='outside')))o.level='alarm';else if(!o.first&&(o.signs.length||o.programs.length||o.later.length||o.hosts.some(h=>!theirs(x,h))))o.level='look';return o}
+ if(o.later.some(f=>f.id==='known'||SERIOUS.has(f.id))||(!o.first&&o.signs.some(s=>s.id==='outside')))o.level='alarm';else if(!o.first&&(o.signs.length||o.programs.length||o.later.some(f=>f.only)||o.hosts.some(h=>!theirs(x,h))))o.level='look';return o}
 
 export function startLetter(c,x,n){const title=n.level==='alarm'?'look at this now':x.failed?'it did not start':n.first?'first recording':'something new',a=n.first?{signs:signs(x),hosts:hosts(x),programs:programs(x),later:later(x)}:n,word=n.first?'':', for the first time',other=a.hosts.filter(h=>!theirs(x,h)),mine=a.hosts.filter(h=>theirs(x,h));
  return[`# ${c.name} ${x.pkg.version} when started: ${title}`,'',x.failed?`It could not be recorded: ${code(x.failed)}`:`It ran for ${clock(x.seconds)} on a fresh computer. Nobody signed in and nobody touched it.${x.full?'':' Only the quick view was possible, so short actions can be missing.'}${x.note?' '+x.note:''}`,
