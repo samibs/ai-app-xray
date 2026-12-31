@@ -1,6 +1,7 @@
 // Reads every file, opens archives, and records signs. It only reads. Returns plain data.
 import {CHOICE,SAYS} from '../knowledge/purpose.js';
 import {makeParts} from './parts.js';
+import {fromText,unpack} from './unpack.js';
 import {bySetting} from '../knowledge/outside.js';
 export function makeEngine(CHECKS,innerCap=400){
  const RULES=[
@@ -128,7 +129,9 @@ export function makeEngine(CHECKS,innerCap=400){
    const kb=Math.max(1,Math.round(b.size/1024))+' KB';
    if(b.size>=2048&&!isExe&&!sealed&&!PLAIN.test(hs)){
     const u=await bytes(b,0,8388608),e=even(u),mix=chi(u)<400||(e.length>1&&e.filter(Boolean).length/e.length>=.8);let odd=0;const n=Math.min(u.length,4096);for(let i=0;i<n;i++)if(u[i]===0||(u[i]<9)||(u[i]>13&&u[i]<32&&u[i]!==27))odd++;
-    if(mix){if(TRUE[ext]&&!TRUE[ext](hs))flag('misname',`Named as .${ext}, but it holds ${kb} of scrambled bytes`);else if(ext==='br')shut(path,'Compressed with a method (Brotli) that this scanner cannot open.');else if(!/^(onnx|gguf|safetensors|tflite|ggml)$/.test(ext||''))flag('locked',`${kb} of evenly scrambled bytes with no recognised file type`)}
+    let packed=null;if(mix&&b.size<6e7&&!(TRUE[ext]&&!TRUE[ext](hs)))packed=unpack(await bytes(b,0,b.size));
+    if(packed)await walk(path+' (unpacked)',new Blob([packed]),4);
+    else if(mix){if(TRUE[ext]&&!TRUE[ext](hs))flag('misname',`Named as .${ext}, but it holds ${kb} of scrambled bytes`);else if(ext==='br')shut(path,'Compressed with a method (Brotli) that this scanner cannot open.');else if(!/^(onnx|gguf|safetensors|tflite|ggml)$/.test(ext||''))flag('locked',`${kb} of evenly scrambled bytes with no recognised file type`)}
     else if(odd/n>.02&&!/^[\t\n\r\x20-\x7e]{256}/.test(hs)&&!/^(\xff\xfe|\xfe\xff)/.test(hs)&&!USUAL.test(path)&&!CACHED.test(base)&&!(TRUE[ext]&&TRUE[ext](hs)))flag('odd',`${kb}, starts with: ${[...head.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join(' ')}`)}
    if(TRUE[ext]&&(isExe||hs.startsWith('\0asm')))flag('misname',`Named as .${ext}, but it is a program`);
    if(CACHED.test(base))jscs.push([path,base.replace(/((\.(x64|arm64|ia32))?\.jsc|\.owl-cjs-cache)$/i,'')]);else if(/^[cm]?js$/.test(ext||''))names.add(base);
@@ -137,14 +140,14 @@ export function makeEngine(CHECKS,innerCap=400){
    const media=sealed||(MEDIA.test(base)&&ext!=='svg');
    if(isExe&&b.size>1e6){let hi=0;const N=40;for(let i=0;i<N;i++){const o=Math.floor(b.size*.03+(b.size*.94-65536)*i/(N-1)),u=await bytes(b,o,o+65536),h=new Float64Array(256);for(const x of u)h[x]++;let s=0;for(const x of h)if(x)s-=x/u.length*Math.log2(x/u.length);if(s>7.9)hi++}if(hi/N>.6)shut(path,'This installer keeps its contents compressed. Install the app, then inspect its installed folder.')}
    if(!media&&!DOC.test(path)){
-    const STEP=8388608;let sawE=0,sawC=0,sawB=0;const hits=[];
+    const STEP=8388608;let sawE=0,sawC=0,sawB=0;const hits=[],inner=[];
     for(let o=0;o<b.size;o+=STEP){
      const u=await bytes(b,Math.max(0,o-512),o+STEP);let t=latin.decode(u);const bin=isExe||t.slice(0,4096).includes('\0');
      let at=bin?t.indexOf('\0asm\x01\0\0\0'):-1,k=0;while(at>=0&&k<20){k++;if(at+o>0&&u[at+8]>13){at=t.indexOf('\0asm\x01\0\0\0',at+8);continue}const im=wasmImports(u,at);const lib=KNOWNWASM.test(path);hits.push([lib?'wasm':'wasmx',(at===0&&o===0?'WebAssembly program':'WebAssembly program tucked inside this file')+(im.length?'. Asks the app for: '+im.slice(0,10).join(', '):''),1]);at=t.indexOf('\0asm\x01\0\0\0',at+8)}
      if(!bin&&t.includes('AGFzbQEAAA'))hits.push(['wasm','WebAssembly program stored as text inside this script',1]);
      if(bin){const w=t.match(/(?:[\x20-\x7e]\0){6,}/g);if(w)t+='\n'+w.join('\n').replace(/\0/g,'');if(!sawE)sawE=t.includes('Electron/');if(!sawC)sawC=t.includes('Chromium');if(!sawB)sawB=/\bBun v\d|NODE_SEA_BLOB/.test(t)}
      if(!bin){
-      for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z)||/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360||(!hex&&await readable(u)))continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
+      for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z))continue;const inside=m[0].length<3e7&&unpack(fromText(m[0],hex));if(inside){if(inner.length<40)inner.push(inside);continue}if(/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360||(!hex&&await readable(u)))continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
       const ob=t.match(/\b_0x[0-9a-f]{4,6}\b/g);if(ob&&ob.length>=30)hits.push(['mangled',`${ob.length} scrambled names such as ${[...new Set(ob)].slice(0,4).join(', ')}`,1])}
      for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){if(LISTED.test(id)){const c=t.slice(Math.max(0,m.index-90),m.index+m[0].length+90);if(/(?:[\w-]+(?:\.[\w-]+)+(?:\s|\\n)+){4}/.test(c)||/(?:[\w-]+\|){7}/.test(c)||/(?:[a-z][a-z0-9-]* ){11}/.test(c)||/["']\/etc["']|\/Library\/KeyBindings|["']Library\/Scripts["']|LaunchDaemons\/com\.apple/.test(c))continue}n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
       if(n&&id!=='off')first.forEach((s,i)=>hits.push([id,s,i?0:n]))}
@@ -176,7 +179,9 @@ export function makeEngine(CHECKS,innerCap=400){
     if(isExe&&b.size>3e7&&sawE&&sawC&&!sawB)eng=true;
     const kinds=new Set(hits.map(h=>h[0]).filter(i=>/^(hardware|defences|network|programs|activity)$/.test(i)));
     if(kinds.size>=3&&!eng&&b.size<2e7&&kinds.has('hardware')&&kinds.has('defences'))hits.push(['profile','This one file covers: '+[...kinds].map(k=>({hardware:'hardware IDs',defences:'security setup',network:'network',programs:'running programs',activity:'input or idle time'})[k]).join(', '),1]);
-    for(const[id,s,n]of hits){add(id,path,s,n,eng);mark(id,eng);if(/^(wasmx|blob|mangled|profile)$/.test(id))listed=true}}
+    for(const[id,s,n]of hits){add(id,path,s,n,eng);mark(id,eng);if(/^(wasmx|blob|mangled|profile)$/.test(id))listed=true}
+    // what was packed inside a script is read as well
+    for(const[i,x]of inner.entries())await walk(path+' (packed data '+(i+1)+')',new Blob([x]),4)}
    if(hot===3&&!eng&&b.size<1e8&&R.sha.length<60){const h=await sha(b);if(h)R.sha.push([path,h])}
    if(listed&&!eng&&R.inv.length<1200)R.inv.push([path.split('/').slice(1).join('/')||base,b.size,hot]);
    R.map.push({p:path,s:b.size,l:hot});if(R.map.length>4000){R.map.sort((a,b)=>b.l-a.l||b.s-a.s);R.map.length=1500}

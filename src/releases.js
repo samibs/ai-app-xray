@@ -26,8 +26,12 @@ async function get(url){for(let n=1;;n++)try{const r=await fetch(url,{signal:Abo
 // checks the supplier's signature with a fresh key ring, and returns the text that was signed
 async function signed(c,text){const dir=await mkdtemp(path.join(os.tmpdir(),'xray-key-')),f=n=>path.join(dir,n),gpg=(...a)=>run('gpg',['--homedir',dir,'--batch','--no-tty',...a]);
  try{await writeFile(f('key'),c.keyFile?await readFile(path.join(here,c.keyFile)):await get(c.keyUrl));await writeFile(f('list'),text);await gpg('--import',f('key'));
-  let out;try{out=(await gpg('--status-fd','1','--output',f('body'),'--decrypt',f('list'))).stdout}catch(e){if(e.code==='ENOENT')throw e;throw Error(`The list of versions of ${c.name} does not carry a valid signature. Nothing was downloaded.`)}
-  if(!out.split('\n').some(l=>/^\[GNUPG:\] VALIDSIG /.test(l)&&l.trim().split(' ').at(-1)===c.key))throw Error(`The list of versions of ${c.name} is signed with another key than expected. Nothing was downloaded.`);
+  // gpg also complains when one of several signatures belongs to a key that is not here. What counts is the expected one.
+  let out='',said='';try{out=(await gpg('--status-fd','1','--output',f('body'),'--decrypt',f('list'))).stdout}catch(e){if(e.code==='ENOENT')throw e;out=e.stdout||'';said=(e.stderr||'').trim().split('\n').slice(-3).join(' ').slice(0,300)}
+  const lines=out.split('\n').filter(l=>l.startsWith('[GNUPG:] ')).map(l=>l.slice(9).trim().split(' '));
+  if(lines.some(l=>l[0]==='BADSIG'))throw Error(`The list of versions of ${c.name} was changed after it was signed. Nothing was downloaded.`);
+  if(!lines.some(l=>l[0]==='VALIDSIG'))throw Error(`The signature on the list of versions of ${c.name} could not be confirmed. Nothing was downloaded. ${said}`);
+  if(!lines.some(l=>l[0]==='VALIDSIG'&&l.at(-1)===c.key))throw Error(`The list of versions of ${c.name} is signed with another key than expected. Nothing was downloaded.`);
   return await readFile(f('body'),'utf8')}catch(e){throw e.code==='ENOENT'?Error('This needs the program gpg.'):e}finally{await rm(dir,{recursive:true,force:true})}}
 
 async function apt(c){const body=await signed(c,await get(c.base+'/dists/stable/InRelease')),at='main/binary-amd64/Packages',want=(new RegExp('^ ([0-9a-f]{64}) +\\d+ +'+at+'$','m').exec(body.slice(body.search(/^SHA256:/m)))||[])[1];

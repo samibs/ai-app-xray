@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {APPS} from '../src/knowledge/apps.js';
 import {headline,place} from '../src/rules.js';
-import {app,asar,bad,hash,look,sealed} from './helpers.js';
+import {app,asar,bad,hash,look,sealed,random} from './helpers.js';
 
 const OPEN="const d=c.createDecipheriv('aes-256-gcm',k,n);WebAssembly.instantiate(d.update(x))";
 for(const[name,files]of Object.entries({
@@ -57,3 +57,10 @@ test('unrelated code beside a cover name does not make it a hidden check',async(
 test('web page code without access to the computer is left out',async()=>assert.equal((await look({'page.js':'run("plum-walrus",(()=>fetch("/v1")))'})).parts.total,0));
 test('compressed text inside a file is not called scrambled',async()=>{const{deflateRawSync}=await import('node:zlib');let s='';for(let i=0;i<9000;i++)s+=`<cell id="${(i*7919)%100003}" x="${(i*i)%997}"/>`;const r=await look({'a.xml':deflateRawSync(Buffer.from(s)).toString('base64')});assert.equal(bad(r).length,0)});
 test('one unusual word that returns in many names is listed',async()=>{const r=await look({'main.js':'const e=require("electron");use("zorbflight-start","zorbflight-stop","zorbflight_state","enableZorbflight","file-name")'});assert.deepEqual(r.parts.words.map(w=>w[0]),['zorbflight'])});
+test('compressed library data is opened and not called hidden, encrypted data still is',async()=>{const z=await import('node:zlib'),text=Buffer.from(Array.from({length:40000},(_,i)=>'word'+(i*7919%9973)).join(' ')),js=b=>({'a.js':'const d="'+b.toString('base64')+'"'}),found=async f=>{const r=await look(f);return r.found.filter(x=>['blob','locked'].includes(x.id)).map(x=>x.id)};
+ assert.deepEqual(await found(js(z.brotliCompressSync(text))),[]);assert.deepEqual(await found({'words.bin':z.brotliCompressSync(text)}),[]);
+ // a table of letters as many font libraries carry it: three numbers, then data packed twice
+ const h=Buffer.alloc(12);h.writeUInt32LE(0x110000,0);h.writeUInt32LE(text.length,8);assert.deepEqual(await found(js(Buffer.concat([h,z.deflateRawSync(z.deflateRawSync(text))]))),[]);
+ // three ways to dress up encrypted data
+ const secret=random(60000);assert.deepEqual(await found(js(z.deflateRawSync(secret,{level:0}))),['blob']);assert.deepEqual(await found(js(Buffer.concat([z.deflateRawSync(text.subarray(0,2000)),secret]))),['blob']);assert.deepEqual(await found({'x.bin':z.brotliCompressSync(secret)}),['locked'])});
+test('what is packed inside a script is read too',async()=>{const z=await import('node:zlib'),r=await look({'a.js':'const d="'+z.brotliCompressSync(Buffer.from(Array.from({length:30000},(_,i)=>'v'+(i*7919%9973)).join(' ')+';native.umberFinchAsk()')).toString('base64')+'"'});assert.ok(r.found.some(f=>f.id==='known'))});
