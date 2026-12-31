@@ -164,6 +164,10 @@ export function makeEngine(CHECKS,innerCap=400){
      // names of switches the maker can flip: the best early sign of a feature nobody announced
      if(!bin&&(/^([cm]?js|html?)$/.test(ext||''))){service=service||/growthbook|statsig|__gb__/i.test(t);if(sw.size<20000)switchesIn(t,sw,words)}
      if(Object.keys(R.flags).length<3000)for(const m of t.matchAll(/\b(?:checkGate|getFeatureGate|isFeatureEnabled|getFeatureFlag|getFeatureValue|getExperiment|getDynamicConfig|useGate|useGateValue|useFeatureFlag|useFeatureIsOn|useFeatureValue|evalFeature|checkStatsigFeatureGate\w*|featureFlag|isGateEnabled)\(\s*["'`]([\w.:-]{3,80})["'`]/g))R.flags[m[1]]=1;
+     // the graphics card’s name read together with several other details of the computer: a fingerprint taken by page code
+     if(!bin&&!eng){for(const m of t.matchAll(/UNMASKED_RENDERER_WEBGL|\b37446\b/g)){const w=t.slice(Math.max(0,m.index-3500),m.index+3500),k=['hardwareConcurrency','deviceMemory','maxTouchPoints','colorDepth','webdriver','navigator.plugins|\\bplugins\\b','languages','toDataURL\\(','OfflineAudioContext','getHighEntropyValues','resolvedOptions\\(\\)\\.timeZone','measureText\\('].filter(x=>new RegExp(x).test(w));if(k.length>4){add('pageprint',path,'Reads the graphics card’s name and '+k.length+' more details: '+k.map(x=>/plugins/.test(x)?'plugins':x.replace(/[\\()]/g,'')).join(', '),1);break}}
+      // a note in the code that warns people not to look into it
+      const n=/["'`]([^"'`]{0,400}\b(?:decrypting|deobfuscating|hooking|tracing|debugging)\b[^"'`]{0,60}\b(?:hooking|tracing|debugging|reverse.engineering)\b[^"'`]{0,260}\b(?:unauthori[sz]ed|evasion|bypass|prohibited|not permitted)[^"'`]{0,200})/i.exec(t);if(n)add('warning',path,n[1].slice(0,240),1)}
      // addresses given to a setting, such as “siftCdnHost”, and addresses written without https
      if(!bin&&!eng){for(const m of t.matchAll(/["'`]([a-z0-9-]+(?:\.[a-z0-9-]+){1,4}\.(?:com|ai|io|net|org|dev|app|co|eu))["'`]/g))if(R.named.size<4000)R.named.add(m[1]);
       for(const m of t.matchAll(/\b([A-Za-z_]\w{2,50}(?:Host|HOST|Hostname|Url|URL|Domain|Endpoint|_host|_url|_domain|_endpoint))["']?\s*[:=]\s*["'`](?:https?:)?(?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/g)){const v=/\.url$/.test(m[2])?null:bySetting(m[1]);if(v&&!R.settings.some(s=>s.address===m[2])&&R.settings.length<60)R.settings.push({service:v[0],setting:m[1],address:m[2],path,under:!v[3].test(m[2])&&!m[2].split('.').slice(-2).join('.').includes(v[0].toLowerCase().split(/[ .]/)[0]),text:clean(t.slice(Math.max(0,m.index-60),m.index+m[0].length+60))})}}
@@ -204,7 +208,7 @@ export function makeEngine(CHECKS,innerCap=400){
   R.found=Object.values(R.found).map(f=>({id:f.id,n:f.n,files:f.files,level:f.own?LEVEL[f.id]:1,engine:!f.own,ev:f.ev}));
   // the mass-produced add-on finding is background unless it sits beside others
   for(const k in R.checks){R.checks[k].files=R.checks[k]._p.size;delete R.checks[k]._p}
-  R.found.sort((a,b)=>b.level-a.level||b.files-a.files);
+  R.found.sort((a,b)=>b.level-a.level||b.files-a.files);R.scripts=names;
   for(const n of Object.keys(R.flags)){const h=/^\d+$/.test(n)?n:hashName(n);words.set(h,/^\d+$/.test(n)?'':n);const e=sw.get(h);if(e)e.k|=8;else sw.set(h,{k:8,n:1,fn:'',h:[]})}
   const kept=[...sw].filter(([,e])=>e.k&8||service&&(e.k&1||sw.size>9));
   R.sw=kept.map(([id,e])=>{const n=words.get(id)||'';return[id,n,e.fn,e.h.filter(x=>x!==n).join('; '),e.n]}).sort((a,b)=>(b[1]?2:b[2]||b[3]?1:0)-(a[1]?2:a[2]||a[3]?1:0)||(a[1]||a[2]||a[3]).localeCompare(b[1]||b[2]||b[3]));

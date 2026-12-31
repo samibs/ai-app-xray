@@ -24,7 +24,7 @@ function anonymous(r,x){const tidy=x&&{...x,signs:x.signs.map(s=>({...s,examples
   addresses:x.addresses.filter(a=>a.place==='internet'&&a.port!==22&&!/Unknown/.test(a.whose)).map(a=>({...a,name:a.name||a.whose+' network'})),others:x.addresses.filter(a=>a.place!=='here'&&a.port!==53&&(a.place!=='internet'||a.port===22||/Unknown/.test(a.whose))).length,
   asked:x.asked.filter(a=>/(?:^|\.)(?:anthropic|claude|openai|chatgpt|oaistatic|oaiusercontent|claudeusercontent|google|googleapis|gvt1|gstatic|sentry|datadoghq|statsig|statsigapi|featuregates)\.(?:com|ai|io|net|org)$/.test(a.name)),
   programs:Object.values(x.programs.reduce((o,p)=>{const k=p.command.split(' ')[0].split('/').pop();(o[k]??={command:k,times:0}).times+=p.times;return o},{}))};
- return[{...r,folder:'',cache:null,traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
+ return[{...r,folder:'',cache:null,prints:r.prints?.map(x=>({...x,detail:''})),traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
 
 export function content(r,change,recording=null,about={}){
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
@@ -61,5 +61,6 @@ export function content(r,change,recording=null,about={}){
  return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,outside:r.outside||[],cache:r.cache||null,dns:r.dns||null,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
   reference:`XR-${(r.app==='other'?r.pkg?.name||r.source:r.app).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`,
   date:date(r.id),moment:moment(r.id),size:size(r.bytes),missing:own(r).filter(x=>!x.hit).map(x=>x.c[4]),named:r.sw.filter(x=>x[1]).length,noclue:r.sw.filter(x=>swIn(x,'none')).length,
+  titleOf:id=>(id.includes(':')?app.checks.find(c=>c[0]===id.split(':')[1])?.[4]:words(r,id)?.[0])||id,
   cases:(CASES[r.app]||[]).map(c=>({...c,about:c.rules.map(i=>CONDUCT[i]),claims:c.claims.map(([k,text,source,url])=>({kind:HONEST[k]||k,text,source,url}))})),publicSafe:!!about.public}}
 export{swClue,size,join};

@@ -3,12 +3,12 @@
 import {readdir,readFile,stat} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {byHost,KNOWN,service} from './knowledge/outside.js';
-import {OWNERS} from './record/signs.js';
+import {withTable} from './sqlite.js';
+import {byHost,KNOWN,OWNERS,service} from './knowledge/outside.js';
 
 const PLACE={claude:['Claude'],chatgpt:['ChatGPT','Codex','com.openai.chat','OpenAI/ChatGPT']};
 export const folders=app=>{const h=os.homedir(),base=process.platform==='darwin'?[path.join(h,'Library/Application Support')]:process.platform==='win32'?[process.env.APPDATA||path.join(h,'AppData/Roaming'),process.env.LOCALAPPDATA||path.join(h,'AppData/Local')]:[process.env.XDG_CONFIG_HOME||path.join(h,'.config'),process.env.XDG_CACHE_HOME||path.join(h,'.cache')];return base.flatMap(b=>(PLACE[app]||[]).map(n=>path.join(b,n)))};
-async function caches(dir){const out=[];const add=async d=>{try{if((await stat(d)).isDirectory())out.push(d)}catch{}};
+export async function caches(dir){const out=[];const add=async d=>{try{if((await stat(d)).isDirectory())out.push(d)}catch{}};
  for(const s of['Cache/Cache_Data','Cache','Network/Cache'])await add(path.join(dir,s));
  try{for(const p of await readdir(path.join(dir,'Partitions')))await add(path.join(dir,'Partitions',p,'Cache/Cache_Data'))}catch{}return out}
 // the plain name of the app is not a title of a conversation
@@ -16,17 +16,21 @@ const PLAIN=/^(?:claude|chatgpt|codex|new chat|new conversation|settings|login|s
 export function read(url){let u;try{u=new URL(url)}catch{return null}
  const q=u.searchParams,title=(q.get('t')||q.get('title')||'').replace(/\s*[-|\u2013]\s*(?:Claude|ChatGPT)\s*$/i,'').trim(),page=q.get('u')||q.get('url')||q.get('dl')||'';
  return{host:u.hostname.toLowerCase(),path:u.pathname,fields:[...q.keys()].length,title:!PLAIN.test(title),chat:CHAT.test(page)||CHAT.test(q.get('p')||''),account:!!(q.get('ui')||q.get('user_id')||q.get('uid'))}}
+const DATED=/\0date:([^\0]{10,40})\0/i,ENTRY=/\d\/\d\/(?:_dk_[^\s\0]+ [^\s\0]+ )?(https?:\/\/[^\s\0"<>\\]+)/g;
+// newer versions of the browser keep the cache in a small database; it is opened for reading only
+const table=async f=>{try{return await withTable(f,db=>{const out=[];for(const r of db.prepare("SELECT cache_key AS k, last_used/1000-11644473600000 AS at, head AS h FROM resources WHERE instr(cache_key,'http')>0").iterate()){const m=/https?:\/\/[^\s\0]+$/.exec(r.k.trim());if(m)out.push([m[0],Date.parse(DATED.exec(Buffer.from(r.h||[]).toString('latin1'))?.[1]||'')||Number(r.at)])}return out})}catch{return null}};
 export async function study(app,dirs=folders(app)){
  const found=[];for(const d of dirs)found.push(...await caches(d));
  if(!found.length)return{looked:false,files:0,services:[],others:[]};
- const mine=OWNERS[app],rows=new Map,others=new Map;let files=0;const done=new Set;
+ const mine=OWNERS[app],rows=new Map,others=new Map;let files=0;const done=new Set,once=new Set;
  for(const dir of found){let names;try{names=await readdir(dir)}catch{continue}
-  for(const n of names){const f=path.join(dir,n);if(done.has(f)||/_s$|^index|the-real-index/.test(n))continue;done.add(f);let s,b;try{s=await stat(f);if(!s.isFile()||s.size>6e7)continue;b=await readFile(f)}catch{continue}files++;
-   const simple=b.length>24&&b.readUInt32LE(0)===0xa7725c30&&b.readUInt32LE(4)===0xfcfb6d1b,urls=[];
-   if(simple){const key=b.toString('latin1',20,Math.min(b.length,24+b.readUInt32LE(12))),m=/https?:\/\/[^\s\0]+$/.exec(key.trim());if(m)urls.push(m[0])}
-   else for(const m of b.toString('latin1').matchAll(/https?:\/\/[\w.-]+\/[^\s\0"'<>\\]{0,6000}/g)){urls.push(m[0]);if(urls.length>5000)break}
-   const at=simple?(Date.parse(/\0date:([^\0]{10,40})\0/i.exec(b.toString('latin1',24,Math.min(b.length,3e5)))?.[1]||'')||s.mtimeMs):s.mtimeMs;
-   for(const x of urls){const r=read(x);if(!r)continue;const who=KNOWN[r.host]?service(KNOWN[r.host].service):byHost(r.host);
+  for(const n of names){const f=path.join(dir,n);if(done.has(f)||/_s$|^index|the-real-index|-journal$|-shm$|-wal$/.test(n))continue;done.add(f);let s,b;try{s=await stat(f);if(!s.isFile()||s.size>6e7)continue;b=await readFile(f)}catch{continue}files++;
+   const text=b.toString('latin1'),simple=b.length>24&&b.readUInt32LE(0)===0xa7725c30&&b.readUInt32LE(4)===0xfcfb6d1b,urls=[];
+   if(simple){const m=/https?:\/\/[^\s\0]+$/.exec(b.toString('latin1',20,Math.min(b.length,24+b.readUInt32LE(12))).trim());if(m)urls.push([m[0],Date.parse(DATED.exec(text.slice(24,3e5))?.[1]||'')||s.mtimeMs])}
+   else if(text.startsWith('SQLite format 3')){const rows=await table(f);if(rows)for(const x of rows)urls.push(x);else for(const m of text.matchAll(ENTRY))urls.push([m[1],s.mtimeMs])}
+   // other formats: only the names of entries count, not addresses that a page happens to mention
+   else for(const m of text.matchAll(ENTRY)){urls.push([m[1],s.mtimeMs]);if(urls.length>2e4)break}
+   for(const[x,at]of urls){if(once.has(x))continue;once.add(x);const r=read(x);if(!r)continue;const who=KNOWN[r.host]?service(KNOWN[r.host].service):byHost(r.host);
     if(who){const k=who[0]+' '+r.host,o=rows.get(k)||{service:who[0],address:r.host,requests:0,scripts:0,first:at,last:at,titles:0,chats:0,accounts:0,fields:0};
      if(/\.js$/.test(r.path)&&!r.fields)o.scripts++;else{o.requests++;if(r.title)o.titles++;if(r.chat)o.chats++;if(r.account)o.accounts++;o.fields=Math.max(o.fields,r.fields)}
      o.first=Math.min(o.first,at);o.last=Math.max(o.last,at);rows.set(k,o)}

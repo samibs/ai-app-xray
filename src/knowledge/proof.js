@@ -7,6 +7,8 @@ door:['A recording that shows it waiting for connections that other devices can 
 pattern:['A recording that shows it sending while nobody uses the application, or a sealed file that it opens.','The supplier’s documents or a screen name this check, and the user can refuse it.'],
 cloaked:['A request to this address in a recording or in the app’s cache.','The app’s screens name the company and say what it receives.'],
 cloak:['The address leads to the outside company.','The address leads to the supplier’s own servers.'],
+pageprint:['The details are sent, together or as one number.','They stay on the computer and only adapt the display.'],
+warning:['The part beside this note is encrypted or reads details of the computer.','The supplier has explained the part in public.'],
 cover:['A part is switched on remotely and does something that no screen mentions.','Each part turns out to belong to a function that the screens describe.'],
 request:['A recording that shows the request, made without an action by the user.','It is only made at sign-in, and a screen says so.'],
 staff:['Reading what the mode collects or unlocks, and a switch that turns it on for ordinary accounts.','The mode only changes menus or tests for employees.'],

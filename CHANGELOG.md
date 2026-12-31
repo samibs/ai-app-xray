@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.1.0
+
+- Reads code that the app downloaded after installation, from its cache, and examines it like the installed code.
+- Finds fingerprints taken by page code, whatever they are called, and notes that warn people not to examine a part. Both rules find the second device check of Claude (Glistening Summit) in version 19.56994.1. None of nine ordinary applications was reported.
+- New documented cases: Glistening Summit, and code changes sent by ChatGPT for Mac. The Sift case now covers the reported test in a private window.
+- Shows whether Glistening Summit started on this computer, and whether ChatGPT keeps copies of changed files.
+- Fixed: the cache and the page storage of the newest browser versions are databases. Version 8.0.0 found nothing in them and said so as if the cache were clean.
+- The web page now uses the program's own code, so both give the same result.
+
 ## 8.0.0
 
 - Finds outside companies that receive data under the supplier's own address. Version 7 and earlier missed this: Claude is set up to use the fraud-check company Sift through `s-cdn.anthropic.com`.

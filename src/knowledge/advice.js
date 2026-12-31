@@ -7,6 +7,8 @@ door:['An open connection point can be used by other software, or by other devic
 pattern:['A hidden check can collect details about computers without telling their users.','Do not use this version for confidential work until this part has been examined.','Security'],
 cloaked:['A company that the user does not know can receive details about the user and the computer.','Keep private details out of chat titles, and block the address on the company network after testing that sign-in still works.','Security'],
 cloak:['Data can go to a company that the user does not know.','Run the check with an internet connection, so that the program can see who answers at this address.','Security'],
+pageprint:['The supplier can recognise a computer, even with another account.','Check in the supplier’s privacy policy which details are collected, and record the application from its start.','Security'],
+warning:['A part that forbids examination has not been explained to users.','Examine the file that holds this note first.','Security'],
 cover:['A new function can be present, and be switched on later, without anyone being told.','Read the list of cover names after each update, and look first at new ones that have a remote switch.','Security'],
 request:['The supplier may recognise or judge this computer without saying so.','Record the application from its start and check whether the request is made.','Security'],
 staff:['Functions may exist that are not in the product documentation.','Note which hidden modes appear or disappear with each new version.','Security'],

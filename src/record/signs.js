@@ -32,5 +32,5 @@ export const ADDRESSES=[
  ['switches','Asked which features to switch on','Standard for gradual releases.',['switches','claude:remote','chatgpt:remote'],/growthbook|statsig|\/features?(?:\/|$)|featuregates|feature_flags|\/bootstrap/i]
 ];
 export const REFUSED=['refuses','Refused to start when asked to log its own network traffic','It stops other programs from stealing the sign-in through a debugging switch. It also makes the app harder to study.',['defences']];
-export const OWNERS={claude:/(?:^|\.)(?:anthropic\.com|claude\.ai|claude\.com|claudeusercontent\.com|claudemcpcontent\.com)$/,chatgpt:/(?:^|\.)(?:openai\.com|chatgpt\.com|oaistatic\.com|oaiusercontent\.com|openai\.org)$/};
+export {OWNERS} from '../knowledge/outside.js';
 export const COMMON=/^\/(?:usr|lib|lib64|opt|run|dev|sys|etc|tmp|var|nix)\/|^\/proc\/(?!OTHER)/;

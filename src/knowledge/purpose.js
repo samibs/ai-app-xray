@@ -53,4 +53,4 @@ native:'Desktop applications need such parts for windows, shortcuts and notifica
 credit:'This concerns licence notices, not behaviour.',
 odd:'A private file format. It is not scrambled, so it is not a sign of hiding.'};
 // The same subject under another name
-export const SUBJECT={'claude:umber':'known','claude:bridge':'reach','claude:usage':'tracking','claude:errors':'tracking','claude:remote':'switches','chatgpt:usage':'tracking','chatgpt:errors':'tracking','chatgpt:remote':'switches','chatgpt:remotectl':'remotectl','chatgpt:history':'history','chatgpt:chronicle':'chronicle','chatgpt:skydive':'skydive'};
+export const SUBJECT={'claude:summit':'summit','chatgpt:diffs':'diffs','chatgpt:diffcopies':'diffcopies','claude:umber':'known','claude:bridge':'reach','claude:usage':'tracking','claude:errors':'tracking','claude:remote':'switches','chatgpt:usage':'tracking','chatgpt:errors':'tracking','chatgpt:remote':'switches','chatgpt:remotectl':'remotectl','chatgpt:history':'history','chatgpt:chronicle':'chronicle','chatgpt:skydive':'skydive'};

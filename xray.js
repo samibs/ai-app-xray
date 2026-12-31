@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 
 if(+process.versions.node.split('.')[0]<20){console.error('This program needs Node.js 20 or newer. You have '+process.versions.node+'.');process.exit(1)}
-const warn=process.emitWarning;process.emitWarning=(w,...a)=>/openAsBlob|Blob/i.test(String(w))?undefined:warn.call(process,w,...a);
+const warn=process.emitWarning;process.emitWarning=(w,...a)=>/openAsBlob|Blob|SQLite/i.test(String(w))?undefined:warn.call(process,w,...a);
 const {check}=await import('./src/check.js'),{findApps}=await import('./src/find-apps.js'),store=await import('./src/store.js'),{write}=await import('./src/report/index.js'),{headline,label,when}=await import('./src/rules.js'),{clock}=await import('./src/record/index.js'),{verdict:cached}=await import('./src/cache.js');
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
@@ -54,6 +54,8 @@ function tell({folder,data:d,pdf}){const bad=d.rules.filter(x=>x.state==='bad'),
  console.log(`\n${d.name}\n  ${d.grade}. ${d.verdict}`);for(const x of bad)console.log(`  - ${x.name}: ${x.why}`);
  if(d.rec){console.log(`  Recorded for ${clock(d.rec.seconds)} on ${when(d.rec.id)}:`);for(const s of d.rec.signs)console.log(`  - ${s.title}`);if(!d.rec.signs.length)console.log('  - None of the actions this program watches for were seen')}
  if(d.r.cache)console.log(`  Outside companies, from the app’s cache: ${cached(d.r.cache)}`);
+ const l=d.r.later;if(l?.looked)console.log(`  Code downloaded later: ${l.read} scripts from the cache examined${l.unread?`, ${l.unread} could not be read (${l.why})`:''}. ${l.found.length?'Seen there: '+l.found.map(f=>d.titleOf(f.id)).join(', '):'No sign of a hidden check'}.`);else if(l)console.log('  Code downloaded later: the app’s cache was not found, so this could not be examined.');
+ for(const x of d.r.prints||[])console.log(`  ${x.name}: ${[x.text,x.detail].filter(Boolean).join(' ')}`);
  if(t)console.log(`  Umber Finch: ${t.verdict}`);
  if(c)console.log(`  Since ${c.from.label}: ${c.signs.added.length} new and ${c.signs.gone.length} gone signs, ${c.switches.added.length} new and ${c.switches.gone.length} gone switches`);
  if(d.r.closed.length)console.log(`  ${d.r.closed.length} ${d.r.closed.length===1?'part':'parts'} could not be opened`);

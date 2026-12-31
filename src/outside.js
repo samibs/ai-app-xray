@@ -1,10 +1,9 @@
 // Finds outside companies that receive data under an address of the app's own supplier.
-import {Resolver} from 'node:dns/promises';
 import {byHost,HOSTING,KNOWN,service} from './knowledge/outside.js';
 const root=h=>h.split('.').slice(-2).join('.');
 // follows an address to the company that answers it. Only the name of the address is sent, to the usual name service.
 export async function follow(hosts,ask){
- if(!ask){const r=new Resolver({timeout:2500,tries:1});ask=h=>r.resolveCname(h)}
+ if(!ask){const{Resolver}=await import('node:dns/promises'),r=new Resolver({timeout:2500,tries:1});ask=h=>r.resolveCname(h)}
  const out={asked:hosts.length,answered:0,leads:{}};
  for(let i=0;i<hosts.length;i+=20)await Promise.all(hosts.slice(i,i+20).map(async h=>{let at=h;
   for(let n=0;n<6;n++){let next;try{next=(await ask(at))?.[0];if(n===0)out.answered++}catch(e){if(n===0&&e.code==='ENODATA')out.answered++;break}if(!next||next===at)break;at=next.toLowerCase().replace(/\.$/,'');out.leads[h]=[...(out.leads[h]||[]),at];}}));

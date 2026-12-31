@@ -75,7 +75,17 @@ An address such as `s-cdn.anthropic.com` looks like the supplier's own and can s
 - **The internet name service**, which says who answers at each of the supplier's addresses. Only the names of these addresses are looked up. Use `--offline` to skip this.
 - **The app's cache on your computer**, which shows whether such requests were made, when, and whether they carried a page title or an account number. Titles and numbers are counted and never saved. The public edition leaves this part out.
 
-Parts of Claude are loaded from its website each time it opens. They are not in the installed files, so only the cache or a recording can show them.
+### Reading code that arrives after installation
+
+Parts of Claude and ChatGPT are loaded from the supplier's website when the app opens. They are not in the installed files, and they can change without an update. The program reads the copies in the app's cache and looks in them for:
+
+- **A fingerprint taken by page code**: the name of the graphics card read together with several other details of the computer.
+- **A note that warns people not to examine a part.**
+- **The reported checks**: Umber Finch, Glistening Summit, and the upload of code changes in ChatGPT.
+
+Scripts that also came with the app are counted once. A script that cannot be read is reported as unread, not as clean. Newer versions of these apps keep the cache in a database that needs Node.js 22.13 or newer.
+
+It also looks for what two of these functions leave behind: the entry that Glistening Summit writes just before it asks Anthropic's server, and the copies of changed files that ChatGPT keeps in `.codex/turn-diff-snapshots`. The files themselves are not opened.
 
 The app's screen texts are read from its own files, so this works for any app. For Claude and ChatGPT, the supplier documents are listed in `src/knowledge/purpose.js` with the date they were last read. A disclosure never clears a part that is concealed. It also does not prove that a function does only what the supplier says.
 
@@ -92,6 +102,10 @@ node xray.js record claude --public --prepared-by "Your name"
 ```
 
 To write the report of an earlier check again: `node xray.js report 1 --public`. The number comes from `node xray.js list`. You can also set `--prepared-for`, `--classification` and `--logo` (SVG, PNG, JPG or WebP). The publisher on the cover is Hexalab. It is set at the top of `src/report/brand.js`.
+
+## The web page
+
+`web/index.html` does the same search in a browser. It is built from the program's own code with `npm run page`, so both give the same result for the same files. A page cannot read the app's cache, ask the internet name service or make a recording. Only the program does that.
 
 ## What it cannot tell you
 
