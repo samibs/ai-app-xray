@@ -103,10 +103,6 @@ node xray.js record claude --public --prepared-by "Your name"
 
 To write the report of an earlier check again: `node xray.js report 1 --public`. The number comes from `node xray.js list`. You can also set `--prepared-for`, `--classification` and `--logo` (SVG, PNG, JPG or WebP). The publisher on the cover is Hexalab. It is set at the top of `src/report/brand.js`.
 
-## The web page
-
-`web/index.html` does the same search in a browser. It is built from the program's own code with `npm run page`, so both give the same result for the same files. A page cannot read the app's cache, ask the internet name service or make a recording. Only the program does that.
-
 ## What it cannot tell you
 
 Without a recording, it shows what an app contains and could do, not what it did. A result is a reason to look further, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.

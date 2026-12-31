@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.1.1
+
+- Removed the web page. The program is now the only version.
+
 ## 8.1.0
 
 - Reads code that the app downloaded after installation, from its cache, and examines it like the installed code.

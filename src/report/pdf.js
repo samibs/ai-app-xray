@@ -16,7 +16,7 @@ export function findBrowser(){
  return null}
 
 export async function pdf(page,out){
- const browser=findBrowser();if(!browser)return{ok:false,why:'No Chrome, Chromium, Brave, Edge or Vivaldi was found to make the PDF. Open the web page version and print it, or set XRAY_BROWSER to the browser’s full path.'};
+ const browser=findBrowser();if(!browser)return{ok:false,why:'No Chrome, Chromium, Brave, Edge or Vivaldi was found to make the PDF. Open report.html and print it, or set XRAY_BROWSER to the browser’s full path.'};
  const home=mkdtempSync(path.join(os.tmpdir(),'xray-pdf-'));
  try{return await new Promise(done=>{let err='',ended=false;const end=x=>{if(!ended){ended=true;clearTimeout(t);done(x)}};
   const p=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-background-networking','--disable-component-update','--disable-sync','--metrics-recording-only','--user-data-dir='+home,'--no-pdf-header-footer','--print-to-pdf='+out,...(process.getuid?.()===0?['--no-sandbox']:[]),pathToFileURL(page).href],{stdio:['ignore','ignore','pipe']});

@@ -79,4 +79,3 @@ chatgpt:[
   ['rep','In November, users described more closures, with appeals rejected within seconds or never answered.','UA Geek','https://en.uageek.media/news/chatgpt-account-bans-reports-appeals-data-access/'],
   ['rep','New complaints were posted in late December, one saying support closed the case and would not reply again.','OpenAI community','https://community.openai.com/t/account-closed-and-appeal-denied-with-no-specific-reason-any-official-way-to-reach-a-human/1449574'],
   ['open','That there was a second wave of wrongful bans. OpenAI has not confirmed one.','UA Geek','https://en.uageek.media/news/chatgpt-account-bans-reports-appeals-data-access/']]}]};
-// Scanner. Runs inside a worker so the page stays responsive.

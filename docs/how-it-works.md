@@ -49,6 +49,6 @@ Add a block to `CASES`. Every claim needs a source, the maker's side belongs in 
 - `src/record/`: recordings. `strace.js` and `proc.js` read what the system reports, `netlog.js` the app's own log, `signs.js` lists what is worth telling and which finding it proves.
 - `src/report/`: the page, the PDF and the workbook, all fed by `content.js`.
 - `src/report/brand.js` holds the logo, publisher and fonts (SIL Open Font License, text in `assets/`). `pages.js` reads page positions from a first PDF, so that the second one can show page numbers.
-- `web/`: the single-page version, with its own tests. `src/scan/engine.js` and `src/knowledge/` started as copies of its code, so a fix to one must be made in the other.
+- `src/later.js`, `src/local-storage.js`, `src/sqlite.js`, `src/footprints.js`: read code downloaded after installation and the traces that reported checks leave on the computer.
 
 There are no outside packages. The PDF is printed by an installed browser. The workbook stores all text as text, so nothing copied from an app can act as a formula, and the page escapes everything it shows.
