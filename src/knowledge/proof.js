@@ -5,6 +5,8 @@ locked:['Finding the key in the app and opening the file.','The opened file turn
 rce:['Reading who can send the message. If it can come from the internet, it is a way in.','The message can only come from the app’s own window or helper.'],
 door:['A recording that shows it waiting for connections that other devices can reach.','It only waits inside this computer and asks for a code.'],
 pattern:['A recording that shows it sending while nobody uses the application, or a sealed file that it opens.','The supplier’s documents or a screen name this check, and the user can refuse it.'],
+cloaked:['A request to this address in a recording or in the app’s cache.','The app’s screens name the company and say what it receives.'],
+cloak:['The address leads to the outside company.','The address leads to the supplier’s own servers.'],
 cover:['A part is switched on remotely and does something that no screen mentions.','Each part turns out to belong to a function that the screens describe.'],
 request:['A recording that shows the request, made without an action by the user.','It is only made at sign-in, and a screen says so.'],
 staff:['Reading what the mode collects or unlocks, and a switch that turns it on for ordinary accounts.','The mode only changes menus or tests for employees.'],

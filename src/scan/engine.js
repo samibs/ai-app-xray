@@ -1,6 +1,7 @@
 // Reads every file, opens archives, and records signs. It only reads. Returns plain data.
 import {CHOICE,SAYS} from '../knowledge/purpose.js';
 import {makeParts} from './parts.js';
+import {bySetting} from '../knowledge/outside.js';
 export function makeEngine(CHECKS,innerCap=400){
  const RULES=[
   ['known',3,/umber-?finch|umberFinchAsk/gi],
@@ -84,7 +85,7 @@ export function makeEngine(CHECKS,innerCap=400){
   try{while(p<u.length){const id=u[p++],len=leb(),end=p+len;if(id>13)break;if(id===2){let n=leb();while(n--){const m=str(),f=str(),k=u[p++];if(k===0)leb();else if(k===1){p++;const fl=leb();leb();if(fl&1)leb()}else if(k===2){const fl=leb();leb();if(fl&1)leb()}else if(k===3)p+=2;else throw 0;if(k===0)out.push(clean(m+'.'+f))}return out}p=end}}catch(e){}
   return out}
  return async function scan(inputs,tick){
-  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{},says:{}};const sw=new Map,words=new Map;let service=false;const parts=makeParts();const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
+  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{},says:{},settings:[],named:new Set};const sw=new Map,words=new Map;let service=false;const parts=makeParts();const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
   const report=path=>{const t=Date.now();if(t-last>120){last=t;tick({path,files:R.files,part:Math.min(.99,doneBytes/total)})}};
   const add=(id,path,text,n,engineFile)=>{const f=R.found[id]??={id,n:0,files:0,ev:[],own:0,_p:new Set};f.n+=n;if(!f._p.has(path)){f._p.add(path);f.files++;if(!engineFile)f.own++}if(f.ev.length<12&&f.ev.filter(e=>e.path===path).length<3)f.ev.push({path,text:clean(text).slice(0,260),eng:!!engineFile})};
   const see=(key,path,text,n)=>{const c=R.checks[key]??={n:0,ev:[],_p:new Set};c.n+=n;c._p.add(path);if(c.ev.length<5&&!c.ev.some(e=>e.path===path))c.ev.push({path,text:clean(text).slice(0,260)})};
@@ -163,6 +164,9 @@ export function makeEngine(CHECKS,innerCap=400){
      // names of switches the maker can flip: the best early sign of a feature nobody announced
      if(!bin&&(/^([cm]?js|html?)$/.test(ext||''))){service=service||/growthbook|statsig|__gb__/i.test(t);if(sw.size<20000)switchesIn(t,sw,words)}
      if(Object.keys(R.flags).length<3000)for(const m of t.matchAll(/\b(?:checkGate|getFeatureGate|isFeatureEnabled|getFeatureFlag|getFeatureValue|getExperiment|getDynamicConfig|useGate|useGateValue|useFeatureFlag|useFeatureIsOn|useFeatureValue|evalFeature|checkStatsigFeatureGate\w*|featureFlag|isGateEnabled)\(\s*["'`]([\w.:-]{3,80})["'`]/g))R.flags[m[1]]=1;
+     // addresses given to a setting, such as “siftCdnHost”, and addresses written without https
+     if(!bin&&!eng){for(const m of t.matchAll(/["'`]([a-z0-9-]+(?:\.[a-z0-9-]+){1,4}\.(?:com|ai|io|net|org|dev|app|co|eu))["'`]/g))if(R.named.size<4000)R.named.add(m[1]);
+      for(const m of t.matchAll(/\b([A-Za-z_]\w{2,50}(?:Host|HOST|Hostname|Url|URL|Domain|Endpoint|_host|_url|_domain|_endpoint))["']?\s*[:=]\s*["'`](?:https?:)?(?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/g)){const v=/\.url$/.test(m[2])?null:bySetting(m[1]);if(v&&!R.settings.some(s=>s.address===m[2])&&R.settings.length<60)R.settings.push({service:v[0],setting:m[1],address:m[2],path,under:!v[3].test(m[2])&&!m[2].split('.').slice(-2).join('.').includes(v[0].toLowerCase().split(/[ .]/)[0]),text:clean(t.slice(Math.max(0,m.index-60),m.index+m[0].length+60))})}}
      for(const m of t.matchAll(/\b(?:https?|wss?):\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,18})(?![a-z0-9.-])/gi)){const h=m[1].toLowerCase();if(!NOISE.test(h)){if(R.hosts[h])R.hosts[h]++;else if(Object.keys(R.hosts).length<1500)R.hosts[h]=1}}
      if(b.size>STEP)report(path)}
     if(isExe&&b.size>3e7&&sawE&&sawC&&!sawB)eng=true;
@@ -207,6 +211,6 @@ export function makeEngine(CHECKS,innerCap=400){
   R.flags=R.sw.map(x=>x[1]||x[0]);R.parts=parts.finish(words,R.sw.map(x=>x[1]).filter(Boolean));
   for(const[at,id,level]of[['check','pattern',3],['request','request',3],['cover','cover',2]]){const a=R.parts.list.filter(p=>p.at===at);if(a.length)R.found.push({id,level,n:a.length,files:new Set(a.flatMap(p=>p.ev.map(e=>e.path))).size,ev:a.flatMap(p=>p.ev.slice(0,1).map(e=>({path:e.path,text:p.n+': '+clean(e.text).slice(0,230),eng:false}))).slice(0,24)})}
   for(const p of R.parts.list)p.ev=p.ev.map(e=>({path:e.path,text:clean(e.text).slice(0,260)}));R.found.sort((a,b)=>b.level-a.level||b.files-a.files);
-  R.hosts=Object.entries(R.hosts).sort((a,b)=>b[1]-a[1]).slice(0,300).map(x=>x[0]);R.off=Object.keys(R.off).sort().slice(0,60);
+  R.named=[...new Set([...R.named,...Object.keys(R.hosts)])];R.hosts=Object.entries(R.hosts).sort((a,b)=>b[1]-a[1]).slice(0,300).map(x=>x[0]);R.off=Object.keys(R.off).sort().slice(0,60);
   R.map.sort((a,b)=>b.l-a.l||b.s-a.s);R.map=R.map.slice(0,innerCap);R.map.sort((a,b)=>a.p<b.p?-1:1);return R}
 }

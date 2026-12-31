@@ -67,6 +67,16 @@ The program also makes a full list of the named parts that can reach the compute
 
 What it cannot see: parts inside compiled programs, functions that live only on the supplier's servers, and a hidden function with an ordinary name that no other rule recognises.
 
+### Finding outside companies behind the supplier's address
+
+An address such as `s-cdn.anthropic.com` looks like the supplier's own and can still lead to another company. The program looks in three places:
+
+- **Settings in the app** that belong to a known tracking or fraud company but hold another address.
+- **The internet name service**, which says who answers at each of the supplier's addresses. Only the names of these addresses are looked up. Use `--offline` to skip this.
+- **The app's cache on your computer**, which shows whether such requests were made, when, and whether they carried a page title or an account number. Titles and numbers are counted and never saved. The public edition leaves this part out.
+
+Parts of Claude are loaded from its website each time it opens. They are not in the installed files, so only the cache or a recording can show them.
+
 The app's screen texts are read from its own files, so this works for any app. For Claude and ChatGPT, the supplier documents are listed in `src/knowledge/purpose.js` with the date they were last read. A disclosure never clears a part that is concealed. It also does not prove that a function does only what the supplier says.
 
 For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on the computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.

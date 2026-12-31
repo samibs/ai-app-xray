@@ -1,4 +1,4 @@
-// Turns raw signs into answers to the eleven rules.
+// Turns raw signs into answers to the rules.
 import {APPS} from './knowledge/apps.js';
 import {T} from './knowledge/texts.js';
 import {DOCS,PARTS,SUBJECT} from './knowledge/purpose.js';
@@ -25,15 +25,16 @@ export const RB=[
  ['It does not monitor the user',[],['activity','screen'],'It does not follow keys, mouse, screen or clipboard.',['history','chronicle','skydive']],
  ['It stays out of other programs and private files',[],['programs','secrets'],'It does not list programs or read keys and passwords.'],
  ['Usage tracking can be refused',[],['tracking'],'No usage or error tracking was recognised.'],
- ['It credits the free software it uses',[],['credit'],'Every free software package found comes with a licence text or a credits file.']];
+ ['It credits the free software it uses',[],['credit'],'Every free software package found comes with a licence text or a credits file.'],
+ ['It says which companies receive data',['cloaked'],['cloak'],'No tracking or fraud company was recognised behind the supplier’s own addresses.']];
 export const ST={bad:['Hidden or unsafe','t3'],did:['Seen, no disclosure found','t3'],ask:['No disclosure found','t2'],told:['Disclosed, limited control',''],job:['Disclosed, under your control',''],part:['Ordinary building block',''],ok:['Nothing found',''],unk:['Could not be checked','']};
 // Is this finding hidden, unexplained, disclosed, or only a building block?
-const NEVER=['known','pattern','rce','locked','misname','blob','mangled','profile'];
+const NEVER=['known','cloaked','pattern','rce','locked','misname','blob','mangled','profile'];
 const quiet=r=>{const f=r.found.find(x=>x.id==='activity'),e=f?.ev.filter(x=>!x.eng)||[];return e.length>0&&e.every(x=>/IdleTime|GetLastInputInfo/.test(x.text)&&!/AsyncKey|WindowsHook|EventTap|iohook|RawInput/i.test(x.text))};
 const IDLE=['Can measure how long the computer has been idle','It can ask the system how long ago the keyboard or mouse was last used. It does not see which keys were pressed.','Used for “away” status and to choose a quiet moment for updates or background work.'];
 export const words=(r,id)=>id==='activity'&&quiet(r)?IDLE:T[id];
 export function place(r,id){let kind=SUBJECT[id]||id.split(':').pop();if(kind==='activity'&&quiet(r))kind='idle';const f=r.found.find(x=>x.id===id),ev=(f||r.checks?.[id])?.ev||[],own=ev.filter(e=>!e.eng),all=re=>own.length&&own.length>=(f?.files||0)-(ev.length-own.length)&&own.every(e=>re.test(e.text)||re.test(e.path));
- if(NEVER.includes(kind)||(kind==='unlock'&&has(r,...HIDE,'mangled').length))return{at:'bad',basis:kind==='rce'?'No product needs to run whatever it receives.':kind==='known'?'This check was not announced, and its contents were encrypted.':kind==='pattern'?'A cover name, a remote switch, the identity of the computer and sending come together in one part.':'The content or purpose of this part is concealed.'};
+ if(NEVER.includes(kind)||(kind==='unlock'&&has(r,...HIDE,'mangled').length))return{at:'bad',basis:kind==='rce'?'No product needs to run whatever it receives.':kind==='known'?'This check was not announced, and its contents were encrypted.':kind==='cloaked'?'The address looks like the supplier’s own and hides who receives the data. This stays so even when the company is named in a document.':kind==='pattern'?'A cover name, a remote switch, the identity of the computer and sending come together in one part.':'The content or purpose of this part is concealed.'};
  if(f?.engine)return{at:'part',basis:'It belongs to the built-in browser engine, which many applications share.'};
  if(kind==='cover')return{at:'ask',basis:'These words were not found on the application’s own screens. What each part can do is listed in the section on cover names.'};
  if(PARTS[kind])return{at:'part',basis:PARTS[kind]};

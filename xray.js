@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util';
 
 if(+process.versions.node.split('.')[0]<20){console.error('This program needs Node.js 20 or newer. You have '+process.versions.node+'.');process.exit(1)}
 const warn=process.emitWarning;process.emitWarning=(w,...a)=>/openAsBlob|Blob/i.test(String(w))?undefined:warn.call(process,w,...a);
-const {check}=await import('./src/check.js'),{findApps}=await import('./src/find-apps.js'),store=await import('./src/store.js'),{write}=await import('./src/report/index.js'),{headline,label,when}=await import('./src/rules.js'),{clock}=await import('./src/record/index.js');
+const {check}=await import('./src/check.js'),{findApps}=await import('./src/find-apps.js'),store=await import('./src/store.js'),{write}=await import('./src/report/index.js'),{headline,label,when}=await import('./src/rules.js'),{clock}=await import('./src/record/index.js'),{verdict:cached}=await import('./src/cache.js');
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
 
@@ -21,13 +21,14 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
 
   --minutes N    How long to record. 10 unless you say otherwise
   --public       Also make a short edition that is safe to publish
+  --offline      Do not ask the internet name service who answers at the app’s addresses
   --no-pdf       Do not make the PDF
   --prepared-by NAME, --prepared-for NAME, --classification WORD
                  Shown on the cover. The classification is Internal unless you change it
   --logo FILE    Put another logo on the cover (SVG, PNG, JPG or WebP)
   --out FOLDER   Keep checks and reports in this folder instead of beside the program`;
 
-let args;try{args=parseArgs({allowPositionals:true,options:{'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},logo:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
+let args;try{args=parseArgs({allowPositionals:true,options:{offline:{type:'boolean'},'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},logo:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
 const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'],about={preparedBy:args.values['prepared-by'],preparedFor:args.values['prepared-for'],classification:args.values.classification,publish:args.values.public,logo:args.values.logo};
 
 const live=process.stdout.isTTY;let last=0;
@@ -36,7 +37,7 @@ const clear=()=>{if(live)process.stdout.write('\r'+' '.repeat((process.stdout.co
 
 async function one(target,app){
  console.log(`\nReading ${target}`);
- const r=await check(target,{app,progress});clear();
+ const r=await check(target,{app,progress,online:!args.values.offline});clear();
  const before=store.previous(await store.list(CHECKS),r);await store.save(CHECKS,r);
  tell(await write(REPORTS,r,before,{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
 
@@ -46,12 +47,13 @@ async function watch(name){const minutes=Number(args.values.minutes??10);if(!(mi
  console.log(`Recording ${name} for ${minutes} ${minutes===1?'minute':'minutes'}. Leave the app alone: what it does by itself is what counts.\nIf the app is not open, it is started now and closed at the end. Press Ctrl+C to stop early.`);
  const x=await record(app,{minutes,stop:stop.signal,say:s=>{clear();console.log(s)},progress:p=>{if(!live)return;const w=(process.stdout.columns||80)-1;process.stdout.write('\r'+`  ${Math.floor(p.left/60)}:${String(p.left%60).padStart(2,'0')} left. ${p.files.toLocaleString()} files, ${p.addresses} addresses.`.slice(0,w).padEnd(w))}});clear();
  process.off('SIGINT',early);process.off('SIGTERM',early);if(!x.started)console.log('The app was already open. For its first moments and exact web addresses, close it and record again.');else if(!x.full)console.log('For the full view with every file, install strace and record again.');
- console.log(`\nNow reading ${app.path}`);const r=await check(app.path,{app:name,progress});clear();x.version=r.pkg?.version||'';x.folder=r.folder;await nameAddresses(x,r.hosts);await store.saveRecording(RECORDINGS,x);
+ console.log(`\nNow reading ${app.path}`);const r=await check(app.path,{app:name,progress,online:!args.values.offline});clear();x.version=r.pkg?.version||'';x.folder=r.folder;await nameAddresses(x,[...r.outside.map(o=>o.address),...r.hosts]);await store.saveRecording(RECORDINGS,x);
  const before=store.previous(await store.list(CHECKS),r);await store.save(CHECKS,r);tell(await write(REPORTS,r,before,{makePdf,about,rec:x}))}
 
 function tell({folder,data:d,pdf}){const bad=d.rules.filter(x=>x.state==='bad'),c=d.change,t=d.r.traces;
  console.log(`\n${d.name}\n  ${d.grade}. ${d.verdict}`);for(const x of bad)console.log(`  - ${x.name}: ${x.why}`);
  if(d.rec){console.log(`  Recorded for ${clock(d.rec.seconds)} on ${when(d.rec.id)}:`);for(const s of d.rec.signs)console.log(`  - ${s.title}`);if(!d.rec.signs.length)console.log('  - None of the actions this program watches for were seen')}
+ if(d.r.cache)console.log(`  Outside companies, from the app’s cache: ${cached(d.r.cache)}`);
  if(t)console.log(`  Umber Finch: ${t.verdict}`);
  if(c)console.log(`  Since ${c.from.label}: ${c.signs.added.length} new and ${c.signs.gone.length} gone signs, ${c.switches.added.length} new and ${c.switches.gone.length} gone switches`);
  if(d.r.closed.length)console.log(`  ${d.r.closed.length} ${d.r.closed.length===1?'part':'parts'} could not be opened`);

@@ -24,7 +24,7 @@ function anonymous(r,x){const tidy=x&&{...x,signs:x.signs.map(s=>({...s,examples
   addresses:x.addresses.filter(a=>a.place==='internet'&&a.port!==22&&!/Unknown/.test(a.whose)).map(a=>({...a,name:a.name||a.whose+' network'})),others:x.addresses.filter(a=>a.place!=='here'&&a.port!==53&&(a.place!=='internet'||a.port===22||/Unknown/.test(a.whose))).length,
   asked:x.asked.filter(a=>/(?:^|\.)(?:anthropic|claude|openai|chatgpt|oaistatic|oaiusercontent|claudeusercontent|google|googleapis|gvt1|gstatic|sentry|datadoghq|statsig|statsigapi|featuregates)\.(?:com|ai|io|net|org)$/.test(a.name)),
   programs:Object.values(x.programs.reduce((o,p)=>{const k=p.command.split(' ')[0].split('/').pop();(o[k]??={command:k,times:0}).times+=p.times;return o},{}))};
- return[{...r,folder:'',traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
+ return[{...r,folder:'',cache:null,traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
 
 export function content(r,change,recording=null,about={}){
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
@@ -47,6 +47,7 @@ export function content(r,change,recording=null,about={}){
 
  const verdict=has(r,'rce').length?`${name} contains code that can run instructions sent to it. This is how a backdoor works. It should not be used for confidential work until that code has been reviewed.`
   :has(r,'known').length?`${name} contains Umber Finch, the hidden device check found in December 2026. It was encrypted and not announced. The application should be updated.`
+  :has(r,'cloaked').length&&num.bad===1?`${name} is set up to use ${join([...new Set(r.outside.filter(x=>x.sure>1).map(x=>x.service))])}, an outside company that ${r.outside.find(x=>x.sure>1).what}, under an address that looks like the supplier’s own. ${unsaid.length?`${WORD[unsaid.length]||unsaid.length} more ${unsaid.length===1?'point is':'points are'} not explained.`:''}`.trim()
   :has(r,'pattern').length?`${name} contains a part that works like a hidden check: ${join(covers(r).filter(p=>p.at==='check').map(p=>'“'+p.n+'”'))}. It should be examined before further use.`
   :hidden?`${name} contains a sealed part and the means to unlock and run it. This is the pattern of a hidden function, and it should be examined.`
   :num.bad?`Concerns were found on ${num.bad} of the ${answers.length} principles. They should be examined before the application is used for confidential work.`
@@ -57,7 +58,7 @@ export function content(r,change,recording=null,about={}){
  if(kinds.job.length)actions.push({action:'Keep the approval prompts on, and switch off the disclosed functions that are not needed.',owner:'User',when:'Routine',refs:kinds.job.map(f=>f.ref)});
  const ORDER={'Before further use':0,Next:1,Routine:2};actions.sort((a,b)=>ORDER[a.when]-ORDER[b.when]);
  const d=new Date(r.id),p=x=>String(x).padStart(2,'0');
- return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
+ return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,outside:r.outside||[],cache:r.cache||null,dns:r.dns||null,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
   reference:`XR-${(r.app==='other'?r.pkg?.name||r.source:r.app).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`,
   date:date(r.id),moment:moment(r.id),size:size(r.bytes),missing:own(r).filter(x=>!x.hit).map(x=>x.c[4]),named:r.sw.filter(x=>x[1]).length,noclue:r.sw.filter(x=>swIn(x,'none')).length,
   cases:(CASES[r.app]||[]).map(c=>({...c,about:c.rules.map(i=>CONDUCT[i]),claims:c.claims.map(([k,text,source,url])=>({kind:HONEST[k]||k,text,source,url}))})),publicSafe:!!about.public}}

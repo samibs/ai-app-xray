@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0
+
+- Finds outside companies that receive data under the supplier's own address. Version 7 and earlier missed this: Claude is set up to use the fraud-check company Sift through `s-cdn.anthropic.com`.
+- Asks the internet name service who answers at the app's addresses. `--offline` skips it.
+- Reads the app's cache to show which of these companies were contacted on this computer. It never saves titles or account numbers.
+- New principle: it says which companies receive data. New section and sheet: Outside companies. New documented case: Sift.
+
 ## 7.0.0
 
 - Finds features nobody announced, without knowing their names. It lists every named part that can reach the computer, follows it to what its code can do, and reports cover names, unexplained requests and parts built like a hidden check.

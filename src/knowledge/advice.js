@@ -5,6 +5,8 @@ locked:['Nobody outside the supplier can say what this file does. It cannot be a
 rce:['Whoever controls the sender could control the computer and everything the user can reach.','Do not use the application for confidential work until this code has been reviewed.','Security'],
 door:['An open connection point can be used by other software, or by other devices if it is badly protected.','Confirm that the firewall blocks incoming connections to this application.','IT'],
 pattern:['A hidden check can collect details about computers without telling their users.','Do not use this version for confidential work until this part has been examined.','Security'],
+cloaked:['A company that the user does not know can receive details about the user and the computer.','Keep private details out of chat titles, and block the address on the company network after testing that sign-in still works.','Security'],
+cloak:['Data can go to a company that the user does not know.','Run the check with an internet connection, so that the program can see who answers at this address.','Security'],
 cover:['A new function can be present, and be switched on later, without anyone being told.','Read the list of cover names after each update, and look first at new ones that have a remote switch.','Security'],
 request:['The supplier may recognise or judge this computer without saying so.','Record the application from its start and check whether the request is made.','Security'],
 staff:['Functions may exist that are not in the product documentation.','Note which hidden modes appear or disappear with each new version.','Security'],

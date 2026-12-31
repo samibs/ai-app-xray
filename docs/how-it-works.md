@@ -4,7 +4,7 @@ Technical notes. The guide for users is in the main README.
 
 ## Method
 
-1. **Eleven rules**, judged on behaviour and not on known names: nobody outside can command it; no secret modes; does not plant itself elsewhere; nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
+1. **Twelve rules**, judged on behaviour and not on known names: nobody outside can command it; no secret modes; does not plant itself elsewhere; nothing hidden; what you installed is all that runs; no identifying your computer; no examining your security; no watching what you do; no looking in other programs or private files; tracking can be refused; free software is credited.
 2. **Hidden content** is found by its bytes. Encrypted data uses all 256 byte values equally. This is tested on whole files, in 32 KB blocks, inside programs, after the end of pictures, and in text inside scripts. A file's contents must match its name.
 3. **Possible backdoor** means a message that arrives is run directly as code or as a command. **Hidden switches** lists the feature names the maker can flip, so two versions can be compared. **Possible hidden check** means something is sealed *and* the app has the means to unlock and run it.
 4. **What changed** compares each scan with your previous scan of the same app.
@@ -43,7 +43,8 @@ Add a block to `CASES`. Every claim needs a source, the maker's side belongs in 
 ## Code map
 - `xray.js`: the commands. `src/check.js`: one check from start to finish.
 - `src/files.js`: opens files read-only and does not follow links. `src/scan/engine.js`: reads files and archives and records signs.
-- `src/rules.js`: turns signs into the eleven answers. `src/knowledge/`: apps, texts and company cases.
+- `src/rules.js`: turns signs into the answers. `src/knowledge/`: apps, texts and company cases.
+- `src/outside.js`: which outside company answers at an address of the supplier. `src/cache.js`: what the app's own cache shows was sent.
 - `src/traces.js`: what Umber Finch leaves on the computer. `src/compare.js`: new and gone.
 - `src/record/`: recordings. `strace.js` and `proc.js` read what the system reports, `netlog.js` the app's own log, `signs.js` lists what is worth telling and which finding it proves.
 - `src/report/`: the page, the PDF and the workbook, all fed by `content.js`.
