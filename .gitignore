@@ -1,6 +1,7 @@
 checks/
 reports/
 node_modules/
-recordings/
 history/letters/
 history/reports/
+/tried/
+/recordings/

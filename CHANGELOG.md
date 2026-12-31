@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.3.0
+
+- Each new Linux version is also started on GitHub, on a computer that is thrown away, without signing in. The first three minutes are recorded: addresses, programs, files, and the code it downloads after starting.
+- The computer that starts an app cannot change the repository. Another one checks its result before it is saved.
+- `history/README.md` shows what each version did when it was started. A letter tells what it did for the first time.
+
 ## 8.2.1
 
 - Opens Brotli, deflate and Zstandard data inside scripts and files, and reads what is in it. ChatGPT was wrongly reported because of a compressed word list from the public `brotli` library.

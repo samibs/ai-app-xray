@@ -39,7 +39,7 @@ After an app updates, run it again. The report then shows what is new and what i
 node xray.js watch
 ```
 
-This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppliers' own addresses. Each new one is downloaded to a temporary folder, unpacked, examined and deleted. It is never installed or started.
+This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppliers' own addresses. Each new one is downloaded to a temporary folder, unpacked, examined and deleted. It is not installed or started by this command.
 
 - **Where a file comes from.** Linux packages must carry the supplier's signature, or they are refused. Mac files have no signature that this program can check. They must come from the supplier's address, and are compared with the file Homebrew received.
 - **What it remembers.** `history/` keeps the result of every version. A name can therefore be new, back after it was removed, or gone.
@@ -48,6 +48,12 @@ This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppl
 It needs `gpg` and `dpkg-deb` (on Arch: `sudo pacman -S dpkg`). The first time, it also learns from up to three earlier versions, or more with `--back 10`.
 
 On GitHub this runs by itself every three hours on a fresh computer that is thrown away afterwards (`.github/workflows/watch.yml`). A letter becomes an issue there, so GitHub sends you an email. The full reports are attached to the run for 90 days.
+
+### Starting a new version
+
+GitHub also starts the newest Linux version of each app for three minutes, without signing in, and records what it does (`node xray.js try --disposable`). The work is split over separate computers. The one that starts the app can read this repository but not change it. Another one checks the result and saves it in `history/recordings/`.
+
+This shows the first minutes before signing in, and nothing else. A function that waits for an account, a date or a signal from the supplier stays invisible. Mac versions are examined but not started. Do not use this command on your own computer: `node xray.js record claude` is made for that.
 
 It cannot see code that the app downloads after sign-in, and it does not follow the Windows versions. It learns names, not new rules: a new kind of trick still needs a person to look at it.
 

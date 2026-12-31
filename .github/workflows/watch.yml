@@ -11,13 +11,17 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/watch.yml']
-permissions:
-  contents: write
-  issues: write
+permissions: {}
 concurrency:
   group: watch
 jobs:
+  # reads the new versions. Nothing downloaded is started here, because this computer may change the repository
   watch:
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      todo: ${{ steps.todo.outputs.todo }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -60,6 +64,89 @@ jobs:
             { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
             gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
           done
+      - name: Which newest versions were never started
+        id: todo
+        run: echo "todo=$(node xray.js try --pending)" >> "$GITHUB_OUTPUT"
       - name: Say so if something went wrong
         if: steps.watch.outputs.code != '0'
         run: tail -20 watch.log; exit 1
+  # starts them without signing in. This computer can read the repository but not change it, and is thrown away
+  start:
+    needs: watch
+    if: ${{ !cancelled() && needs.watch.outputs.todo != '' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare a screen and the recorder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb strace dbus-x11 libgtk-3-0t64 libnotify4 libsecret-1-0 libxss1 libasound2t64 libgbm1 libnss3 libxtst6 >/dev/null
+          # lets the app use its own protection, as it does on a normal computer
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Start the apps and record them
+        env:
+          TODO: ${{ needs.watch.outputs.todo }}
+        run: xvfb-run -a -s '-screen 0 1600x900x24' dbus-run-session -- node xray.js try --disposable $TODO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tried
+          path: tried
+          retention-days: 7
+  # checks the recordings, remembers them and tells what is new
+  tell:
+    needs: start
+    if: ${{ !cancelled() && needs.start.result == 'success' }}
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: tried
+          path: tried
+      - name: Check and remember the recordings
+        run: |
+          node xray.js try --accept tried
+          git config user.name 'AI App X-ray watcher'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history
+          git diff --cached --quiet || { git commit -m 'Watcher: new recordings' && git pull --rebase && git push; }
+      - name: Keep the full reports
+        if: hashFiles('history/reports/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-with-recording
+          path: history/reports
+          retention-days: 90
+      - name: Tell what is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          shopt -s nullglob
+          for f in history/letters/*.md; do
+            # a first letter starts the record of an app again, so earlier first letters no longer count
+            if [[ "$(basename "$f")" == first-* ]]; then
+              app="$(head -1 "$f" | sed -E 's/^# (.*) [0-9.]+: .*/\1/')"
+              gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app \")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: the record of this app was started again.'; done
+            fi
+            { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
+            gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
+          done
