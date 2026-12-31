@@ -1,5 +1,5 @@
 # Looks for new versions of Claude and ChatGPT, examines them on a fresh computer and tells what is new.
-name: Watch new versions
+name: Watch new versions of Claude and ChatGPT
 on:
   schedule:
     - cron: '17 */3 * * *'

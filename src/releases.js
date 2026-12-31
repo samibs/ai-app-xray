@@ -24,17 +24,18 @@ const sha=b=>createHash('sha256').update(b).digest('hex'),VERSION=/^\d+(?:\.\d+)
 async function get(url){for(let n=1;;n++)try{const r=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(`${url} answered ${r.status}`);return Buffer.from(await r.arrayBuffer())}catch(e){if(n>2)throw Error(`Could not read ${url}: ${e.cause?.code||e.message}`);await new Promise(d=>setTimeout(d,2000*n))}}
 
 // checks the supplier's signature with a fresh key ring, and returns the text that was signed
-async function signed(c,text){const dir=await mkdtemp(path.join(os.tmpdir(),'xray-key-')),f=n=>path.join(dir,n),gpg=(...a)=>run('gpg',['--homedir',dir,'--batch','--no-tty',...a]);
- try{await writeFile(f('key'),c.keyFile?await readFile(path.join(here,c.keyFile)):await get(c.keyUrl));await writeFile(f('list'),text);await gpg('--import',f('key'));
-  // gpg also complains when one of several signatures belongs to a key that is not here. What counts is the expected one.
-  let out='',said='';try{out=(await gpg('--status-fd','1','--output',f('body'),'--decrypt',f('list'))).stdout}catch(e){if(e.code==='ENOENT')throw e;out=e.stdout||'';said=(e.stderr||'').trim().split('\n').slice(-3).join(' ').slice(0,300)}
-  const lines=out.split('\n').filter(l=>l.startsWith('[GNUPG:] ')).map(l=>l.slice(9).trim().split(' '));
-  if(lines.some(l=>l[0]==='BADSIG'))throw Error(`The list of versions of ${c.name} was changed after it was signed. Nothing was downloaded.`);
-  if(!lines.some(l=>l[0]==='VALIDSIG'))throw Error(`The signature on the list of versions of ${c.name} could not be confirmed. Nothing was downloaded. ${said}`);
-  if(!lines.some(l=>l[0]==='VALIDSIG'&&l.at(-1)===c.key))throw Error(`The list of versions of ${c.name} is signed with another key than expected. Nothing was downloaded.`);
-  return await readFile(f('body'),'utf8')}catch(e){throw e.code==='ENOENT'?Error('This needs the program gpg.'):e}finally{await rm(dir,{recursive:true,force:true})}}
+// The list comes in two forms: signed in one piece (InRelease), or as a text with a separate signature (Release and Release.gpg).
+async function signed(c){const at=c.base+'/dists/stable/',dir=await mkdtemp(path.join(os.tmpdir(),'xray-key-')),f=n=>path.join(dir,n),why=[];
+ const gpg=async(...a)=>{try{return{out:(await run('gpg',['--homedir',dir,'--batch','--no-tty',...a])).stdout,said:''}}catch(e){if(e.code==='ENOENT')throw Error('This needs the program gpg.');return{out:e.stdout||'',said:(e.stderr||'').trim()}}};
+ // gpg also complains when one of several signatures cannot be checked. What counts is the one by the expected key.
+ const good=(r,name,size)=>{const l=r.out.split('\n').filter(x=>x.startsWith('[GNUPG:] ')).map(x=>x.slice(9).trim().split(' '));if(l.some(x=>x[0]==='VALIDSIG'&&x.at(-1)===c.key))return true;
+  why.push(`${name} (${size} bytes): ${l.some(x=>x[0]==='VALIDSIG')?'signed with another key than expected':l.some(x=>x[0]==='BADSIG')?'does not match its signature':'no signature that can be checked'}${l.length?' ['+[...new Set(l.map(x=>x[0]))].join(' ')+']':''}`);return false};
+ try{await writeFile(f('key'),c.keyFile?await readFile(path.join(here,c.keyFile)):await get(c.keyUrl));await gpg('--import',f('key'));
+  try{const one=await get(at+'InRelease');await writeFile(f('one'),one);if(good(await gpg('--status-fd','1','--output',f('body'),'--decrypt',f('one')),'InRelease',one.length))return await readFile(f('body'),'utf8')}catch(e){if(/needs the program/.test(e.message))throw e;why.push(e.message)}
+  try{const[text,sig]=[await get(at+'Release'),await get(at+'Release.gpg')];await writeFile(f('text'),text);await writeFile(f('sig'),sig);if(good(await gpg('--status-fd','1','--verify',f('sig'),f('text')),'Release',text.length))return text.toString('utf8')}catch(e){if(/needs the program/.test(e.message))throw e;why.push(e.message)}
+  throw Error(`The list of versions of ${c.name} could not be confirmed as the supplier’s own. Nothing was downloaded. ${why.join('. ')}.`)}finally{await rm(dir,{recursive:true,force:true})}}
 
-async function apt(c){const body=await signed(c,await get(c.base+'/dists/stable/InRelease')),at='main/binary-amd64/Packages',want=(new RegExp('^ ([0-9a-f]{64}) +\\d+ +'+at+'$','m').exec(body.slice(body.search(/^SHA256:/m)))||[])[1];
+async function apt(c){const body=await signed(c),at='main/binary-amd64/Packages',want=(new RegExp('^ ([0-9a-f]{64}) +\\d+ +'+at+'$','m').exec(body.slice(body.search(/^SHA256:/m)))||[])[1];
  if(!want)throw Error(`The signed list of ${c.name} does not mention its packages.`);const list=await get(c.base+'/dists/stable/'+at);if(sha(list)!==want)throw Error(`The package list of ${c.name} does not match its signature. Nothing was downloaded.`);
  return list.toString('utf8').split(/\n\n+/).map(s=>Object.fromEntries([...s.matchAll(/^([\w-]+): (.*)$/gm)].map(m=>[m[1],m[2].trim()]))).filter(p=>p.Package===c.pack&&VERSION.test(p.Version||'')&&/^[0-9a-f]{64}$/.test(p.SHA256||'')&&p.Filename&&!p.Filename.includes('..')).map(p=>({version:p.Version,url:c.base+'/'+p.Filename,sha256:p.SHA256,size:+p.Size||0,proof:'signed'}))}
 const official=(c,urls)=>urls.map(u=>[u,c.from.exec(u)?.[1]]).filter(x=>x[1]).map(([url,version])=>({version,url,sha256:'',size:0,proof:'address'}));
