@@ -147,6 +147,11 @@ jobs:
               app="$(head -1 "$f" | sed -E 's/^# (.*) [0-9.]+: .*/\1/')"
               gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app \")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: the record of this app was started again.'; done
             fi
+            # a recording that was made again replaces the earlier letter about the same version
+            if [[ "$(basename "$f")" == start-* ]]; then
+              app="$(head -1 "$f" | sed -E 's/^# (.* when started): .*/\1/')"
+              gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app:\")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: this version was recorded again.'; done
+            fi
             { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
             gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
           done

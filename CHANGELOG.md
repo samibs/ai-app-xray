@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.3.1
+
+- The make and model of a computer are no longer called an ID that is unique to it.
+- An outside company behind the supplier's own name is listed as another company, also in recordings.
+- Finds the cache of ChatGPT for Linux, and reads the place of the cache from the recording.
+- Random parts of addresses no longer count as new.
+
 ## 8.3.0
 
 - Each new Linux version is also started on GitHub, on a computer that is thrown away, without signing in. The first three minutes are recorded: addresses, programs, files, and the code it downloads after starting.

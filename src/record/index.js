@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {netlog} from './netlog.js';
 import {amounts,home,local,members,openFiles,processes,sockets} from './proc.js';
+import {KNOWN} from '../knowledge/outside.js';
 import {ADDRESSES,COMMON,FILES,OWNERS,PROGRAMS,REFUSED} from './signs.js';
 import {reader} from './strace.js';
 
@@ -82,5 +83,5 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
 // Puts names to numeric addresses by asking the computer's normal name service for the names the app is known to use.
 export async function nameAddresses(rec,hosts=[]){const want=new Set(rec.addresses.filter(a=>a.place==='internet').map(a=>a.to)),names=[...new Set([...rec.asked.map(a=>a.name),...rec.urls.map(u=>u.host),...hosts])].filter(h=>/^[\w-]+(\.[\w-]+)+$/.test(h)&&!/^[\d.]+$/.test(h)).slice(0,400),found=new Map;
  if(want.size)for(let i=0;i<names.length;i+=25)await Promise.all(names.slice(i,i+25).map(async h=>{try{const l=await Promise.race([lookup(h,{all:true}),wait(4000).then(()=>[])]);for(const x of l)if(want.has(x.address)){const s=found.get(x.address)||[];if(!s.includes(h))s.push(h);found.set(x.address,s)}}catch{}}));
- const mine=OWNERS[rec.app];for(const a of rec.addresses){const known=new Set([...rec.asked.map(x=>x.name),...rec.urls.map(u=>u.host)]),all=found.get(a.to)||[],sure=all.filter(h=>known.has(h));a.names=(sure.length?sure:all).slice(0,4);a.sure=sure.length>0;a.whose=a.port===53?'Name service, which finds addresses':a.place==='here'?'Inside this computer':a.place==='home'?'Own network':!a.names.length?'Unknown':mine&&a.names.some(n=>mine.test(n))?'The supplier':'Another company'}
+ const mine=OWNERS[rec.app];for(const a of rec.addresses){const known=new Set([...rec.asked.map(x=>x.name),...rec.urls.map(u=>u.host)]),all=found.get(a.to)||[],sure=all.filter(h=>known.has(h));a.names=(sure.length?sure:all).slice(0,4);a.sure=sure.length>0;a.whose=a.port===53?'Name service, which finds addresses':a.place==='here'?'Inside this computer':a.place==='home'?'Own network':!a.names.length?'Unknown':sure.some(n=>KNOWN[n]?.leads)?KNOWN[sure.find(n=>KNOWN[n]?.leads)].service+', behind the supplier’s name':mine&&a.names.some(n=>mine.test(n))?'The supplier':'Another company'}
  return rec}

@@ -5,7 +5,8 @@ const BROWSERS='(?:google-chrome[^/]*|chromium|BraveSoftware|microsoft-edge[^/]*
 
 // [id, what it did, ordinary reason, findings it proves, test on the full path, only when writing]
 export const FILES=[
- ['computerid','Read an ID that is unique to this computer','Linux itself hands this number to many programs, for example to reach the desktop’s message service.',['hardware'],/^\/etc\/machine-id$|^\/var\/lib\/dbus\/machine-id$|\/random\/boot_id$|\/dmi\/id\/|\/virtual\/dmi\//],
+ ['computerid','Read an ID that is unique to this computer','Linux itself hands this number to many programs, for example to reach the desktop’s message service.',['hardware'],/^\/etc\/machine-id$|^\/var\/lib\/dbus\/machine-id$|\/random\/boot_id$|\/dmi\/id\/(?:\w+_serial|product_uuid)$/],
+ ['model','Read the make and model of the computer','Used to adapt to laptops and virtual machines. It is not unique, but it can be one part of a fingerprint.',[],/\/dmi\/id\/(?!\w+_serial$|product_uuid$)\w/],
  ['net','Read network details','Needed to notice when the computer goes online or change network.',['network'],/^\/proc\/(?:\d+\/|self\/|thread-self\/)?net\/(?:tcp|udp|route|arp|dev|if_inet6|fib)|^\/sys\/class\/net\/|^\/sys\/devices\/.*\/net\/[^/]+\/address$/],
  ['others','Looked at other running programs','Used to find code editors or to stop its own old tasks.',['programs'],/^\/proc\/OTHER\//],
  ['keys','Opened a file that holds passwords, keys or browser cookies','Coding tools may need Git or cloud keys for a task the user gave them. While the user does nothing, there is little reason.',['secrets'],new RegExp(`^${H}/(?:\\.ssh/|\\.gnupg/|\\.aws/|\\.kube/|\\.netrc$|\\.git-credentials$|\\.password-store/|\\.local/share/keyrings/|(?:\\.config/)?(?:${BROWSERS})/.*(?:Login Data|Cookies|cookies\\.sqlite|key4\\.db|logins\\.json|Local State|Web Data))`)],

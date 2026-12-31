@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import {accept,pending,startNews,trial} from '../src/trial.js';
+import {FILES} from '../src/record/signs.js';
+import {accept,pending,startLetter,startNews,trial} from '../src/trial.js';
 import {watch} from '../src/watch.js';
 import {temp} from './helpers.js';
 import {deb,shop,tools} from './helpers-releases.js';
@@ -30,3 +31,5 @@ test('only what is new for this app is told',()=>{const a=rec('1.0.0',{urls:[url
  const n=startNews(rec('1.1.0',{urls:[url('claude.ai'),url('tracker.example.com')]}),[a]);assert.deepEqual([n.level,n.hosts],['look',['tracker.example.com']]);
  assert.equal(startNews(rec('1.1.0',{signs:[{id:'outside',title:'x',examples:[]}]}),[a]).level,'alarm');
  assert.equal(startNews(rec('1.2.0',{later:{found:[{id:'claude:summit',only:true}]}}),[a]).level,'alarm')});
+test('random address names are not news, and a company behind the supplier’s name is',()=>{const a=rec('1.0.0',{urls:[url('da2fd811c1bf.w.hcaptcha.com')]});assert.equal(startNews(rec('1.1.0',{urls:[url('7e44891fd492.w.hcaptcha.com')]}),[a]).level,'quiet');const n=startNews(rec('1.1.0',{asked:[{name:'s-cdn.anthropic.com',times:1,first:1}]}),[a]);assert.equal(n.level,'look');assert.match(startLetter({name:'Claude for Linux'},rec('1.1.0',{asked:[{name:'s-cdn.anthropic.com',times:1,first:1}]}),n),/other companies[^\n]*\n\n- `s-cdn\.anthropic\.com`, which leads to Sift/)});
+test('make and model are not a unique number',()=>{const t=id=>FILES.filter(s=>s[4].test('/sys/devices/virtual/dmi/id/'+id)).map(s=>s[0]);assert.deepEqual([t('product_name'),t('sys_vendor'),t('product_uuid'),t('board_serial')],[['model'],['model'],['computerid'],['computerid']])});
