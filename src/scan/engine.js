@@ -1,13 +1,14 @@
 // Reads every file, opens archives, and records signs. It only reads. Returns plain data.
+import {CHOICE,SAYS} from '../knowledge/purpose.js';
 export function makeEngine(CHECKS,innerCap=400){
  const RULES=[
   ['known',3,/umber-?finch|umberFinchAsk/gi],
-  ['hardware',2,/MachineGuid|IOPlatformUUID|IOPlatformSerialNumber|node-machine-id|Tbsi_GetDeviceInfo|PCP_EKPUB|PCP_SRKPUB|\/etc\/machine-id|wmic csproduct|SMBiosData|Win32_ComputerSystemProduct|getMediaDrmUniqueId|device_check_token|GetSystemFirmwareTable|HwProfileGuid|SQMClient|DigitalProductId|Win32_(?:BIOS|BaseBoard|DiskDrive)|ro\.serialno/g],
+  ['hardware',2,/MachineGuid|IOPlatformUUID|IOPlatformSerialNumber|node-machine-id|Tbsi_GetDeviceInfo|PCP_EKPUB|PCP_SRKPUB|\/etc\/machine-id|wmic csproduct|SMBiosData|Win32_ComputerSystemProduct|getMediaDrmUniqueId|device_check_token|GetSystemFirmwareTable|system_profiler SPHardware|HwProfileGuid|SQMClient|DigitalProductId|Win32_(?:BIOS|BaseBoard|DiskDrive)|ro\.serialno/g],
   ['defences',2,/CheckRemoteDebuggerPresent|AntiVirusProduct|(?<!get)SecureBootEnabled|UEFISecureBootEnabled|Win32_EncryptableVolume|VBoxGuest|VBoxService|vmtoolsd|SbieDll|frida-(?:server|agent|gadget)|csrutil status|fdesetup status|SecurityCenter2|WscGetSecurityProviderHealth|IsTamperProtected|Win32_DeviceGuard|MinHook|EasyHook|manage-bde|Get-MpComputerStatus/g],
   ['activity',2,/GetAsyncKeyState|SetWindowsHookEx[AW]?|CGEventTapCreate|CGEventSourceCounterForEventType|GetLastInputInfo|uiohook|iohook|getSystemIdleTime|GetRawInputData/g],
   ['screen',2,/desktopCapturer|CGWindowListCreateImage|SCScreenshotManager|clipboard\.readText\(|GetForegroundWindow|NSWorkspaceDidActivateApplication|active-win\b/g],
   ['network',2,/GetExtendedTcpTable|drivers[\\\/]+etc[\\\/]+hosts|GetAdaptersAddresses|\.networkInterfaces\(\)|\bnetstat -|\blsof -i|GetTcpTable|GetIpNetTable|WlanEnumInterfaces|CWWiFiClient/g],
-  ['programs',2,/CurrentVersion\\+Uninstall|CreateToolhelp32Snapshot|NtQuerySystemInformation|(?<![-.\w|])tasklist(?:\.exe)?(?![-\w|:]|"\s*:|",\s*\d)|\bps -?a?ux\b|system_profiler|getInstalledPackages|getInstalledApplications|EnumProcessModules|K32EnumProcesses|EnumServicesStatus|Win32_Process\b/g],
+  ['programs',2,/CurrentVersion\\+Uninstall|CreateToolhelp32Snapshot|NtQuerySystemInformation|(?<![-.\w|])tasklist(?:\.exe)?(?![-\w|:]|"\s*:|",\s*\d)|\bps -?a?ux\b|system_profiler(?! SPHardware)|getInstalledPackages|getInstalledApplications|EnumProcessModules|K32EnumProcesses|EnumServicesStatus|Win32_Process\b/g],
   ['secrets',2,/Chrome[\\\/]+User Data|Login Data\b|cookies\.sqlite|\.ssh[\\\/]+id_|\.aws[\\\/]+credentials/g],
   ['switches',2,/growthbook|launchdarkly|statsig|firebaseremoteconfig|remoteconfig\.googleapis|optimizely|getFeatureFlag|\/api\/desktop\/features/gi],
   ['tracking',2,/\bposthog|mixpanel|api2?\.amplitude\.com|segment\.(?:io|com)\/v1|ingest\.(?:[a-z]+\.)?sentry\.io|datadoghq\.com|google-analytics\.com|googletagmanager|siftscience|appsflyer|adjust\.com|bugsnag|event_logging|play\.googleapis\.com\/log/gi],
@@ -80,10 +81,16 @@ export function makeEngine(CHECKS,innerCap=400){
   try{while(p<u.length){const id=u[p++],len=leb(),end=p+len;if(id>13)break;if(id===2){let n=leb();while(n--){const m=str(),f=str(),k=u[p++];if(k===0)leb();else if(k===1){p++;const fl=leb();leb();if(fl&1)leb()}else if(k===2){const fl=leb();leb();if(fl&1)leb()}else if(k===3)p+=2;else throw 0;if(k===0)out.push(clean(m+'.'+f))}return out}p=end}}catch(e){}
   return out}
  return async function scan(inputs,tick){
-  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{}};const sw=new Map,words=new Map;let service=false;const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
+  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{},says:{}};const sw=new Map,words=new Map;let service=false;const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
   const report=path=>{const t=Date.now();if(t-last>120){last=t;tick({path,files:R.files,part:Math.min(.99,doneBytes/total)})}};
   const add=(id,path,text,n,engineFile)=>{const f=R.found[id]??={id,n:0,files:0,ev:[],own:0,_p:new Set};f.n+=n;if(!f._p.has(path)){f._p.add(path);f.files++;if(!engineFile)f.own++}if(f.ev.length<12&&f.ev.filter(e=>e.path===path).length<3)f.ev.push({path,text:clean(text).slice(0,260),eng:!!engineFile})};
   const see=(key,path,text,n)=>{const c=R.checks[key]??={n:0,ev:[],_p:new Set};c.n+=n;c._p.add(path);if(c.ev.length<5&&!c.ev.some(e=>e.path===path))c.ev.push({path,text:clean(text).slice(0,260)})};
+  // sentences the application shows to its user, kept when they describe something it can do
+  const weigh=s=>(CHOICE.test(s)?0:2)+(/[{<]/.test(s)?1:0)+(s.length<25||s.length>200?1:0);
+  const says=(path,t)=>{const lang=/(?:^|\/)en(?:[-_](?:US|GB))?(?:\/[^\/]+)?\.json$/i.test(path);
+   for(const m of t.matchAll(lang?/:\s*"((?:[^"\\]|\\.){12,300})"/g:/\bdefaultMessage:\s*(?:"((?:[^"\\]|\\.){12,300})"|'((?:[^'\\]|\\.){12,300})'|`([^`$]{12,300})`)/g)){let s=m[1]||m[2]||m[3];
+    for(const k in SAYS){if(!SAYS[k].test(s)||/, *(?:select|plural),/.test(s))continue;let x=s;try{x=decodeURIComponent(escape(s))}catch(e){}x=x.replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\n/g,' ').replace(/\\(.)/g,'$1').replace(/\s+/g,' ').trim();
+     const a=R.says[k]??=[];if(!a.some(y=>y.text===x)){a.push({text:x.slice(0,300),choice:CHOICE.test(x)});a.sort((p,q)=>weigh(p.text)-weigh(q.text)||p.text.length-q.text.length);a.length=Math.min(a.length,3)}}}};
   const shut=(path,why)=>{if(R.closed.length<40)R.closed.push({path,why})};
   async function zipDir(b){
    const tl=Math.min(b.size,65557),t=await bytes(b,b.size-tl,b.size),v=new DataView(t.buffer);
@@ -118,7 +125,7 @@ export function makeEngine(CHECKS,innerCap=400){
    if(b.size>=2048&&!isExe&&!sealed&&!PLAIN.test(hs)){
     const u=await bytes(b,0,8388608),e=even(u),mix=chi(u)<400||(e.length>1&&e.filter(Boolean).length/e.length>=.8);let odd=0;const n=Math.min(u.length,4096);for(let i=0;i<n;i++)if(u[i]===0||(u[i]<9)||(u[i]>13&&u[i]<32&&u[i]!==27))odd++;
     if(mix){if(TRUE[ext]&&!TRUE[ext](hs))flag('misname',`Named as .${ext}, but it holds ${kb} of scrambled bytes`);else if(ext==='br')shut(path,'Compressed with a method (Brotli) that this scanner cannot open.');else if(!/^(onnx|gguf|safetensors|tflite|ggml)$/.test(ext||''))flag('locked',`${kb} of evenly scrambled bytes with no recognised file type`)}
-    else if(odd/n>.02&&!/^(\xff\xfe|\xfe\xff)/.test(hs)&&!USUAL.test(path)&&!CACHED.test(base)&&!(TRUE[ext]&&TRUE[ext](hs)))flag('odd',`${kb}, starts with: ${[...head.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join(' ')}`)}
+    else if(odd/n>.02&&!/^[\t\n\r\x20-\x7e]{256}/.test(hs)&&!/^(\xff\xfe|\xfe\xff)/.test(hs)&&!USUAL.test(path)&&!CACHED.test(base)&&!(TRUE[ext]&&TRUE[ext](hs)))flag('odd',`${kb}, starts with: ${[...head.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join(' ')}`)}
    if(TRUE[ext]&&(isExe||hs.startsWith('\0asm')))flag('misname',`Named as .${ext}, but it is a program`);
    if(CACHED.test(base))jscs.push([path,base.replace(/((\.(x64|arm64|ia32))?\.jsc|\.owl-cjs-cache)$/i,'')]);else if(/^[cm]?js$/.test(ext||''))names.add(base);
    if(hs.startsWith('\x89PNG')&&b.size<5e7){const t=latin.decode(await bytes(b,0,b.size)),p=t.lastIndexOf('IEND');if(p>0&&t.length-p-8>1024)flag('misname',`${Math.round((t.length-p-8)/1024)} KB of extra data hidden after the end of the picture`)}
@@ -137,6 +144,7 @@ export function makeEngine(CHECKS,innerCap=400){
       const ob=t.match(/\b_0x[0-9a-f]{4,6}\b/g);if(ob&&ob.length>=30)hits.push(['mangled',`${ob.length} scrambled names such as ${[...new Set(ob)].slice(0,4).join(', ')}`,1])}
      for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){if(LISTED.test(id)){const c=t.slice(Math.max(0,m.index-90),m.index+m[0].length+90);if(/(?:[\w-]+(?:\.[\w-]+)+(?:\s|\\n)+){4}/.test(c)||/(?:[\w-]+\|){7}/.test(c)||/(?:[a-z][a-z0-9-]* ){11}/.test(c)||/["']\/etc["']|\/Library\/KeyBindings|["']Library\/Scripts["']|LaunchDaemons\/com\.apple/.test(c))continue}n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
       if(n&&id!=='off')first.forEach((s,i)=>hits.push([id,s,i?0:n]))}
+     if(!bin&&/^([cm]?js|json)$/.test(ext||''))says(path,t);
      for(const[key,lv,re]of CHECKS){re.lastIndex=0;const m=re.exec(t);if(m){see(key,path,t.slice(Math.max(0,m.index-70),m.index+m[0].length+90),1);if(!eng&&lv>hot)hot=lv}}
      if(!bin){
       const at=re=>[...t.matchAll(re)].map(m=>m.index),run=at(/WebAssembly\.(?:instantiate|compile|Module)|new Function\(|\brunIn(?:This|New)?Context\(|process\.dlopen\(|new (?:\w+\.)?Script\(|SourceTextModule\(/g),hard=run.filter(i=>!t.startsWith('new Function(',i)),dec=at(/createDecipher(?:iv)?\b|subtle\.decrypt|aes-(?:128|256)-(?:gcm|ctr|cbc)|AES-GCM|chacha20/gi),net=at(/\bfetch\(|\bnet\.request\(|\bhttps?\.(?:get|request)\(|\baxios[.(]/g);

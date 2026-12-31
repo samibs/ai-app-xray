@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {APPS} from '../src/knowledge/apps.js';
-import {headline} from '../src/rules.js';
+import {headline,place} from '../src/rules.js';
 import {app,asar,bad,hash,look,sealed} from './helpers.js';
 
 const OPEN="const d=c.createDecipheriv('aes-256-gcm',k,n);WebAssembly.instantiate(d.update(x))";
@@ -37,3 +37,12 @@ test('lists remote switches, puts names back and invents none',async()=>{
  assert.equal(s.get('3000000001')[2],'isQuietCaptureOn');assert.equal(s.get(hash('secret_night_mode'))[1],'secret_night_mode');
  assert.ok(s.has('3000000003')&&s.has('3000000004'));assert.ok(!s.has('3111111119'));
  assert.equal((await look({'main.js':'call("3000000001");id="3000000002"'})).sw.length,0)});
+
+// genuine or hidden: the same ability is judged by whether it is told, controllable or concealed
+const SHOT="desktopCapturer.getSources({types:['screen']})",at=(r,id)=>place(r,id).at;
+test('an ability that nobody mentions has no disclosure',async()=>{const r=await look({'main.js':SHOT});assert.equal(at(r,'screen'),'ask');assert.match(headline(r),/Nothing hidden found, 1 principle needs/)});
+test('an ability offered on the application’s own screens is disclosed',async()=>{const r=await look({'main.js':SHOT,'i18n/en-US.json':'{"a":"Allow Demo to take screenshots of your screen?"}'}),p=place(r,'screen');assert.equal(p.at,'job');assert.match(p.said,/Allow Demo/)});
+test('a screen text without a choice is only a partial disclosure',async()=>assert.equal(at(await look({'main.js':SHOT,'i18n/en.json':'{"a":"Demo can record your screen while it is open."}'}),'screen'),'told'));
+test('one disclosure does not cover another ability',async()=>{const r=await look({'main.js':'powerMonitor.getSystemIdleTime()','i18n/en.json':'{"a":"Allow Demo to use keyboard shortcuts from any app?"}'});assert.equal(at(r,'activity'),'ask')});
+test('a disclosure never covers something concealed',async()=>{const r=await look({'main.js':SHOT,'font.woff2':sealed(),'i18n/en.json':'{"a":"Allow Demo to take screenshots of your screen?","b":"Allow Demo to read this device ID?"}'});assert.equal(at(r,'misname'),'bad');assert.ok(bad(r).length);assert.doesNotMatch(headline(r),/Nothing hidden/)});
+test('the hidden device check stays hidden in the application that carried it',async()=>{const r=await look({'package.json':'{"name":"Claude","version":"19.0.0"}','main.js':"native.umberFinchAsk();child_process.exec('git')"});assert.equal(r.app,'claude');assert.equal(at(r,'claude:umber'),'bad');assert.equal(at(r,'commands'),'job')});

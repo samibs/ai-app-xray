@@ -47,11 +47,16 @@ Messages are encrypted, so a recording shows where data went and not what was in
 
 ## How to read the results
 
-- **Concern found**: signs that ordinary applications do not have.
-- **Seen in use**: a recording caught the application doing at least one of the things named. There can still be a good reason.
-- **Possible, not proven**: the application has the means, and its files cannot show whether they are misused. Each finding says what would confirm a problem and what would clear it.
-- **Could not be checked**: some parts could not be opened.
-- **No concern found**: nothing this program knows was seen. That is not a guarantee.
+An app such as Claude Desktop is built to run commands, change files and work with other apps when you agree. That is its job. So every finding is sorted by three questions: is it disclosed, is it under your control, and is it concealed?
+
+- **Hidden or unsafe**: encrypted, disguised or wrongly named, or able to run what an outsider sends.
+- **No disclosure found**: not explained on the app's own screens or in the supplier's documents that were consulted. This is not proof of bad intent.
+- **Seen, no disclosure found**: the same, and a recording caught the app doing it.
+- **Disclosed, limited control**: the supplier says so, sometimes only in general terms, and no simple choice for every user was found.
+- **Disclosed, under your control**: part of the job, with an approval or a setting.
+- **Ordinary building block**: a normal part of most apps, and not a function.
+
+The app's screen texts are read from its own files, so this works for any app. For Claude and ChatGPT, the supplier documents are listed in `src/knowledge/purpose.js` with the date they were last read. A disclosure never clears a part that is concealed. It also does not prove that a function does only what the supplier says.
 
 For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on the computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.
 

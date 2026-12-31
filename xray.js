@@ -64,7 +64,7 @@ try{
  else if(cmd==='check'){if(!rest[0])throw Error('Name the folder or file to check: node xray.js check FOLDER');if(!existsSync(rest[0]))throw Error(`“${rest[0]}” does not exist.`);await one(rest[0])}
  else if(cmd==='record')await watch(rest[0]);
  else if(cmd==='list'){const l=await store.list(CHECKS);console.log(l.length?l.map((r,i)=>`${String(i+1).padStart(3)}  ${when(r.id)}  ${label(r)}  ${headline(r)}`).join('\n'):'No checks yet. Run: node xray.js')}
- else if(cmd==='report'){const l=await store.list(CHECKS),r=l[+(rest[0]??1)-1];if(!r)throw Error('Give a number from the list: node xray.js report 1');tell(await write(REPORTS,r,store.previous(l,r),{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
+ else if(cmd==='report'){const l=await store.list(CHECKS),r=l[+(rest[0]??1)-1];if(!r)throw Error('Give a number from the list: node xray.js report 1');if(!r.says)console.log('This check was made by an older version, which did not read the application’s own screen texts. Run node xray.js for a complete result.');tell(await write(REPORTS,r,store.previous(l,r),{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
  else if(cmd==='compare'){const l=await store.list(CHECKS),[a,b]=rest.map(x=>l[+x-1]);if(!a||!b||a===b)throw Error('Give two different numbers from the list, the older one first: node xray.js compare 2 1');const[o,n]=a.id<b.id?[a,b]:[b,a];if(o.app!==n.app)console.log('These are two different apps, so nearly everything will differ.');tell(await write(REPORTS,n,o,{makePdf,about,rec:await store.recording(RECORDINGS,n)}))}
  else throw Error(`“${cmd}” is not a command.\n\n${HELP}`)
 }catch(e){clear();console.error(e.message);process.exitCode=1}

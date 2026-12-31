@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.0.0
+
+- Tells an app's real job from something hidden. Every finding is sorted by three questions: is it disclosed, is it under the user's control, and is it concealed?
+- Reads the app's own screen texts as evidence of what it tells its user. A text about one ability does not cover another.
+- Lists supplier documents for Claude and ChatGPT, with what each one says about control.
+- The report puts hidden findings first and gives disclosed functions one line each, with source and control.
+- Something seen in a recording that the files did not point to is now a finding of its own.
+- Fixed: a question about the hardware model was reported as listing programs, and a plain text file as an unknown format.
+
 ## [5.3.1] - 2026-12-30
 ### Added
 - The report names the source code address and explains that the test can be repeated.

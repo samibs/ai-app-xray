@@ -22,6 +22,7 @@ wasm:['These parts are hard to read, but they carry the names of well-known libr
 hardware:['This makes it possible to link the activity of different accounts used on one computer.','Record the application from its start and check whether the ID is read and sent.','Security'],
 defences:['Knowing how a computer is protected is valuable to an attacker. Avoiding examination makes independent checks harder.','Use recordings made from outside the application, as in this report.','Security'],
 activity:['The application could measure when and how a person works.','Check the application’s settings for shortcuts, voice and activity features.','User'],
+idle:['The application could measure when a person is at the computer.','No setting for this was found. Look again if a recording shows it being sent.','Security'],
 screen:['Anything on the screen or copied to the clipboard could be captured, including confidential data.','Allow screen access only when a task needs it, and refuse it otherwise.','User'],
 network:['Network details can reveal how the organisation’s systems are arranged.','Accept for standard use. Look again if a recording shows the details being sent.','Security'],
 programs:['A list of running programs reveals which tools and security products are in use.','Record the application from its start and note which programs it looks at.','Security'],
