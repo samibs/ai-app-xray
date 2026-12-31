@@ -33,6 +33,24 @@ It takes about a minute per app. Each check gets its own folder in `reports/`:
 
 After an app updates, run it again. The report then shows what is new and what is gone since the last version.
 
+## Following new versions
+
+```
+node xray.js watch
+```
+
+This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppliers' own addresses. Each new one is downloaded to a temporary folder, unpacked, examined and deleted. It is never installed or started.
+
+- **Where a file comes from.** Linux packages must carry the supplier's signature, or they are refused. Mac files have no signature that this program can check. They must come from the supplier's address, and are compared with the file Homebrew received.
+- **What it remembers.** `history/` keeps the result of every version. A name can therefore be new, back after it was removed, or gone.
+- **What it tells you.** `history/README.md` lists every version examined. For a new version it writes a short letter in `history/letters/` when something is worse than before, or new and not explained.
+
+It needs `gpg` and `dpkg-deb` (on Arch: `sudo pacman -S dpkg`). The first time, it also learns from up to three earlier versions, or more with `--back 10`.
+
+On GitHub this runs by itself every three hours on a fresh computer that is thrown away afterwards (`.github/workflows/watch.yml`). A letter becomes an issue there, so GitHub sends you an email. The full reports are attached to the run for 90 days.
+
+It cannot see code that the app downloads after sign-in, and it does not follow the Windows versions. It learns names, not new rules: a new kind of trick still needs a person to look at it.
+
 ## Recording
 
 A check shows what an app is able to do. A recording shows what it really does by itself: files it opens, programs it starts, and addresses it contacts.

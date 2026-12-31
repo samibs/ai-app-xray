@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.2.0
+
+- `node xray.js watch` follows the published versions of Claude and ChatGPT for Linux and Mac. It downloads each new one, proves where it came from, examines it and deletes the download. Nothing is installed or started.
+- It remembers every name seen in every version. A new version is told apart in three ways: never seen before, back after it had been removed, and gone.
+- Notices a version that was replaced without a new number, and a Mac file that differs from the one Homebrew received.
+- `.github/workflows/watch.yml` runs this every three hours on GitHub and opens an issue when something is new and not explained.
+- The list of named parts is no longer cut at 500.
+
 ## 8.1.1
 
 - Removed the web page. The program is now the only version.

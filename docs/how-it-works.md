@@ -45,6 +45,7 @@ Add a block to `CASES`. Every claim needs a source, the maker's side belongs in 
 - `src/files.js`: opens files read-only and does not follow links. `src/scan/engine.js`: reads files and archives and records signs.
 - `src/rules.js`: turns signs into the answers. `src/knowledge/`: apps, texts and company cases.
 - `src/outside.js`: which outside company answers at an address of the supplier. `src/cache.js`: what the app's own cache shows was sent.
+- `src/watch.js`: follows new versions. `src/releases.js`: where they are published, and the proof of origin. `src/memory.js`: what earlier versions carried. `src/keys/openai-linux.asc`: OpenAI's public signing key, copied from github.com/danielbodart/chatgpt-desktop because OpenAI does not publish it separately.
 - `src/traces.js`: what Umber Finch leaves on the computer. `src/compare.js`: new and gone.
 - `src/record/`: recordings. `strace.js` and `proc.js` read what the system reports, `netlog.js` the app's own log, `signs.js` lists what is worth telling and which finding it proves.
 - `src/report/`: the page, the PDF and the workbook, all fed by `content.js`.

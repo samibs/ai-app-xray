@@ -17,9 +17,12 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
   node xray.js report NUMBER      Write the report of an earlier check again (number from the list)
   node xray.js list               Show the earlier checks, newest first
   node xray.js compare OLD NEW    Write a report on what changed between two checks (numbers from the list)
+  node xray.js watch              Look for new published versions, download and examine them, and remember what was seen
   node xray.js help               Show this text
 
   --minutes N    How long to record. 10 unless you say otherwise
+  --only APP     With watch: only claude or chatgpt
+  --back N       With watch, the first time: how many earlier versions to learn from. 3 unless you say otherwise
   --public       Also make a short edition that is safe to publish
   --offline      Do not ask the internet name service who answers at the app’s addresses
   --no-pdf       Do not make the PDF
@@ -28,7 +31,7 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
   --logo FILE    Put another logo on the cover (SVG, PNG, JPG or WebP)
   --out FOLDER   Keep checks and reports in this folder instead of beside the program`;
 
-let args;try{args=parseArgs({allowPositionals:true,options:{offline:{type:'boolean'},'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},logo:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
+let args;try{args=parseArgs({allowPositionals:true,options:{offline:{type:'boolean'},'no-pdf':{type:'boolean'},out:{type:'string'},minutes:{type:'string'},only:{type:'string'},back:{type:'string'},public:{type:'boolean'},'prepared-by':{type:'string'},'prepared-for':{type:'string'},classification:{type:'string'},logo:{type:'string'},help:{type:'boolean',short:'h'}}})}catch(e){console.error(e.message.split('. ')[0]+'.\n\n'+HELP);process.exit(1)}
 const [cmd='all',...rest]=args.positionals,base=args.values.out?path.resolve(args.values.out):HERE,CHECKS=path.join(base,'checks'),REPORTS=path.join(base,'reports'),RECORDINGS=path.join(base,'recordings'),makePdf=!args.values['no-pdf'],about={preparedBy:args.values['prepared-by'],preparedFor:args.values['prepared-for'],classification:args.values.classification,publish:args.values.public,logo:args.values.logo};
 
 const live=process.stdout.isTTY;let last=0;
@@ -67,6 +70,7 @@ try{
   let failed=0;for(const a of apps)try{await one(a.path,a.id)}catch(e){clear();failed++;console.error(`  ${a.path} could not be checked. ${e.message}`)}if(failed)process.exitCode=1}
  else if(cmd==='check'){if(!rest[0])throw Error('Name the folder or file to check: node xray.js check FOLDER');if(!existsSync(rest[0]))throw Error(`“${rest[0]}” does not exist.`);await one(rest[0])}
  else if(cmd==='record')await watch(rest[0]);
+ else if(cmd==='watch'){const back=Number(args.values.back??3);if(!(Number.isInteger(back)&&back>0&&back<=30))throw Error('Give --back a whole number between 1 and 30.');const{watch:follow}=await import('./src/watch.js'),x=await follow({home:path.join(base,'history'),back,only:args.values.only,online:!args.values.offline,makePdf,progress});clear();console.log(x.done.length?`\n${x.done.length} examined. The list is in ${path.join(base,'history','README.md')}`:x.problems.length?'\nNothing was examined.':'\nNo new version.');if(x.problems.length){console.error('Problems:\n'+x.problems.map(p=>'  '+p).join('\n'));process.exitCode=1}}
  else if(cmd==='list'){const l=await store.list(CHECKS);console.log(l.length?l.map((r,i)=>`${String(i+1).padStart(3)}  ${when(r.id)}  ${label(r)}  ${headline(r)}`).join('\n'):'No checks yet. Run: node xray.js')}
  else if(cmd==='report'){const l=await store.list(CHECKS),r=l[+(rest[0]??1)-1];if(!r)throw Error('Give a number from the list: node xray.js report 1');if(!r.says)console.log('This check was made by an older version, which did not read the application’s own screen texts. Run node xray.js for a complete result.');tell(await write(REPORTS,r,store.previous(l,r),{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
  else if(cmd==='compare'){const l=await store.list(CHECKS),[a,b]=rest.map(x=>l[+x-1]);if(!a||!b||a===b)throw Error('Give two different numbers from the list, the older one first: node xray.js compare 2 1');const[o,n]=a.id<b.id?[a,b]:[b,a];if(o.app!==n.app)console.log('These are two different apps, so nearly everything will differ.');tell(await write(REPORTS,n,o,{makePdf,about,rec:await store.recording(RECORDINGS,n)}))}

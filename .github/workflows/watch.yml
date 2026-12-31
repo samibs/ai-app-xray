@@ -1,0 +1,60 @@
+# Looks for new versions of Claude and ChatGPT, examines them on a fresh computer and tells what is new.
+name: Watch new versions
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      back:
+        description: 'First run only: how many earlier versions to learn from'
+        default: '3'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/watch.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: watch
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look for new versions and examine them
+        id: watch
+        env:
+          BACK: ${{ inputs.back || '3' }}
+        run: node xray.js watch --back "$BACK" 2>&1 | tee watch.log; echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Remember the results
+        run: |
+          git config user.name 'AI App X-ray watcher'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$(git status --porcelain history)" ]; then
+            cp watch.log history/last-run.txt
+            git add history && git commit -m 'Watcher: new results' && git pull --rebase && git push
+          fi
+      - name: Keep the full reports
+        if: hashFiles('history/reports/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: history/reports
+          retention-days: 90
+      - name: Tell what is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          shopt -s nullglob
+          for f in history/letters/*.md; do
+            { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
+            gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
+          done
+      - name: Say so if something went wrong
+        if: steps.watch.outputs.code != '0'
+        run: tail -20 watch.log; exit 1
