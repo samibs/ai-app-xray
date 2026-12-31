@@ -1,0 +1,32 @@
+name: Reply from a supplier
+description: You work for the company that makes the app and want to explain or correct a result
+labels: [supplier-reply]
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: Company and role
+      description: So that readers know who replies
+    validations:
+      required: true
+  - type: input
+    id: f1
+    attributes:
+      label: Which result
+      description: The title of the finding, or a link to the issue
+    validations:
+      required: true
+  - type: textarea
+    id: f2
+    attributes:
+      label: Your explanation
+      description: It will be linked next to the result
+    validations:
+      required: true
+  - type: input
+    id: f3
+    attributes:
+      label: Public document
+      description: A link, if there is one
+    validations:
+      required: false

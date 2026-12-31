@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.4.0
+
+- Published under the Apache License 2.0.
+- Results in `history/` name the file and the finding. Pieces of the apps' own code are no longer stored there.
+- Shows the names of the fields that a tracking or fraud company receives. The values are not kept.
+- An issue is opened only when something needs a person. It starts as “not yet checked by a person” and carries labels.
+- Forms for reporting a wrong result or a new finding, also for the suppliers.
+
 ## 8.3.1
 
 - The make and model of a computer are no longer called an ID that is unique to it.

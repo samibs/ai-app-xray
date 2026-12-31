@@ -47,7 +47,7 @@ This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppl
 
 It needs `gpg` and `dpkg-deb` (on Arch: `sudo pacman -S dpkg`). The first time, it also learns from up to three earlier versions, or more with `--back 10`.
 
-On GitHub this runs by itself every three hours on a fresh computer that is thrown away afterwards (`.github/workflows/watch.yml`). A letter becomes an issue there, so GitHub sends you an email. The full reports are attached to the run for 90 days.
+On GitHub this runs by itself every three hours on a fresh computer that is thrown away afterwards (`.github/workflows/watch.yml`). A letter that needs a person becomes an issue there, marked as not yet checked. The full reports are attached to the run for 90 days.
 
 ### Starting a new version
 
@@ -132,3 +132,11 @@ To write the report of an earlier check again: `node xray.js report 1 --public`.
 Without a recording, it shows what an app contains and could do, not what it did. A result is a reason to look further, not proof. It cannot see what runs on the maker's servers, or whether a remote switch is on for you.
 
 This is an independent project. It is not connected to or approved by Anthropic or OpenAI, and product names belong to their owners. This program was written with Claude, which is made by Anthropic, one of the companies it checks.
+
+## Wrong results, new findings and replies
+
+Every automatic result starts as **not yet checked by a person**. A person then gives the issue the label `confirmed` or `false-alarm`. If a result is wrong, or if you work for a supplier and want to reply, please [open an issue](https://github.com/samibs/ai-app-xray/issues/new/choose). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[Apache License 2.0](LICENSE), copyright 2026 Sami Bensalah. You may use, change and share it, also in a company, if you keep the notices. The fonts and the word list keep their own licences, listed in [NOTICE](NOTICE). This project is independent of Anthropic and OpenAI.

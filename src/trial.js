@@ -13,11 +13,12 @@ import {T} from './knowledge/texts.js';
 import {clock,nameAddresses,record} from './record/index.js';
 import {CHANNELS,download,open,order,versions} from './releases.js';
 import {write} from './report/index.js';
+import {slimRecording} from './publish.js';
 import {VERSION} from './version.js';
 import {code,list,load,many,overview} from './watch.js';
 
 // goes up when recordings are made or judged in another way, so that the newest versions are recorded again
-const RECORDER=2;
+const RECORDER=3;
 const linux=channels=>channels.filter(c=>c.kind==='apt'),at=(home,c)=>path.join(home,'recordings',c.id);
 // the newest version of each app that has not been started yet. A failed start is tried again only after an improvement of this program
 export async function pending(home,channels=CHANNELS){const out=[];for(const c of linux(channels)){const v=(await load(path.join(home,'versions',c.id))).at(-1)?.pkg.version;if(!v)continue;const old=(await load(at(home,c))).find(x=>x.pkg.version===v);if(!old||old.recorder!==RECORDER||(old.failed&&old.by!==VERSION))out.push(c.id+'@'+v)}return out}
@@ -36,7 +37,7 @@ export async function trial({wanted,out,minutes=3,channels=CHANNELS,dirs,say=con
    // the temporary folder has a new name each time, so it is replaced by a fixed word
    x=JSON.parse(JSON.stringify(x).replaceAll(tmp,'/temporary'));say(`  Recorded for ${clock(x.seconds)}: ${x.urls.length} web addresses, ${x.signs.length} signs.`)}
   catch(e){x.failed=String(e.message).replaceAll(tmp,'/temporary').slice(0,400);say('  '+x.failed)}finally{await rm(tmp,{recursive:true,force:true})}
-  Object.assign(x,{pkg:{name:c.name,version},version,channel:c.id,by:VERSION,recorder:RECORDER,folder:''});await writeFile(path.join(out,`${c.id}@${version}.json`),JSON.stringify(x)+'\n')}}
+  x=slimRecording(x);Object.assign(x,{pkg:{name:c.name,version},version,channel:c.id,by:VERSION,recorder:RECORDER,folder:''});await writeFile(path.join(out,`${c.id}@${version}.json`),JSON.stringify(x)+'\n')}}
 
 // the built-in browser of every such app talks to these on its own
 const BROWSER=/(?:^|\.)(?:google|googleapis|gvt1|gvt2|gstatic|googleusercontent)\.com$/,NAME=/^(?=.{4,200}$)[\w-]+(?:\.[\w-]+)+$/;
@@ -48,13 +49,13 @@ const theirs=(x,h)=>!KNOWN[h]?.leads&&(OWNERS[x.app]?.test(h)||BROWSER.test(h)),
 const SERIOUS=new Set(APPS.flatMap(a=>a.checks.filter(c=>c[1]===3).map(c=>a.id+':'+c[0])));
 export function startNews(x,earlier){const before=earlier.filter(y=>!y.failed&&order(y.pkg.version,x.pkg.version)<0),was=(f,k)=>new Set(before.flatMap(y=>f(y).map(k))),fresh=(f,k)=>{const s=was(f,k);return f(x).filter(v=>!s.has(k(v)))},self=v=>v,id=v=>v.id;
  const o={first:!before.length,signs:fresh(signs,id),hosts:fresh(hosts,self),programs:fresh(programs,self),later:fresh(later,id),level:'quiet'};if(x.failed)return{...o,level:'look'};
- if(o.later.some(f=>f.id==='known'||SERIOUS.has(f.id))||(!o.first&&o.signs.some(s=>s.id==='outside')))o.level='alarm';else if(!o.first&&(o.signs.length||o.programs.length||o.later.some(f=>f.only)||o.hosts.some(h=>!theirs(x,h))))o.level='look';return o}
+ if(o.later.some(f=>f.id==='known'||SERIOUS.has(f.id))||o.signs.some(s=>s.id==='outside'))o.level='alarm';else if(!o.first&&(o.signs.length||o.programs.length||o.later.some(f=>f.only)||o.hosts.some(h=>!theirs(x,h))))o.level='look';return o}
 
 export function startLetter(c,x,n){const title=n.level==='alarm'?'look at this now':x.failed?'it did not start':n.first?'first recording':'something new',a=n.first?{signs:signs(x),hosts:hosts(x),programs:programs(x),later:later(x)}:n,word=n.first?'':', for the first time',other=a.hosts.filter(h=>!theirs(x,h)),mine=a.hosts.filter(h=>theirs(x,h));
  return[`# ${c.name} ${x.pkg.version} when started: ${title}`,'',x.failed?`It could not be recorded: ${code(x.failed)}`:`It ran for ${clock(x.seconds)} on a fresh computer. Nobody signed in and nobody touched it.${x.full?'':' Only the quick view was possible, so short actions can be missing.'}${x.note?' '+x.note:''}`,
   list('What it did'+word,a.signs,s=>`${s.title}${s.examples?.length?': '+code(s.examples[0]):''}. ${s.reason}`),list('Addresses of other companies'+word,other,named),list('Addresses of the supplier and of Google’s browser services'+word,mine,code,40),list('Other programs it started'+word,a.programs,code),
   list('Found in the code it downloaded after starting'+word,a.later,f=>f.title+(f.only?'. This is not in the installed files':'')),
-  x.failed?'':x.later?.looked?`\n${many(x.later.read,'downloaded script was','downloaded scripts were')} examined${x.later.unread?`, and ${x.later.unread} could not be read`:''}.`:'\nIts cache was not found, so downloaded code could not be examined.',x.failed||!x.cache?.looked?'':'Tracking and fraud-check companies: '+verdict(x.cache),...(x.prints||[]).map(p=>`${p.name}: ${p.text}`),
+  x.failed?'':x.later?.looked?`\n${many(x.later.read,'downloaded script was','downloaded scripts were')} examined${x.later.unread?`, and ${x.later.unread} could not be read`:''}.`:'\nIts cache was not found, so downloaded code could not be examined.',x.failed||!x.cache?.looked?'':'Tracking and fraud-check companies: '+verdict(x.cache),...(x.failed?[]:(x.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>`\n**Names of the fields sent to ${s.service}** (the values are not kept)\n\n${s.names.map(code).join(', ')}\n`)),...(x.prints||[]).map(p=>`${p.name}: ${p.text}`),
   '','This shows only the first minutes before signing in. A function that waits for an account, for a date or for a signal from the supplier stays invisible here.',`Recorded ${new Date(x.id).toISOString().slice(0,16).replace('T',' ')} UTC with AI App X-ray ${x.by}.`].join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
 
 // Takes the results of the other computer. It ran a program that is not trusted, so only what was expected is accepted.

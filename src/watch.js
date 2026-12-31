@@ -8,6 +8,7 @@ import {news} from './memory.js';
 import {CHANNELS,download,open,order,secondOpinion,versions} from './releases.js';
 import {write} from './report/index.js';
 import {headline,ST} from './rules.js';
+import {slim} from './publish.js';
 import {startTable} from './trial.js';
 import {VERSION} from './version.js';
 
@@ -29,7 +30,7 @@ export function letter(c,r,n){const x=r.release,both=k=>[...(n.fresh[k]||[]).map
   '',`Something new is a reason to look, not proof of bad intent. ${x.proof==='signed'?'The file is the one the supplier signed.':`The file came from the supplier’s official address${x.second==='same'?', and Homebrew received the same one':'. There is no signature that this program can check'}.`} For this result it was unpacked and read, not started.`,'',`File: ${x.url}`,`SHA-256: \`${x.sha256}\``,`Examined ${new Date(r.id).toISOString().slice(0,16).replace('T',' ')} UTC with AI App X-ray ${r.by}.`].join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
 
 export async function load(dir){let n=[];try{n=await readdir(dir)}catch{}const out=[];for(const f of n.filter(f=>/^\d[\d.]*\.json$/.test(f)))out.push(JSON.parse(await readFile(path.join(dir,f),'utf8')));return out.sort((a,b)=>order(a.pkg.version,b.pkg.version))}
-const table=all=>['# Versions examined','','Made by the watcher after every run. Newest first. “New” counts what no earlier version in this record had.','',...all.map(([c,rs,recs])=>[`## ${c.name}`,'','| Version | Examined | Result | Compared with the version before | New parts | New switches |','|---|---|---|---|---:|---:|',...[...rs].reverse().map(r=>{const n=news(r,rs);return`| ${r.pkg.version} | ${new Date(r.id).toISOString().slice(0,10)} | ${headline(r)} | ${LEVEL[n.first?'first':n.level]} | ${n.first?'':n.fresh.parts.length} | ${n.first?'':n.fresh.switches.length} |`}),...(recs.length?[startTable(recs)]:[]),''].join('\n'))].join('\n')+'\n';
+const table=all=>['# Versions examined','','Made by the watcher after every run. Newest first. “New” counts what no earlier version in this record had.','','A program makes these results. Nobody has checked them, unless an issue about the version carries the label “confirmed”.','',...all.map(([c,rs,recs])=>[`## ${c.name}`,'','| Version | Examined | Result | Compared with the version before | New parts | New switches |','|---|---|---|---|---:|---:|',...[...rs].reverse().map(r=>{const n=news(r,rs);return`| ${r.pkg.version} | ${new Date(r.id).toISOString().slice(0,10)} | ${headline(r)} | ${LEVEL[n.first?'first':n.level]} | ${n.first?'':n.fresh.parts.length} | ${n.first?'':n.fresh.switches.length} |`}),...(recs.length?[startTable(recs)]:[]),''].join('\n'))].join('\n')+'\n';
 export async function overview(home,channels){const all=[];for(const c of channels){const k=await load(path.join(home,'versions',c.id));if(k.length)all.push([c,k,await load(path.join(home,'recordings',c.id))])}if(all.length)await writeFile(path.join(home,'README.md'),table(all))}
 
 // home/versions holds one file per version, home/letters what to tell about the new ones, home/reports the full reports
@@ -44,11 +45,11 @@ export async function watch({home,back=3,only,channels=CHANNELS,online=true,make
   const last=offered.find(v=>v.version===newest);if(last&&at(last).by!==VERSION&&!todo.includes(last))todo=[last,...todo];
   say(`${c.name}: ${offered.at(-1).version} is the newest. ${todo.length?`${many(todo.length,'version','versions')} to examine.`:'Already examined.'}`);
   const start=!known.length;for(const v of todo){const tmp=await mkdtemp(path.join(os.tmpdir(),'xray-new-'));
-   try{const old=at(v),got=await download(c,v,tmp),r=await check(await open(c,got.file,tmp),{app:c.app,traces:false,online,progress});
+   try{const old=at(v),got=await download(c,v,tmp);let r=await check(await open(c,got.file,tmp),{app:c.app,traces:false,online,progress});
     if(r.app!==c.app)throw Error(`The file of ${c.name} ${v.version} was not recognised as this app, so it was not recorded.`);
     // the version in the file name leads, because a program can carry a shorter number inside
     r.pkg={...r.pkg,name:r.pkg?.name||c.name,version:v.version};r.source=c.name;r.folder='';r.release={url:v.url,sha256:got.sha256,size:got.size,proof:v.proof,second:await secondOpinion(c,v,got.sha256),changed:!!old&&old.release.sha256!==got.sha256};
-    const again=!!old&&!r.release.changed,n=news(r,known);if(r.release.changed||r.release.second==='different')n.level='alarm';
+    r=slim(r);const again=!!old&&!r.release.changed,n=news(r,known);if(r.release.changed||r.release.second==='different')n.level='alarm';
     known=[...known.filter(x=>x!==old),r].sort((a,b)=>order(a.pkg.version,b.pkg.version));await mkdir(dir,{recursive:true});await writeFile(path.join(dir,v.version+'.json'),JSON.stringify(r)+'\n');
     const earlier=known.filter(x=>order(x.pkg.version,v.version)<0).at(-1)||null;let report='';if(!again)report=(await write(path.join(home,'reports',c.id),r,earlier,{makePdf})).folder;
     if(!again&&(start?v===todo.at(-1):n.level!=='quiet')){await mkdir(path.join(home,'letters'),{recursive:true});await writeFile(path.join(home,'letters',`${start?'first':n.level}-${c.id}-${v.version}.md`),letter(c,r,n))}

@@ -1,0 +1,11 @@
+AI App X-ray
+Copyright 2026 Sami Bensalah
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes fonts and a word list that keep their own licences:
+- src/report/assets/FONT-LICENCES.txt
+- src/knowledge/common-words-copyright.txt
+
+Claude is a trademark of Anthropic. ChatGPT is a trademark of OpenAI. This project is independent and was not
+commissioned or approved by either company. File names and other names in history/ belong to their owners.

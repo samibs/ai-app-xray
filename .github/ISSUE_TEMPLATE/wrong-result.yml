@@ -1,0 +1,25 @@
+name: A result is wrong
+description: The program reported something that is harmless or not true
+labels: [false-alarm-report]
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: App and version
+      description: For example Claude for Linux 20.12914.0
+    validations:
+      required: true
+  - type: input
+    id: f1
+    attributes:
+      label: Which finding is wrong
+      description: The title of the finding, or a link to the issue
+    validations:
+      required: true
+  - type: textarea
+    id: f2
+    attributes:
+      label: Why it is wrong
+      description: What the part really does, and how you know
+    validations:
+      required: true

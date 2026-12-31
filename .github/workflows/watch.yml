@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Look for new versions and examine them
@@ -44,7 +44,7 @@ jobs:
           fi
       - name: Keep the full reports
         if: hashFiles('history/reports/**') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports
           path: history/reports
@@ -53,17 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          shopt -s nullglob
-          for f in history/letters/*.md; do
-            # a first letter starts the record of an app again, so earlier first letters no longer count
-            if [[ "$(basename "$f")" == first-* ]]; then
-              app="$(head -1 "$f" | sed -E 's/^# (.*) [0-9.]+: .*/\1/')"
-              gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app \")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: the record of this app was started again.'; done
-            fi
-            { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
-            gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
-          done
+        run: bash .github/tell.sh
       - name: Which newest versions were never started
         id: todo
         run: echo "todo=$(node xray.js try --pending)" >> "$GITHUB_OUTPUT"
@@ -79,11 +69,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Prepare a screen and the recorder
@@ -96,7 +86,7 @@ jobs:
         env:
           TODO: ${{ needs.watch.outputs.todo }}
         run: xvfb-run -a -s '-screen 0 1600x900x24' dbus-run-session -- node xray.js try --disposable $TODO
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tried
           path: tried
@@ -111,13 +101,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: tried
           path: tried
@@ -130,7 +120,7 @@ jobs:
           git diff --cached --quiet || { git commit -m 'Watcher: new recordings' && git pull --rebase && git push; }
       - name: Keep the full reports
         if: hashFiles('history/reports/**') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports-with-recording
           path: history/reports
@@ -139,19 +129,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          shopt -s nullglob
-          for f in history/letters/*.md; do
-            # a first letter starts the record of an app again, so earlier first letters no longer count
-            if [[ "$(basename "$f")" == first-* ]]; then
-              app="$(head -1 "$f" | sed -E 's/^# (.*) [0-9.]+: .*/\1/')"
-              gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app \")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: the record of this app was started again.'; done
-            fi
-            # a recording that was made again replaces the earlier letter about the same version
-            if [[ "$(basename "$f")" == start-* ]]; then
-              app="$(head -1 "$f" | sed -E 's/^# (.* when started): .*/\1/')"
-              gh issue list --state open --limit 50 --json number,title --jq ".[] | select(.title | startswith(\"$app:\")) | .number" | while read -r n; do gh issue close "$n" --comment 'Replaced: this version was recorded again.'; done
-            fi
-            { tail -n +2 "$f"; printf '\nThe full report is at the bottom of this page: %s\n' "$RUN"; } > body.md
-            gh issue create --title "$(head -1 "$f" | sed 's/^# //')" --body-file body.md
-          done
+        run: bash .github/tell.sh

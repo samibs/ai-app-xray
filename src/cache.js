@@ -15,7 +15,7 @@ export async function caches(dir){const out=[];const add=async d=>{try{if((await
 const PLAIN=/^(?:claude|chatgpt|codex|new chat|new conversation|settings|login|sign in|home|projects|recents|chats)?$/i,CHAT=/\/(?:chat|cowork|code|c|task|session|local_sessions|epitaxy)\/[\w-]{8,}/;
 export function read(url){let u;try{u=new URL(url)}catch{return null}
  const q=u.searchParams,title=(q.get('t')||q.get('title')||'').replace(/\s*[-|\u2013]\s*(?:Claude|ChatGPT)\s*$/i,'').trim(),page=q.get('u')||q.get('url')||q.get('dl')||'';
- return{host:u.hostname.toLowerCase(),path:u.pathname,fields:[...q.keys()].length,title:!PLAIN.test(title),chat:CHAT.test(page)||CHAT.test(q.get('p')||''),account:!!(q.get('ui')||q.get('user_id')||q.get('uid'))}}
+ return{host:u.hostname.toLowerCase(),path:u.pathname,fields:[...q.keys()].length,names:[...new Set(q.keys())].filter(k=>/^[a-z][\w.\-[\]]{0,39}$/i.test(k)&&!/\d{5}/.test(k)),title:!PLAIN.test(title),chat:CHAT.test(page)||CHAT.test(q.get('p')||''),account:!!(q.get('ui')||q.get('user_id')||q.get('uid'))}}
 const DATED=/\0date:([^\0]{10,40})\0/i,ENTRY=/\d\/\d\/(?:_dk_[^\s\0]+ [^\s\0]+ )?(https?:\/\/[^\s\0"<>\\]+)/g;
 // newer versions of the browser keep the cache in a small database; it is opened for reading only
 const table=async f=>{try{return await withTable(f,db=>{const out=[];for(const r of db.prepare("SELECT cache_key AS k, last_used/1000-11644473600000 AS at, head AS h FROM resources WHERE instr(cache_key,'http')>0").iterate()){const m=/https?:\/\/[^\s\0]+$/.exec(r.k.trim());if(m)out.push([m[0],Date.parse(DATED.exec(Buffer.from(r.h||[]).toString('latin1'))?.[1]||'')||Number(r.at)])}return out})}catch{return null}};
@@ -31,8 +31,8 @@ export async function study(app,dirs=folders(app)){
    // other formats: only the names of entries count, not addresses that a page happens to mention
    else for(const m of text.matchAll(ENTRY)){urls.push([m[1],s.mtimeMs]);if(urls.length>2e4)break}
    for(const[x,at]of urls){if(once.has(x))continue;once.add(x);const r=read(x);if(!r)continue;const who=KNOWN[r.host]?service(KNOWN[r.host].service):byHost(r.host);
-    if(who){const k=who[0]+' '+r.host,o=rows.get(k)||{service:who[0],address:r.host,requests:0,scripts:0,first:at,last:at,titles:0,chats:0,accounts:0,fields:0};
-     if(/\.js$/.test(r.path)&&!r.fields)o.scripts++;else{o.requests++;if(r.title)o.titles++;if(r.chat)o.chats++;if(r.account)o.accounts++;o.fields=Math.max(o.fields,r.fields)}
+    if(who){const k=who[0]+' '+r.host,o=rows.get(k)||{service:who[0],address:r.host,requests:0,scripts:0,first:at,last:at,titles:0,chats:0,accounts:0,fields:0,names:[]};
+     if(/\.js$/.test(r.path)&&!r.fields)o.scripts++;else{o.requests++;if(r.title)o.titles++;if(r.chat)o.chats++;if(r.account)o.accounts++;o.fields=Math.max(o.fields,r.fields);for(const k of r.names)if(o.names.length<200&&!o.names.includes(k))o.names.push(k)}
      o.first=Math.min(o.first,at);o.last=Math.max(o.last,at);rows.set(k,o)}
     else if(!mine?.test(r.host))others.set(r.host,(others.get(r.host)||0)+1)}}}
  return{looked:true,files,services:[...rows.values()].sort((a,b)=>b.requests-a.requests),others:[...others].sort((a,b)=>b[1]-a[1]).slice(0,60)}}
