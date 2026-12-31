@@ -1,5 +1,6 @@
 // Reads every file, opens archives, and records signs. It only reads. Returns plain data.
 import {CHOICE,SAYS} from '../knowledge/purpose.js';
+import {makeParts} from './parts.js';
 export function makeEngine(CHECKS,innerCap=400){
  const RULES=[
   ['known',3,/umber-?finch|umberFinchAsk/gi],
@@ -73,6 +74,8 @@ export function makeEngine(CHECKS,innerCap=400){
  const CAP=700*1048576;
  async function limited(stream){let n=0;const parts=[],r=stream.getReader();for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>CAP){r.cancel();throw Error('larger than 700 MB when unpacked')}parts.push(value)}return new Blob(parts)}
  const sha=async b=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}};
+ // text that was only compressed can be read again, so it is not scrambled
+ const readable=async u=>{let n=0,ok=0;try{const w=new DecompressionStream('deflate-raw'),k=w.writable.getWriter();k.write(u).catch(()=>{});k.close().catch(()=>{});const r=w.readable.getReader();for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;for(const x of value)if((x>31&&x<127)||x===9||x===10||x===13)ok++;if(n>65536)break}}catch(e){}return n>u.length&&ok/n>.95};
  const unzip=(b,kind)=>limited(b.stream().pipeThrough(new DecompressionStream(kind)));
  function wasmImports(u,at){ // names of the outside functions a WebAssembly program asks for
   let p=at+8;const out=[];
@@ -81,14 +84,14 @@ export function makeEngine(CHECKS,innerCap=400){
   try{while(p<u.length){const id=u[p++],len=leb(),end=p+len;if(id>13)break;if(id===2){let n=leb();while(n--){const m=str(),f=str(),k=u[p++];if(k===0)leb();else if(k===1){p++;const fl=leb();leb();if(fl&1)leb()}else if(k===2){const fl=leb();leb();if(fl&1)leb()}else if(k===3)p+=2;else throw 0;if(k===0)out.push(clean(m+'.'+f))}return out}p=end}}catch(e){}
   return out}
  return async function scan(inputs,tick){
-  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{},says:{}};const sw=new Map,words=new Map;let service=false;const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
+  const R={files:0,bytes:0,checks:{},found:{},hosts:{},off:{},closed:[],map:[],pkg:null,sig:{},inv:[],sha:[],oss:null,flags:{},says:{}};const sw=new Map,words=new Map;let service=false;const parts=makeParts();const jscs=[],names=new Set,packs=new Map,texts=new Set;let notices=false;let seen=0;const total=inputs.reduce((n,i)=>n+i.blob.size,0)||1;let doneBytes=0,top=0,last=0;
   const report=path=>{const t=Date.now();if(t-last>120){last=t;tick({path,files:R.files,part:Math.min(.99,doneBytes/total)})}};
   const add=(id,path,text,n,engineFile)=>{const f=R.found[id]??={id,n:0,files:0,ev:[],own:0,_p:new Set};f.n+=n;if(!f._p.has(path)){f._p.add(path);f.files++;if(!engineFile)f.own++}if(f.ev.length<12&&f.ev.filter(e=>e.path===path).length<3)f.ev.push({path,text:clean(text).slice(0,260),eng:!!engineFile})};
   const see=(key,path,text,n)=>{const c=R.checks[key]??={n:0,ev:[],_p:new Set};c.n+=n;c._p.add(path);if(c.ev.length<5&&!c.ev.some(e=>e.path===path))c.ev.push({path,text:clean(text).slice(0,260)})};
   // sentences the application shows to its user, kept when they describe something it can do
   const weigh=s=>(CHOICE.test(s)?0:2)+(/[{<]/.test(s)?1:0)+(s.length<25||s.length>200?1:0);
-  const says=(path,t)=>{const lang=/(?:^|\/)en(?:[-_](?:US|GB))?(?:\/[^\/]+)?\.json$/i.test(path);
-   for(const m of t.matchAll(lang?/:\s*"((?:[^"\\]|\\.){12,300})"/g:/\bdefaultMessage:\s*(?:"((?:[^"\\]|\\.){12,300})"|'((?:[^'\\]|\\.){12,300})'|`([^`$]{12,300})`)/g)){let s=m[1]||m[2]||m[3];
+  const says=(path,t)=>{const lang=/(?:^|\/)en(?:[-_](?:US|GB))?(?:\/[^\/]+)?\.json$/i.test(path);if(lang)for(const m of t.matchAll(/:\s*"((?:[^"\\]|\\.){2,11})"/g))parts.read(m[1]);
+   for(const m of t.matchAll(lang?/:\s*"((?:[^"\\]|\\.){12,300})"/g:/\bdefaultMessage:\s*(?:"((?:[^"\\]|\\.){12,300})"|'((?:[^'\\]|\\.){12,300})'|`([^`$]{12,300})`)/g)){let s=m[1]||m[2]||m[3];parts.read(s);
     for(const k in SAYS){if(!SAYS[k].test(s)||/, *(?:select|plural),/.test(s))continue;let x=s;try{x=decodeURIComponent(escape(s))}catch(e){}x=x.replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\n/g,' ').replace(/\\(.)/g,'$1').replace(/\s+/g,' ').trim();
      const a=R.says[k]??=[];if(!a.some(y=>y.text===x)){a.push({text:x.slice(0,300),choice:CHOICE.test(x)});a.sort((p,q)=>weigh(p.text)-weigh(q.text)||p.text.length-q.text.length);a.length=Math.min(a.length,3)}}}};
   const shut=(path,why)=>{if(R.closed.length<40)R.closed.push({path,why})};
@@ -140,11 +143,12 @@ export function makeEngine(CHECKS,innerCap=400){
      if(!bin&&t.includes('AGFzbQEAAA'))hits.push(['wasm','WebAssembly program stored as text inside this script',1]);
      if(bin){const w=t.match(/(?:[\x20-\x7e]\0){6,}/g);if(w)t+='\n'+w.join('\n').replace(/\0/g,'');if(!sawE)sawE=t.includes('Electron/');if(!sawC)sawC=t.includes('Chromium');if(!sawB)sawB=/\bBun v\d|NODE_SEA_BLOB/.test(t)}
      if(!bin){
-      for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z)||/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360)continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
+      for(const[re,hex]of[[/[A-Za-z0-9+\/_-]{3000,}/g,0],[/[0-9a-f]{6000,}/gi,1]])for(const m of t.matchAll(re)){if(!hex&&/^[0-9a-f]+$/i.test(m[0].slice(0,400)))continue;let u;try{u=decode(m[0],hex)}catch(x){continue}const z=start(u.subarray(0,12));if(SEALED.test(z)||PLAIN.test(z)||/^\x78[\x01\x9c\xda]/.test(z)||chi(u)>360||(!hex&&await readable(u)))continue;hits.push(['blob',`${Math.round(m[0].length/1024)} KB of scrambled data written as text: ${m[0].slice(0,60)}…`,1])}
       const ob=t.match(/\b_0x[0-9a-f]{4,6}\b/g);if(ob&&ob.length>=30)hits.push(['mangled',`${ob.length} scrambled names such as ${[...new Set(ob)].slice(0,4).join(', ')}`,1])}
      for(const[id,,re]of RULES){re.lastIndex=0;let m,n=0,first=[];const names=new Set;while((m=re.exec(t))&&n<500){if(LISTED.test(id)){const c=t.slice(Math.max(0,m.index-90),m.index+m[0].length+90);if(/(?:[\w-]+(?:\.[\w-]+)+(?:\s|\\n)+){4}/.test(c)||/(?:[\w-]+\|){7}/.test(c)||/(?:[a-z][a-z0-9-]* ){11}/.test(c)||/["']\/etc["']|\/Library\/KeyBindings|["']Library\/Scripts["']|LaunchDaemons\/com\.apple/.test(c))continue}n++;if(id==='off')R.off[m[0]]=(R.off[m[0]]||0)+1;else{const key=m[0].toLowerCase();if(!names.has(key)&&first.length<3){names.add(key);first.push(t.slice(Math.max(0,m.index-70),m.index+m[0].length+90))}}}
       if(n&&id!=='off')first.forEach((s,i)=>hits.push([id,s,i?0:n]))}
      if(!bin&&/^([cm]?js|json)$/.test(ext||''))says(path,t);
+     if(!bin&&!eng&&/^[cm]?js$/.test(ext||''))parts.look(path,t,b.size<=STEP);
      for(const[key,lv,re]of CHECKS){re.lastIndex=0;const m=re.exec(t);if(m){see(key,path,t.slice(Math.max(0,m.index-70),m.index+m[0].length+90),1);if(!eng&&lv>hot)hot=lv}}
      if(!bin){
       const at=re=>[...t.matchAll(re)].map(m=>m.index),run=at(/WebAssembly\.(?:instantiate|compile|Module)|new Function\(|\brunIn(?:This|New)?Context\(|process\.dlopen\(|new (?:\w+\.)?Script\(|SourceTextModule\(/g),hard=run.filter(i=>!t.startsWith('new Function(',i)),dec=at(/createDecipher(?:iv)?\b|subtle\.decrypt|aes-(?:128|256)-(?:gcm|ctr|cbc)|AES-GCM|chacha20/gi),net=at(/\bfetch\(|\bnet\.request\(|\bhttps?\.(?:get|request)\(|\baxios[.(]/g);
@@ -200,7 +204,9 @@ export function makeEngine(CHECKS,innerCap=400){
   for(const n of Object.keys(R.flags)){const h=/^\d+$/.test(n)?n:hashName(n);words.set(h,/^\d+$/.test(n)?'':n);const e=sw.get(h);if(e)e.k|=8;else sw.set(h,{k:8,n:1,fn:'',h:[]})}
   const kept=[...sw].filter(([,e])=>e.k&8||service&&(e.k&1||sw.size>9));
   R.sw=kept.map(([id,e])=>{const n=words.get(id)||'';return[id,n,e.fn,e.h.filter(x=>x!==n).join('; '),e.n]}).sort((a,b)=>(b[1]?2:b[2]||b[3]?1:0)-(a[1]?2:a[2]||a[3]?1:0)||(a[1]||a[2]||a[3]).localeCompare(b[1]||b[2]||b[3]));
-  R.flags=R.sw.map(x=>x[1]||x[0]);
+  R.flags=R.sw.map(x=>x[1]||x[0]);R.parts=parts.finish(words,R.sw.map(x=>x[1]).filter(Boolean));
+  for(const[at,id,level]of[['check','pattern',3],['request','request',3],['cover','cover',2]]){const a=R.parts.list.filter(p=>p.at===at);if(a.length)R.found.push({id,level,n:a.length,files:new Set(a.flatMap(p=>p.ev.map(e=>e.path))).size,ev:a.flatMap(p=>p.ev.slice(0,1).map(e=>({path:e.path,text:p.n+': '+clean(e.text).slice(0,230),eng:false}))).slice(0,24)})}
+  for(const p of R.parts.list)p.ev=p.ev.map(e=>({path:e.path,text:clean(e.text).slice(0,260)}));R.found.sort((a,b)=>b.level-a.level||b.files-a.files);
   R.hosts=Object.entries(R.hosts).sort((a,b)=>b[1]-a[1]).slice(0,300).map(x=>x[0]);R.off=Object.keys(R.off).sort().slice(0,60);
   R.map.sort((a,b)=>b.l-a.l||b.s-a.s);R.map=R.map.slice(0,innerCap);R.map.sort((a,b)=>a.p<b.p?-1:1);return R}
 }

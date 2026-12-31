@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.0
+
+- Finds features nobody announced, without knowing their names. It lists every named part that can reach the computer, follows it to what its code can do, and reports cover names, unexplained requests and parts built like a hidden check.
+- Tested without the Umber Finch rule on the version that carried it: that part ranks first of 875. The method was written after the case was known.
+- Tested on ordinary applications of other suppliers, four of them never used while writing the rules: none was reported as a hidden check.
+- Remote settings with a cover name are marked in the workbook. New sheets: Named parts, Unusual words.
+- A comparison of two versions now shows added and removed parts, requests and cover names.
+- Fixed: compressed drawings inside an app were reported as scrambled data.
+
 ## 6.0.0
 
 - Tells an app's real job from something hidden. Every finding is sorted by three questions: is it disclosed, is it under the user's control, and is it concealed?

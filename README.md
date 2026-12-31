@@ -56,6 +56,17 @@ An app such as Claude Desktop is built to run commands, change files and work wi
 - **Disclosed, under your control**: part of the job, with an approval or a setting.
 - **Ordinary building block**: a normal part of most apps, and not a function.
 
+### Finding features nobody announced
+
+The program also makes a full list of the named parts that can reach the computer: background services, tasks, stored settings, commands between the page and the program, and server requests. It then follows each one to what its code can do. This needs no knowledge of an earlier case.
+
+- **Cover name**: words such as "umber finch" that appear neither on the app's screens nor in the usual vocabulary of software. It is listed with clues, and is not an accusation.
+- **Works like a hidden check**: a cover name, a remote switch, and one piece of code that both reads the identity of the computer and sends data. This counts as hidden.
+- **Unusual word**: a single word that returns in several names, such as a working name.
+- **New since last time**: comparing two versions shows every named part, request and switch that was added or removed.
+
+What it cannot see: parts inside compiled programs, functions that live only on the supplier's servers, and a hidden function with an ordinary name that no other rule recognises.
+
 The app's screen texts are read from its own files, so this works for any app. For Claude and ChatGPT, the supplier documents are listed in `src/knowledge/purpose.js` with the date they were last read. A disclosure never clears a part that is concealed. It also does not prove that a function does only what the supplier says.
 
 For Claude, the report also says whether Umber Finch, the hidden device check of December 2026, left traces on the computer. For this it reads file names and dates in Claude's data folder, and only the log lines that name the check.

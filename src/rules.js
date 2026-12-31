@@ -16,7 +16,7 @@ export const probes=r=>has(r,'hardware','defences','network','profile','activity
 export const seenIds=rec=>new Set((rec?.signs||[]).flatMap(s=>s.proves));
 export const RB=[
  ['No outside party can take control of it',['rce'],['door','weaken'],'No code was seen that runs incoming messages or waits for connections.',['remotectl']],
- ['It has no undisclosed modes',[],['staff'],'No staff-only or hidden mode was recognised.'],
+ ['It has no undisclosed modes',['pattern'],['cover','request','staff'],'No staff-only or hidden mode was recognised.'],
  ['It does not install itself elsewhere or start unasked',[],['persist','reach'],'It does not add itself to startup or to browsers.',['bridge']],
  ['Its contents can be inspected',['locked','misname','blob','mangled'],['section','odd','wasmx'],'Everything in the app can be opened and recognised.'],
  ['Only what was installed runs',['unlock'],['fetchrun','switches'],'Nothing is unlocked, downloaded or switched on later.'],
@@ -28,13 +28,14 @@ export const RB=[
  ['It credits the free software it uses',[],['credit'],'Every free software package found comes with a licence text or a credits file.']];
 export const ST={bad:['Hidden or unsafe','t3'],did:['Seen, no disclosure found','t3'],ask:['No disclosure found','t2'],told:['Disclosed, limited control',''],job:['Disclosed, under your control',''],part:['Ordinary building block',''],ok:['Nothing found',''],unk:['Could not be checked','']};
 // Is this finding hidden, unexplained, disclosed, or only a building block?
-const NEVER=['known','rce','locked','misname','blob','mangled','profile'];
+const NEVER=['known','pattern','rce','locked','misname','blob','mangled','profile'];
 const quiet=r=>{const f=r.found.find(x=>x.id==='activity'),e=f?.ev.filter(x=>!x.eng)||[];return e.length>0&&e.every(x=>/IdleTime|GetLastInputInfo/.test(x.text)&&!/AsyncKey|WindowsHook|EventTap|iohook|RawInput/i.test(x.text))};
 const IDLE=['Can measure how long the computer has been idle','It can ask the system how long ago the keyboard or mouse was last used. It does not see which keys were pressed.','Used for “away” status and to choose a quiet moment for updates or background work.'];
 export const words=(r,id)=>id==='activity'&&quiet(r)?IDLE:T[id];
 export function place(r,id){let kind=SUBJECT[id]||id.split(':').pop();if(kind==='activity'&&quiet(r))kind='idle';const f=r.found.find(x=>x.id===id),ev=(f||r.checks?.[id])?.ev||[],own=ev.filter(e=>!e.eng),all=re=>own.length&&own.length>=(f?.files||0)-(ev.length-own.length)&&own.every(e=>re.test(e.text)||re.test(e.path));
- if(NEVER.includes(kind)||(kind==='unlock'&&has(r,...HIDE,'mangled').length))return{at:'bad',basis:kind==='rce'?'No product needs to run whatever it receives.':kind==='known'?'This check was not announced, and its contents were encrypted.':'The content or purpose of this part is concealed.'};
+ if(NEVER.includes(kind)||(kind==='unlock'&&has(r,...HIDE,'mangled').length))return{at:'bad',basis:kind==='rce'?'No product needs to run whatever it receives.':kind==='known'?'This check was not announced, and its contents were encrypted.':kind==='pattern'?'A cover name, a remote switch, the identity of the computer and sending come together in one part.':'The content or purpose of this part is concealed.'};
  if(f?.engine)return{at:'part',basis:'It belongs to the built-in browser engine, which many applications share.'};
+ if(kind==='cover')return{at:'ask',basis:'These words were not found on the application’s own screens. What each part can do is listed in the section on cover names.'};
  if(PARTS[kind])return{at:'part',basis:PARTS[kind]};
  if(kind==='unlock')return{at:'part',basis:'Decryption is used for secure connections and sign-in. No locked file was found that it could open.'};
  if(kind==='fetchrun'&&own.length&&own.every(e=>/WebAssembly\.\w+/.test(e.text)&&!/new Function|dlopen|runIn|Script\(|SourceTextModule/.test(e.text)))return{at:'part',basis:'In every example kept, the application loads a compiled part (WebAssembly) in the usual way.'};
@@ -57,8 +58,14 @@ export const own=r=>appOf(r).checks.map(c=>({c,hit:r.checks?.[r.app+':'+c[0]]}))
 // Umber Finch has its own row in the Claude list, so it is not repeated as a card
 export const cards=r=>r.found.filter(f=>!(f.id==='known'&&r.app==='claude'));
 export const count=(r,l)=>cards(r).filter(f=>f.level===l).length+own(r).filter(x=>x.hit&&x.c[1]===l).length;
-export function headline(r){const v=rules(r),n=v.filter(x=>x.st==='bad').length,q=v.filter(x=>x.st==='ask').length;return has(r,'rce').length?'Possible backdoor found':has(r,'known').length?'Known hidden check found':shape(r)?'Possible hidden check found':n?`Concerns found on ${n} of ${RB.length} principles`:q?`Nothing hidden found, ${q} ${q===1?'principle needs':'principles need'} checking`:r.closed.length?'Some of this could not be opened':'Nothing hidden found'}
+export function headline(r){const v=rules(r),n=v.filter(x=>x.st==='bad').length,q=v.filter(x=>x.st==='ask').length;return has(r,'rce').length?'Possible backdoor found':has(r,'known').length?'Known hidden check found':shape(r)||has(r,'pattern').length?'Possible hidden check found':n?`Concerns found on ${n} of ${RB.length} principles`:q?`No hidden check found, ${q} ${q===1?'principle needs':'principles need'} checking`:r.closed.length?'Some of this could not be opened':'No hidden check found'}
 // groups are chosen from the words next to a switch, so they are clues and not proof
 export const SWG=[['device','Checks on the device or account',/\bumber.?finch|device.?check|finger.?print|machine.?id|attest|serial.?number|not_regulated|trusted.?device|risk|fraud|abuse/i],['watch','Screen, mouse, keyboard or clipboard',/screen.?shot|screen.?captur|captur|clipboard|key.?stroke|\bmouse|pointer|dictation|microphone|computer.?use|\bcu_|chicago/i],['guard','Permissions and protections',/permission|sandbox|bypass|approval|protected|\bedr|antivirus|consent|unattended/i],['track','Usage records and error reports',/telemetry|analytics|event.?logging|datadog|metrics|usage.?probe|tracking/i],['remote','Control from another device or browser',/remote|bridge|dispatch|chrome|browser/i]];
 export const swText=x=>[x[1],x[2],x[3]].join(' '),swIn=(x,g)=>g==='all'||(g==='name'?!!x[1]:g==='none'?!x[1]&&!x[2]&&!x[3]:SWG.find(y=>y[0]===g)[2].test(swText(x)));
 export const swClue=x=>[x[2]&&'Part of the code called “'+x[2]+'”',x[3]&&'Words next to it: “'+x[3]+'”'].filter(Boolean).join('. ')||(x[1]?'':'Only listed. No clue about what it does.');
+
+// what a named part can reach, in plain words
+export const CAN={identify:'reads the identity of the computer',watch:'keyboard, mouse, screen or clipboard',send:'sends data',debugger:'uses or notices a debugger',encrypt:'encrypts or decrypts',program:'starts programs',files:'reads files',details:'reads details of the computer',wasm:'runs a compiled part'};
+export const covers=r=>(r.parts?.list||[]).filter(p=>p.at!=='request');
+export const partCan=p=>p.reach.filter(x=>x!=='wasm').map(x=>CAN[x]+(x==='watch'&&p.byName?', judging by its commands':'')).join('; ')||'Nothing sensitive was seen';
+export const partClue=p=>[p.cmds.length&&'Commands: '+p.cmds.slice(0,8).join(', ')+(p.cmds.length>8?' and '+(p.cmds.length-8)+' more':''),p.log[0]&&'Its own message: “'+p.log[0].slice(0,170)+(p.log[0].length>170?'…':'')+'”'].filter(Boolean).join('. ')||'None';

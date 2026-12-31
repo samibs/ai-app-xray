@@ -5,7 +5,7 @@ import {proof} from '../knowledge/proof.js';
 import {LV} from '../knowledge/texts.js';
 import {network} from '../record/owners.js';
 import {CHECKED} from '../knowledge/purpose.js';
-import {appOf,cards,has,label,own,place,rules,shape,size,words,RB,ST,SWG,swClue,swIn,WORST} from '../rules.js';
+import {appOf,cards,has,label,own,place,rules,shape,size,words,RB,ST,SWG,swClue,swIn,WORST,covers} from '../rules.js';
 
 const WORD=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],HONEST={conf:'Confirmed',rep:'Reported',over:'Overstated',open:'Not proven',ctx:'In fairness'};
 export const date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
@@ -42,21 +42,22 @@ export function content(r,change,recording=null,about={}){
  for(const f of findings)f.status=f.at==='ask'&&f.seen.length?'did':f.at;
  const RANK={bad:0,did:1,ask:2,told:3,job:4,part:5};findings.sort((a,b)=>RANK[a.status]-RANK[b.status]||b.level-a.level);
  const main=findings.filter(f=>f.status!=='part').map((f,i)=>({...f,ref:'F-'+String(i+1).padStart(2,'0')})),minor=findings.filter(f=>f.status==='part'),kinds=Object.fromEntries(WORST.map(s=>[s,main.filter(f=>f.status===s)])),unsaid=[...kinds.did,...kinds.ask];
- const hidden=has(r,'known').length||shape(r),grade=has(r,'rce').length||hidden||num.bad?'Action needed':unsaid.length?'Nothing hidden found, points to verify':num.unk?'Partly checked':'Nothing hidden found';
+ const hidden=has(r,'known','pattern').length||shape(r),grade=has(r,'rce').length||hidden||num.bad?'Action needed':unsaid.length?'No hidden check found, points to verify':num.unk?'Partly checked':'No hidden check found';
  const full=!!(rec?.full&&rec.started),version=app.versions[r.pkg?.version]||'',name=label(r),traces=r.traces,groups=SWG.map(([id,title])=>({title,count:r.sw.filter(x=>swIn(x,id)).length}));
 
  const verdict=has(r,'rce').length?`${name} contains code that can run instructions sent to it. This is how a backdoor works. It should not be used for confidential work until that code has been reviewed.`
   :has(r,'known').length?`${name} contains Umber Finch, the hidden device check found in December 2026. It was encrypted and not announced. The application should be updated.`
+  :has(r,'pattern').length?`${name} contains a part that works like a hidden check: ${join(covers(r).filter(p=>p.at==='check').map(p=>'“'+p.n+'”'))}. It should be examined before further use.`
   :hidden?`${name} contains a sealed part and the means to unlock and run it. This is the pattern of a hidden function, and it should be examined.`
   :num.bad?`Concerns were found on ${num.bad} of the ${answers.length} principles. They should be examined before the application is used for confidential work.`
-  :`Nothing hidden was found in ${name}${num.unk?', although some parts could not be checked':''}. ${unsaid.length?`${unsaid.length===1?'One point is':`${WORD[unsaid.length]||unsaid.length} points are`} not explained on its screens or in the supplier’s documents that were consulted.`:main.length?'Everything it was found able to do is disclosed.':''}`.trim();
+  :`No hidden check was found in ${name}${num.unk?', although some parts could not be checked':''}. ${unsaid.length?`${unsaid.length===1?'One point is':`${WORD[unsaid.length]||unsaid.length} points are`} not explained on its screens or in the supplier’s documents that were consulted${covers(r).length?`, and ${covers(r).length} parts carry cover names`:''}.`:main.length?'Everything it was found able to do is disclosed.':''}`.trim();
  const actions=[];if(!full)actions.push({action:'Close the application and record it again for at least 10 minutes, so that its start and every file it opens are covered.',owner:'IT',when:'Next',refs:[]});
  // functions that are disclosed and under the user’s control need care in use, not an investigation
  for(const f of main.filter(f=>f.owner!=='None'&&f.status!=='job')){const a=actions.find(a=>a.action===f.action||(/^Record the application/.test(f.action)&&/record it again/.test(a.action)));if(a){a.refs.push(f.ref);continue}actions.push({action:f.action,owner:f.owner,when:f.status==='bad'?'Before further use':f.status==='did'||f.level===3?'Next':'Routine',refs:[f.ref]})}
  if(kinds.job.length)actions.push({action:'Keep the approval prompts on, and switch off the disclosed functions that are not needed.',owner:'User',when:'Routine',refs:kinds.job.map(f=>f.ref)});
  const ORDER={'Before further use':0,Next:1,Routine:2};actions.sort((a,b)=>ORDER[a.when]-ORDER[b.when]);
  const d=new Date(r.id),p=x=>String(x).padStart(2,'0');
- return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
+ return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
   reference:`XR-${(r.app==='other'?r.pkg?.name||r.source:r.app).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`,
   date:date(r.id),moment:moment(r.id),size:size(r.bytes),missing:own(r).filter(x=>!x.hit).map(x=>x.c[4]),named:r.sw.filter(x=>x[1]).length,noclue:r.sw.filter(x=>swIn(x,'none')).length,
   cases:(CASES[r.app]||[]).map(c=>({...c,about:c.rules.map(i=>CONDUCT[i]),claims:c.claims.map(([k,text,source,url])=>({kind:HONEST[k]||k,text,source,url}))})),publicSafe:!!about.public}}
