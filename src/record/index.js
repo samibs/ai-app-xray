@@ -31,7 +31,7 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
  const program=(exe,argv)=>{if(exe.startsWith(folder+'/')||exe==='/proc/self/exe')return;note(programs,hide([exe,...argv.slice(1)].join(' ')).slice(0,300),()=>({exe}))};
  const address=(to,port,kind)=>note(addresses,to+' '+port,()=>({to,port,kind}));
  const connection=(ino,to,port,kind)=>{const o=nets.get(ino);if(o?.to===to&&o.port===port)return o;if(o)nets.set(ino+' '+nets.size,o);const n={to,port,kind,name:'',first:at(),sent:0,received:0,own:0};nets.set(ino,n);return n};
- const measure=async()=>{const all=meter&&await ask(meter);if(all)for(const[ino,a]of all){const n=nets.get(ino);if(n){n.sent=Math.max(n.sent,a.sent);n.received=Math.max(n.received,a.received)}}};
+ const measure=async()=>{const all=meter&&await ask(meter);if(all)for(const[ino,a]of all){const n=nets.get(ino);if(n){n.seen=true;n.sent=Math.max(n.sent,a.sent);n.received=Math.max(n.received,a.received)}}};
  const seen=reader(e=>{lines++;if(e.pid)own.add(e.pid);
   if(e.type==='file'&&e.ok&&e.path[0]==='/'){const f=note(files,e.path,()=>({write:false}));if(f&&e.write)f.write=true}
   else if(e.type==='name')note(asked,e.name,()=>({}));
@@ -93,6 +93,6 @@ export async function nameAddresses(rec,hosts=[]){const want=new Set(rec.address
  // who really answers at each address that was used
  rec.leads=(await follow([...own].filter(h=>/^[\w-]+(\.[\w-]+)+$/.test(h)&&!/^[\d.]+$/.test(h)).slice(0,200))).leads;
  for(const[h,chain]of Object.entries(rec.leads)){const s=mine?.test(h)&&!KNOWN[h]?.leads&&chain.map(byHost).find(s=>s?.[4]==='watch');if(s&&!rec.signs.some(x=>x.id==='behind'&&x.examples.some(e=>e.startsWith(h))))rec.signs.push({id:'behind',title:`Contacted ${s[0]} through an address that carries the supplier’s name`,reason:`${s[0]} is another company. It ${s[1]}.`,proves:['cloaked','cloak'],times:1,first:rec.asked.find(a=>a.name===h)?.first??null,examples:[`${h} leads to ${chain.at(-1)}`]})}
- for(const f of rec.flows||[]){const all=found.get(f.to)||[],sure=all.filter(h=>own.has(h));f.names=f.name?[f.name]:(sure.length?sure:all).slice(0,4);f.sure=!!f.name}
+ for(const f of rec.flows||[]){const same=(rec.flows||[]).filter(g=>g.to===f.to&&g.name).map(g=>g.name),all=[...new Set([...same,...(found.get(f.to)||[])])],sure=all.filter(h=>own.has(h));f.names=f.name?[f.name]:(sure.length?sure:all).slice(0,4);f.sure=!!f.name}
  for(const a of rec.addresses){const known=new Set([...rec.asked.map(x=>x.name),...rec.urls.map(u=>u.host)]),all=found.get(a.to)||[],sure=all.filter(h=>known.has(h));a.names=(sure.length?sure:all).slice(0,4);a.sure=sure.length>0;a.whose=a.port===53?'Name service, which finds addresses':a.place==='here'?'Inside this computer':a.place==='home'?'Own network':!a.names.length?'Unknown':sure.some(n=>KNOWN[n]?.leads)?KNOWN[sure.find(n=>KNOWN[n]?.leads)].service+', behind the supplier’s name':mine&&a.names.some(n=>mine.test(n))?'The supplier':'Another company'}
  return rec}

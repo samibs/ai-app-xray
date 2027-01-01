@@ -6,12 +6,12 @@ import {createServer} from 'node:net';
 import path from 'node:path';
 import test from 'node:test';
 import tls from 'node:tls';
-import {totals,wanted} from '../src/record/amount.js';
+import {flows,totals,wanted} from '../src/record/amount.js';
 import {record} from '../src/record/index.js';
 import {reader} from '../src/record/strace.js';
 import {content} from '../src/report/content.js';
 import {html} from '../src/report/html.js';
-import {amount,traffic} from '../src/report/traffic.js';
+import {amount,got,traffic} from '../src/report/traffic.js';
 import {look,temp} from './helpers.js';
 
 const hello=name=>new Promise(r=>{const s=createServer(c=>c.once('data',b=>{r(b);c.destroy();s.close()})).listen(0,'127.0.0.1',()=>tls.connect({port:s.address().port,host:'127.0.0.1',servername:name}).on('error',()=>{}))});
@@ -28,6 +28,8 @@ test('names the company that really answers and keeps the reader’s own servers
  assert.equal(t.rows[0].kind,'watch');assert.equal(t.sent,59833);assert.equal(t.silent,1);assert.equal(traffic({app:'claude',flows:undefined}),null);
  const r=await look({'main.js':'let a=1'}),page=html(content({...r,app:'claude'},null,rec())),open=html(content({...r,app:'claude'},null,rec(),{public:true}));
  assert.match(page,/Who received data, and how much/);assert.match(page,/9\.0 KB went to Sift/);assert.match(page,/my-own-server/);assert.doesNotMatch(open,/my-own-server/);assert.match(open,/left out of this edition/)});
+test('says when something could not be measured or named with certainty',()=>{const x=rec();x.flows=[f(['claude.ai','api.anthropic.com'],900,0,{sure:false,counted:false}),f(['claude.ai'],5,7)];const t=traffic(x);assert.deepEqual(t.rows.map(r=>[r.address,got(r)]),[['claude.ai or api.anthropic.com','Not measured'],['claude.ai','7 bytes']]);assert.ok(t.quick);
+ const n=(o)=>({to:'1.1.1.1',port:443,kind:'tcp',name:'',first:1,sent:5,received:0,own:5,...o});assert.deepEqual(flows(new Map([['1',n()],['2',n({seen:true,received:9})]])).map(f=>[f.kind,f.counted,f.received]),[['udp',false,0],['tcp',true,9]])});
 test('writes amounts in one way',()=>assert.deepEqual([0,999,1500,909000,5.4e6].map(amount),['0 bytes','999 bytes','1.5 KB','909 KB','5.4 MB']));
 const has=n=>spawnSync('which',[n]).status===0;
 test('measures a real connection while recording',{skip:process.platform!=='linux'||!has('ss')},async()=>{const d=path.join(temp(),'demo'),bin=path.join(d,'demo');mkdirSync(d);copyFileSync(process.execPath,bin);writeFileSync(path.join(d,'a.js'),`const s=require('net').connect(+process.env.PORT,'127.0.0.1');s.write(Buffer.alloc(50000));setInterval(()=>{},1000)`);

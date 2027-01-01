@@ -31,6 +31,7 @@ export const SERVICES=[
  ['Adobe Analytics','collects usage records','omniture',/(?:^|\.)(?:omtrdc\.net|2o7\.net|adobedc\.net)$/,'watch'],
  ['Intercom','runs the help chat','intercom',/(?:^|\.)(?:intercom\.(?:io|com)|intercomcdn\.com)$/,'help'],
  ['hCaptcha','checks for automated use','hcaptcha',/(?:^|\.)hcaptcha\.com$/,'watch'],
+ ['Cloudflare','receives reports about connections that failed','cloudflarenel',/(?:^|\.)nel\.cloudflare\.com$/,'help'],
  ['Atlassian Statuspage','shows the service status','statuspage',/(?:^|\.)(?:statuspage\.io|atlassian\.(?:com|net))$/,'help']];
 // companies that only carry traffic for others; an address that leads to them says nothing about who receives the data
 export const HOSTING=/(?:^|\.)(?:[\w-]*azurefd\.net|stspg-customer\.com|cloudflare(?:\.net|-dns\.com|\.com)|cdn\.cloudflare\.net|cloudfront\.net|amazonaws\.com|awsglobalaccelerator\.com|awsdns-\d+\.\w+|elasticbeanstalk\.com|fastly(?:lb)?\.net|akamai(?:edge|zed)?\.net|akadns\.net|edgekey\.net|edgesuite\.net|azure(?:edge|fd|websites|front)?\.(?:net|com)|trafficmanager\.net|windows\.net|googlehosted\.com|google\.com|googleusercontent\.com|googleapis\.com|vercel(?:-dns(?:-\d+)?)?\.(?:com|app)|netlify(?:global(?:cdn)?)?\.(?:app|com)|github\.io|herokudns\.com|fly\.dev|render\.com|webflow\.(?:com|io)|b-cdn\.net|impervadns\.net|incapdns\.net|gcdn\.co)$/;

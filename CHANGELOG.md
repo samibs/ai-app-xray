@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.5.1
+
+- Quick connections (QUIC) are marked: what they received is “not measured” instead of zero, and the report says that their sent amount also counts receipts for downloads.
+- An address is named only when it is certain. Otherwise all the candidates are shown.
+
 ## 8.5.0
 
 - Shows who received data during a recording and how much: one bar for each company, and a table with every address, who really answers there, and the amounts sent and received.
