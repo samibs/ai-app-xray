@@ -2,11 +2,13 @@
 import {byHost,HOSTING,KNOWN,service} from './knowledge/outside.js';
 const root=h=>h.split('.').slice(-2).join('.');
 // follows an address to the company that answers it. Only the name of the address is sent, to the usual name service.
+export async function few(list,n,work){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length)await work(list[i++])}))}
 export async function follow(hosts,ask){
- if(!ask){const{Resolver}=await import('node:dns/promises'),r=new Resolver({timeout:2500,tries:1});ask=h=>r.resolveCname(h)}
- const out={asked:hosts.length,answered:0,leads:{}};
- for(let i=0;i<hosts.length;i+=20)await Promise.all(hosts.slice(i,i+20).map(async h=>{let at=h;
-  for(let n=0;n<6;n++){let next;try{next=(await ask(at))?.[0];if(n===0)out.answered++}catch(e){if(n===0&&e.code==='ENODATA')out.answered++;break}if(!next||next===at)break;at=next.toLowerCase().replace(/\.$/,'');out.leads[h]=[...(out.leads[h]||[]),at];}}));
+ if(!ask){const{Resolver}=await import('node:dns/promises'),r=new Resolver({timeout:5000,tries:2});ask=h=>r.resolveCname(h)}
+ const out={asked:hosts.length,answered:0,leads:{},why:''};let silent=0;
+ // a few at a time, because many home routers drop questions that come all at once
+ await few(hosts,8,async h=>{if(!out.answered&&silent>=16)return;let at=h;
+  for(let n=0;n<6;n++){let next;try{next=(await ask(at))?.[0];if(n===0)out.answered++}catch(e){if(n===0&&e.code==='ENODATA')out.answered++;else if(n===0){silent++;out.why||=String(e.code||e.message)}break}if(!next||next===at)break;at=next.toLowerCase().replace(/\.$/,'');out.leads[h]=[...(out.leads[h]||[]),at];}});
  return out}
 export function outside(settings,own,dns){const rows=new Map,put=(address,x)=>{const o=rows.get(address);if(!o||x.sure>o.sure)rows.set(address,{...o,address,...x})};
  for(const s of settings)put(s.address,{service:s.service,setting:s.setting,path:s.path,sure:s.under?1:0,leads:''});

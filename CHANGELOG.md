@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.8.4
+
+- Shows after a recording who received data and how much, and says what a recording of an app that was already open cannot show.
+- Recognises Datadog and Anthropic by their address ranges when no name was found.
+- Asks the name service a few questions at a time, the important names first, and says why when it gives no answer.
+
 ## 8.8.3
 
 - Says when a rule about page titles was already there while titles were still being sent.

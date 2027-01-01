@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util';
 
 if(+process.versions.node.split('.')[0]<20){console.error('This program needs Node.js 20 or newer. You have '+process.versions.node+'.');process.exit(1)}
 const warn=process.emitWarning;process.emitWarning=(w,...a)=>/openAsBlob|Blob|SQLite/i.test(String(w))?undefined:warn.call(process,w,...a);
-const {check}=await import('./src/check.js'),{findApps}=await import('./src/find-apps.js'),store=await import('./src/store.js'),{write}=await import('./src/report/index.js'),{headline,label,when}=await import('./src/rules.js'),{clock}=await import('./src/record/index.js'),{verdict:cached}=await import('./src/cache.js');
+const {check}=await import('./src/check.js'),{findApps}=await import('./src/find-apps.js'),store=await import('./src/store.js'),{write}=await import('./src/report/index.js'),{appOf,headline,label,when}=await import('./src/rules.js'),{amount}=await import('./src/report/traffic.js'),{clock}=await import('./src/record/index.js'),{verdict:cached}=await import('./src/cache.js');
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
 
@@ -56,7 +56,10 @@ async function watch(name){const minutes=Number(args.values.minutes??10);if(!(mi
 
 function tell({folder,data:d,pdf}){const bad=d.rules.filter(x=>x.state==='bad'),c=d.change,t=d.r.traces;
  console.log(`\n${d.name}\n  ${d.grade}. ${d.verdict}`);for(const x of bad)console.log(`  - ${x.name}: ${x.why}`);
- if(d.rec){console.log(`  Recorded for ${clock(d.rec.seconds)} on ${when(d.rec.id)}:`);for(const s of d.rec.signs)console.log(`  - ${s.title}`);if(!d.rec.signs.length)console.log('  - None of the actions this program watches for were seen')}
+ if(d.rec){console.log(`  Recorded for ${clock(d.rec.seconds)} on ${when(d.rec.id)}:`);for(const s of d.rec.signs)console.log(`  - ${s.title}`);if(!d.rec.signs.length)console.log('  - None of the actions this program watches for were seen');
+  const f=d.rec.flow;if(f?.companies.length)for(const c of f.companies.slice(0,8))console.log(`  - ${c.who==='The supplier'?appOf(d.r).maker||c.who:c.who} received ${amount(c.sent)}${c.kind==='watch'?'. It '+c.does:''}${f.rows.some(r=>r.who===c.who&&/address range/.test(r.note))?' (known from its address range)':''}`);
+  if(!d.full)console.log('  Limit: the quick view was used, or the app was already open. Its first moments and very short actions are missing, so this does not show that nothing else happened.');
+  if(d.rec.unnamed)console.log(`  The name service of this computer gave no answer (${d.rec.unnamed}), so addresses have no names. To test it: getent hosts claude.ai`)}
  if(d.r.cache)console.log(`  Outside companies, from the app’s cache: ${cached(d.r.cache)}`);
  const l=d.r.later;if(l?.looked)console.log(`  Code downloaded later: ${l.read} scripts from the cache examined${l.unread?`, ${l.unread} could not be read (${l.why})`:''}. ${l.found.length?'Seen there: '+l.found.map(f=>d.titleOf(f.id)).join(', '):'No sign of a hidden check'}.`);else if(l)console.log('  Code downloaded later: the app’s cache was not found, so this could not be examined.');
  for(const x of d.r.prints||[])console.log(`  ${x.name}: ${[x.text,x.detail].filter(Boolean).join(' ')}`);

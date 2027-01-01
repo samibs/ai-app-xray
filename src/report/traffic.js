@@ -4,7 +4,7 @@ import {network} from '../record/owners.js';
 
 const GOOGLE=/(?:^|\.)(?:google|googleapis|gvt1|gvt2|gstatic|googleusercontent)\.com$/,GITHUB=/(?:^|\.)(?:github|githubusercontent)\.com$/,PLAIN=/(?:^|\.)cloudflare-ech\.com$/;
 const root=h=>h.split('.').slice(-2).join('.'),short=h=>h.replace(/^(?:[0-9a-f]{8,}|r+\d+---sn-[\w-]+)\./,'');
-export function company(app,name,to,leads={}){if(!name||PLAIN.test(name)){const n=to?network(to):'';return{who:n||'Not known',kind:'unknown',via:'',note:n?'Known from the address range only':'No name was found for this address'}}
+export function company(app,name,to,leads={}){if(!name||PLAIN.test(name)){const n=to?network(to):'',s=n&&service(n),from='Known from the address range only';if(n==='Anthropic'&&OWNERS[app]?.test('anthropic.com'))return{who:'The supplier',kind:'supplier',via:'',note:from};if(s)return{who:s[0],does:s[1],behind:false,kind:s[4]==='watch'?'watch':'other',via:'',note:`${s[0]} ${s[1]}. ${from}`};return{who:n||'Not known',kind:'unknown',via:'',note:n?from:'No name was found for this address'}}
  const chain=leads[name]||[],hit=(KNOWN[name]?.leads?service(KNOWN[name].service):null)||byHost(name)||chain.map(byHost).find(Boolean),mine=OWNERS[app]?.test(name);
  if(hit)return{who:hit[0],does:hit[1],behind:!!mine,kind:hit[4]==='watch'?'watch':'other',via:mine?chain.find(c=>byHost(c))||KNOWN[name]?.leads||'':'',note:`${hit[0]} ${hit[1]}${mine?'. The address carries the supplier’s name':''}`};
  if(mine)return{who:'The supplier',kind:'supplier',via:'',note:''};if(GOOGLE.test(name))return{who:'Google',kind:'other',via:'',note:'Services of the built-in browser'};if(GITHUB.test(name))return{who:'GitHub',kind:'other',via:'',note:''};

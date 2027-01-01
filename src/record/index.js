@@ -10,7 +10,8 @@ import {ask,flows} from './amount.js';
 import {netlog} from './netlog.js';
 import {amounts,home,local,members,openFiles,processes,sockets} from './proc.js';
 import {byHost,KNOWN} from '../knowledge/outside.js';
-import {follow} from '../outside.js';
+import {few,follow} from '../outside.js';
+import {network} from './owners.js';
 import {ADDRESSES,COMMON,FILES,OWNERS,PROGRAMS,REFUSED} from './signs.js';
 import {reader} from './strace.js';
 
@@ -85,6 +86,8 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
   for(const[c,e]of programs)for(const s of PROGRAMS)if(s[4].test(c))add(s,c,e);
   for(const[h,e]of asked)for(const s of ADDRESSES)if(s[4].test(h))add(s,'Looked up '+h,e);
   for(const u of log.urls)for(const s of ADDRESSES)if(s[4].test(u.host+u.path))add(s,`${u.method} ${u.host}${u.path}`,{times:u.times,first:null});
+  // without the name of an address, its range can still show that it belongs to a company that keeps error records
+  if(!signs.has('usage'))for(const a of addresses.values())if(network(a.to)==='Datadog')add(ADDRESSES.find(s=>s[0]==='usage'),`Connected to Datadog at ${a.to}`,a);
   const o=signs.get('others');if(o)o.examples=o.examples.map(x=>x[0]==='\0'?`Read ${x.slice(1)}, for ${looked.get(x.slice(1)).size} other programs`:x);
   if(refused)add(REFUSED,refused,{times:1,first:null});
   return{kind:'recording',id:t0,app:app.id,folder,seconds,planned:minutes*60,full,started:!running,note:busy,urlsKnown:log.worked,asked:[...asked].map(([name,e])=>({name,times:e.times,first:e.first})).sort((a,b)=>b.times-a.times),
@@ -94,7 +97,9 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
 
 // Puts names to numeric addresses by asking the computer's normal name service for the names the app is known to use.
 export async function nameAddresses(rec,hosts=[]){const want=new Set(rec.addresses.filter(a=>a.place==='internet').map(a=>a.to)),names=[...new Set([...rec.asked.map(a=>a.name),...rec.urls.map(u=>u.host),...hosts])].filter(h=>/^[\w-]+(\.[\w-]+)+$/.test(h)&&!/^[\d.]+$/.test(h)).slice(0,400),found=new Map;
- if(want.size)for(let i=0;i<names.length;i+=25)await Promise.all(names.slice(i,i+25).map(async h=>{try{const l=await Promise.race([lookup(h,{all:true}),wait(4000).then(()=>[])]);for(const x of l)if(want.has(x.address)){const s=found.get(x.address)||[];if(!s.includes(h))s.push(h);found.set(x.address,s)}}catch{}}));
+ const near=h=>(OWNERS[rec.app]?.test(h)||byHost(h)?0:1);names.sort((a,b)=>near(a)-near(b));let silent=0,heard=0;
+ // names of the supplier and of known companies first, and only a few at a time
+ if(want.size)await few(names,4,async h=>{if(!heard&&silent>=12)return;try{const l=await Promise.race([lookup(h,{all:true}),wait(6000).then(()=>{throw Object.assign(Error(),{code:'no answer in time'})})]);heard++;for(const x of l)if(want.has(x.address)){const s=found.get(x.address)||[];if(!s.includes(h))s.push(h);found.set(x.address,s)}}catch(e){if(e.code==='ENOTFOUND'&&heard)return;silent++;rec.unnamed||=String(e.code||e.message)}});if(heard)delete rec.unnamed;
  const mine=OWNERS[rec.app],own=new Set([...rec.asked.map(a=>a.name),...rec.urls.map(u=>u.host),...(rec.flows||[]).map(f=>f.name)]);
  // who really answers at each address that was used
  rec.leads=(await follow([...own].filter(h=>/^[\w-]+(\.[\w-]+)+$/.test(h)&&!/^[\d.]+$/.test(h)).slice(0,200))).leads;
