@@ -18,7 +18,7 @@ gh issue list --state open --limit 100 --json number,labels,author --jq '.[] | s
 done
 for f in history/letters/*.md; do
   title="$(head -1 "$f" | sed 's/^# //')"
-  case "$title" in *'first version seen'|*'first recording') continue;; esac
+  case "$title" in *'first version seen'|*'first recording'|*'nothing new that matters') continue;; esac
   # the same result again: the earlier issue stays, with whatever a person decided there
   if gh issue list --state all --limit 500 --json title,labels --jq '.[] | select((.labels | length) > 0) | .title' | grep -Fxq -- "$title"; then echo "Already told: $title"; continue; fi
   labels=needs-review

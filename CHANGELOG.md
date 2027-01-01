@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.7.1
+
+- No issue is opened when a new version brings nothing that matters.
+- Names inside the test computer’s own network are not counted as addresses.
+
 ## 8.7.0
 
 - Checks and follows two more programs: Claude Code and the Codex command line, for Linux and Windows. The Linux versions are also started and recorded, in a terminal and without signing in.

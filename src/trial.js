@@ -42,7 +42,7 @@ export async function trial({wanted,out,minutes=3,channels=CHANNELS,dirs,say=con
 
 // the built-in browser of every such app talks to these on its own
 const BROWSER=/(?:^|\.)(?:google|googleapis|gvt1|gvt2|gstatic|googleusercontent)\.com$/,NAME=/^(?=.{4,200}$)[\w-]+(?:\.[\w-]+)+$/;
-export const hosts=x=>[...new Set([...(x.urls||[]).map(u=>u.host),...(x.asked||[]).map(a=>a.name)])].filter(h=>NAME.test(h)&&!/^[\d.]+$/.test(h)).map(h=>h.replace(/^(?:[0-9a-f]{8,}|r+\d+---sn-[\w-]+)\./,'*.')).filter((h,i,a)=>a.indexOf(h)===i).sort();
+export const hosts=x=>[...new Set([...(x.urls||[]).map(u=>u.host),...(x.asked||[]).map(a=>a.name)])].filter(h=>NAME.test(h)&&!/^[\d.]+$/.test(h)&&!/\.(?:internal|local|lan|home|arpa)$/.test(h)).map(h=>h.replace(/^(?:[0-9a-f]{8,}|r+\d+---sn-[\w-]+)\./,'*.')).filter((h,i,a)=>a.indexOf(h)===i).sort();
 const programs=x=>[...new Set((x.programs||[]).map(p=>p.command.split(' ')[0].split('/').pop()))].sort(),signs=x=>(x.signs||[]).filter(s=>s.id!=='media');
 const later=x=>(x.later?.found||[]).map(f=>({id:f.id,title:T[f.id]?.[0]||APPS.flatMap(a=>a.checks.map(c=>[a.id+':'+c[0],c[4]])).find(c=>c[0]===f.id)?.[1]||f.id,only:f.only}));
 // an outside company behind the supplier’s own name counts as another company
