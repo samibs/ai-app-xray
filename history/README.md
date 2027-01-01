@@ -78,7 +78,7 @@ When it was started without signing in:
 
 | Version | Recorded | Addresses | Other companies | What it did |
 |---|---|---:|---|---|
-| 0.180.0 | 2027-01-01 | 5 | `api.github.com`, `github.com`, `ip-10-0-134-250.us-west-2.compute.internal`, `raw.githubusercontent.com` | Nothing on the watch list |
+| 0.180.0 | 2027-01-01 | 4 | `api.github.com`, `github.com`, `raw.githubusercontent.com` | Nothing on the watch list |
 
 ## Codex command line for Windows
 
