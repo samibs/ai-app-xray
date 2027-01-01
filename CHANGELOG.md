@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.8.3
+
+- Says when a rule about page titles was already there while titles were still being sent.
+- Says when the planned next run of the second device check has passed without a new one.
+- Explains that the second device check uses the same address at Anthropic as Umber Finch, and gives advice for it.
+- The folder of a ChatGPT report is called ChatGPT.
+
 ## 8.8.2
 
 - Adds `hourly.sh`, which starts the watcher on GitHub every hour from a computer that is on.

@@ -42,6 +42,7 @@ native:['These parts can do more than ordinary application code.','No action nee
 'claudecode:hush':['An assistant that keeps something back is harder to trust, even when the note is harmless.','Compare these notes with the version before, and ask about any new one.','Security'],
 'claudecode:share':['A conversation can hold source code and customer details.','Tell users to choose No for confidential work, or switch the question off.','IT'],
 'chatgpt:diffs':['Source code and passwords in changed files could leave the company.','Update the application, and replace passwords and keys that were in changed files since June 2026.','Security'],
+'claude:summit':['Details of the browser and computer can be collected without the user being told.','Repeat the check after each update. Record the application from its start to see whether it runs.','Security'],
 'claude:ticket':['The supplier’s servers can decide whether this device is trusted.','Record the application from its start and check whether the request is made.','Security'],
 'claude:installid':['The supplier can recognise the same installation, even with another account.','Take this into account when judging privacy.','IT'],
 'chatgpt:history':['Clicks and typed text can include passwords and confidential work.','Confirm that the feature is off, and block it where confidential data is handled.','IT'],
