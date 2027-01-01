@@ -11,9 +11,9 @@ const {check}=await import('./src/check.js'),{findApps}=await import('./src/find
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
 
-  node xray.js                    Check Claude and ChatGPT where they are installed, and write a report
+  node xray.js                    Check Claude, ChatGPT, Claude Code and Codex where they are installed, and write a report
   node xray.js check FOLDER       Check another app, folder or downloaded file
-  node xray.js record APP         Watch claude or chatgpt while you leave it alone, then write a report (Linux)
+  node xray.js record APP         Watch claude, chatgpt, claudecode or codex while you leave it alone (Linux)
   node xray.js report NUMBER      Write the report of an earlier check again (number from the list)
   node xray.js list               Show the earlier checks, newest first
   node xray.js compare OLD NEW    Write a report on what changed between two checks (numbers from the list)
@@ -22,7 +22,7 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),HELP=`AI app X-ray
   node xray.js help               Show this text
 
   --minutes N    How long to record. 10 unless you say otherwise
-  --only APP     With watch: only claude or chatgpt
+  --only APP     With watch: only claude, chatgpt, claudecode or codex
   --back N       With watch, the first time: how many earlier versions to learn from. 3 unless you say otherwise
   --public       Also make a short edition that is safe to publish
   --offline      Do not ask the internet name service who answers at the app’s addresses
@@ -46,7 +46,7 @@ async function one(target,app){
  tell(await write(REPORTS,r,before,{makePdf,about,rec:await store.recording(RECORDINGS,r)}))}
 
 async function watch(name){const minutes=Number(args.values.minutes??10);if(!(minutes>=.2&&minutes<=720))throw Error('Give --minutes a number between 0.2 and 720.');
- const app=findApps().find(a=>a.id===name);if(!app)throw Error(['claude','chatgpt'].includes(name)?`${name} was not found in its usual place.`:'Name the app to record: node xray.js record claude, or node xray.js record chatgpt');if(!app.bin)throw Error(`The program that starts ${name} was not found in ${app.path}.`);
+ const app=findApps().find(a=>a.id===name);if(!app)throw Error(['claude','chatgpt','claudecode','codex'].includes(name)?`${name} was not found in its usual place.`:'Name the app to record: node xray.js record claude, chatgpt, claudecode or codex');if(!app.bin)throw Error(`The program that starts ${name} was not found in ${app.path}.`);
  const {record,nameAddresses}=await import('./src/record/index.js'),stop=new AbortController,early=()=>{if(stop.signal.aborted)process.exit(1);stop.abort();clear();console.log('Stopping early and writing the report.')};process.on('SIGINT',early);process.on('SIGTERM',early);
  console.log(`Recording ${name} for ${minutes} ${minutes===1?'minute':'minutes'}. Leave the app alone: what it does by itself is what counts.\nIf the app is not open, it is started now and closed at the end. Press Ctrl+C to stop early.`);
  const x=await record(app,{minutes,stop:stop.signal,say:s=>{clear();console.log(s)},progress:p=>{if(!live)return;const w=(process.stdout.columns||80)-1;process.stdout.write('\r'+`  ${Math.floor(p.left/60)}:${String(p.left%60).padStart(2,'0')} left. ${p.files.toLocaleString()} files, ${p.addresses} addresses.`.slice(0,w).padEnd(w))}});clear();
@@ -67,7 +67,7 @@ function tell({folder,data:d,pdf}){const bad=d.rules.filter(x=>x.state==='bad'),
 
 try{
  if(args.values.help||cmd==='help')console.log(HELP);
- else if(cmd==='all'){const apps=findApps();if(!apps.length)throw Error('Claude and ChatGPT were not found in their usual places. Name the folder: node xray.js check FOLDER');
+ else if(cmd==='all'){const apps=findApps();if(!apps.length)throw Error('Claude, ChatGPT, Claude Code and Codex were not found in their usual places. Name the folder: node xray.js check FOLDER');
   let failed=0;for(const a of apps)try{await one(a.path,a.id)}catch(e){clear();failed++;console.error(`  ${a.path} could not be checked. ${e.message}`)}if(failed)process.exitCode=1}
  else if(cmd==='check'){if(!rest[0])throw Error('Name the folder or file to check: node xray.js check FOLDER');if(!existsSync(rest[0]))throw Error(`“${rest[0]}” does not exist.`);await one(rest[0])}
  else if(cmd==='record')await watch(rest[0]);

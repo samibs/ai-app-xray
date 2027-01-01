@@ -2,8 +2,8 @@
 import {APPS} from './knowledge/apps.js';
 import {T} from './knowledge/texts.js';
 import {DOCS,PARTS,SUBJECT} from './knowledge/purpose.js';
-export const known=r=>{const n=r.pkg?.name||'';if(/claude-code|^@openai\/codex/i.test(n))return'other';const p=[r.source,...r.map.slice(0,20).map(f=>f.p)].join(' ');return(APPS.find(a=>a.match?.test(n))||APPS.find(a=>a.place?.test(p)))?.id};
-export const appOf=r=>APPS.find(a=>a.id===r.app)||APPS[2];
+export const known=r=>{const n=r.pkg?.name||'';const p=[r.source,...r.map.slice(0,20).map(f=>f.p)].join(' ');const find=k=>[...APPS].sort((a,b)=>!!b.cli-!!a.cli).find(a=>a[k]?.test(k==='match'?n:p));return(find('match')||find('place'))?.id};
+export const appOf=r=>APPS.find(a=>a.id===r.app)||APPS.find(a=>a.id==='other');
 export const size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0)+' MB';
 export const when=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 export const label=r=>r.pkg?r.pkg.name+(r.pkg.version?' '+r.pkg.version:''):r.source;
@@ -16,15 +16,15 @@ export const probes=r=>has(r,'hardware','defences','network','profile','activity
 export const seenIds=rec=>new Set((rec?.signs||[]).flatMap(s=>s.proves));
 export const RB=[
  ['No outside party can take control of it',['rce'],['door','weaken'],'No code was seen that runs incoming messages or waits for connections.',['remotectl']],
- ['It has no undisclosed modes',['pattern'],['cover','request','staff'],'No staff-only or hidden mode was recognised.'],
+ ['It has no undisclosed modes',['pattern'],['cover','request','staff'],'No staff-only or hidden mode was recognised.',['hush']],
  ['It does not install itself elsewhere or start unasked',[],['persist','reach'],'It does not add itself to startup or to browsers.',['bridge']],
  ['Its contents can be inspected',['locked','misname','blob','mangled'],['section','odd','wasmx'],'Everything in the app can be opened and recognised.'],
  ['Only what was installed runs',['unlock'],['fetchrun','switches'],'Nothing is unlocked, downloaded or switched on later.'],
  ['It does not identify the computer',['profile'],['pageprint','hardware','network'],'It does not collect the details that single out the machine.',['summit']],
  ['It does not probe security or resist examination',['known'],['warning','defences'],'It leaves antivirus, encryption and analysis tools alone.'],
- ['It does not monitor the user',[],['activity','screen'],'It does not follow keys, mouse, screen or clipboard.',['history','chronicle','skydive']],
+ ['It does not monitor the user',[],['activity','screen'],'It does not follow keys, mouse, screen or clipboard.',['history','chronicle','skydive','mood']],
  ['It stays out of other programs and private files',[],['programs','secrets'],'It does not list programs or read keys and passwords.',['diffcopies']],
- ['Usage tracking can be refused',[],['tracking'],'No usage or error tracking was recognised.',['diffs']],
+ ['Usage tracking can be refused',[],['tracking'],'No usage or error tracking was recognised.',['diffs','share']],
  ['It credits the free software it uses',[],['credit'],'Every free software package found comes with a licence text or a credits file.'],
  ['It says which companies receive data',['cloaked'],['cloak'],'No tracking or fraud company was recognised behind the supplier’s own addresses.']];
 export const ST={bad:['Hidden or unsafe','t3'],did:['Seen, no disclosure found','t3'],ask:['No disclosure found','t2'],told:['Disclosed, limited control',''],job:['Disclosed, under your control',''],part:['Ordinary building block',''],ok:['Nothing found',''],unk:['Could not be checked','']};

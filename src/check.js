@@ -13,6 +13,9 @@ import {decode} from './knowledge/fields.js';
 import {byHost,KNOWN,OWNERS} from './knowledge/outside.js';
 export {VERSION};
 
+// Programs for the command line come as one compiled file. Its texts can be read and its code cannot, so a word such as
+// “password” does not show what the program does. These signs need code; a recording can still show the real thing.
+const NEEDS_CODE=['secrets','programs','network','persist','reach','staff','activity','screen','door','odd'];
 // what is looked for in code that was downloaded later; the other signs need the app’s own screens to judge
 const LATER=['known','pageprint','warning'];
 // the script of an outside company says itself what its short field names stand for
@@ -26,6 +29,8 @@ export async function check(target,{app,progress=()=>{},traces=true,online=false
  let means={};
  const seen=known({...r,source:name});
  Object.assign(r,{id:started,took:Date.now()-started,by:VERSION,source:name,folder:root,computer:process.platform,app:seen||app||'other',sure:!!seen});
+ if(appOf(r).cli){const words=r.found.filter(f=>NEEDS_CODE.includes(f.id));r.found=r.found.filter(f=>!words.includes(f));r.textOnly=words.map(f=>f.id);r.closed.push({path:r.sha?.[0]?.[0]||name,why:'It is a compiled program. Its texts were read, but its code is not readable, so what the program does with them was not judged.'});
+  r.pkg={...r.pkg,name:appOf(r).name,version:/^\d+(?:\.\d+)+/.exec(r.pkg?.version||name)?.[0]||''}}
  // code the app fetched after installation, as far as its cache still holds it
  if(traces&&OWNERS[r.app]){const l=await later(r.app,scripts,dirs),x=(means=await meanings(l.inputs),l.inputs.length)?await engine()(l.inputs,progress):null;r.later={looked:l.looked,scripts:l.scripts,same:l.same,read:l.inputs.length,unread:l.unread,why:l.why,found:[]};
   if(x){for(const f of x.found.filter(f=>LATER.includes(f.id))){const o=r.found.find(y=>y.id===f.id);r.later.found.push({id:f.id,only:!o,ev:f.ev});if(o){o.n+=f.n;o.files+=f.files;o.ev.push(...f.ev)}else r.found.push(f)}

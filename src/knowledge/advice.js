@@ -38,6 +38,10 @@ switches:['The product can change without an update, so an approval given today 
 tracking:['Usage records can include personal or work-related details.','Switch off optional usage data in the privacy settings, and confirm it with a recording.','User'],
 commands:['Commands run with the user’s own rights.','Keep approval prompts switched on, and do not run the application as an administrator.','User'],
 native:['These parts can do more than ordinary application code.','No action needed beyond checking new versions.','None'],
+'claudecode:mood':['A record of someone’s mood can say something about a person at work.','Ask the supplier whether the words themselves are sent. To stop usage records, set DISABLE_TELEMETRY=1.','IT'],
+'claudecode:hush':['An assistant that keeps something back is harder to trust, even when the note is harmless.','Compare these notes with the version before, and ask about any new one.','Security'],
+'claudecode:share':['A conversation can hold source code and customer details.','Tell users to choose No for confidential work, or switch the question off.','IT'],
+'chatgpt:diffs':['Source code and passwords in changed files could leave the company.','Update the application, and replace passwords and keys that were in changed files since June 2026.','Security'],
 'claude:ticket':['The supplier’s servers can decide whether this device is trusted.','Record the application from its start and check whether the request is made.','Security'],
 'claude:installid':['The supplier can recognise the same installation, even with another account.','Take this into account when judging privacy.','IT'],
 'chatgpt:history':['Clicks and typed text can include passwords and confidential work.','Confirm that the feature is off, and block it where confidential data is handled.','IT'],
@@ -46,7 +50,7 @@ native:['These parts can do more than ordinary application code.','No action nee
 'chatgpt:remotectl':['Another device could start work on this computer.','Check the list of paired devices and remove any that are not recognised.','User'],
 'chatgpt:device':['The supplier can tell whether the application and device are genuine.','Accept for standard use.','None'],
 'chatgpt:promo':['Low impact.','No action needed.','None']};
-const SAME={'claude:umber':'known','claude:bridge':'reach','claude:usage':'tracking','claude:errors':'tracking','chatgpt:usage':'tracking','chatgpt:errors':'tracking','claude:remote':'switches','chatgpt:remote':'switches'};
+const SAME={'claudecode:usage':'tracking','claudecode:errors':'tracking','claudecode:remote':'switches','claudecode:bridge':'reach','codex:usage':'tracking','codex:errors':'tracking','codex:remote':'switches','codex:diffs':'chatgpt:diffs','codex:remotectl':'chatgpt:remotectl','claudecode:ticket':'claude:ticket','codex:installid':'claude:installid','claude:umber':'known','claude:bridge':'reach','claude:usage':'tracking','claude:errors':'tracking','chatgpt:usage':'tracking','chatgpt:errors':'tracking','claude:remote':'switches','chatgpt:remote':'switches'};
 export const advice=id=>ADVICE[id]||ADVICE[SAME[id]]||['','No action needed.','None'];
 export const WORDS=[
  ['Capability','Something the application is technically able to do. It does not mean that it does it.'],

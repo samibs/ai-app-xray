@@ -1,5 +1,5 @@
-# Looks for new versions of Claude and ChatGPT, examines them on a fresh computer and tells what is new.
-name: Watch new versions of Claude and ChatGPT
+# Looks for new versions of Claude, ChatGPT, Claude Code and Codex, examines them on a fresh computer and tells what is new.
+name: Watch new versions of Claude, ChatGPT, Claude Code and Codex
 on:
   schedule:
     - cron: '17 */3 * * *'
@@ -67,7 +67,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

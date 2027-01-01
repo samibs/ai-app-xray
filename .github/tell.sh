@@ -22,7 +22,7 @@ for f in history/letters/*.md; do
   # the same result again: the earlier issue stays, with whatever a person decided there
   if gh issue list --state all --limit 500 --json title,labels --jq '.[] | select((.labels | length) > 0) | .title' | grep -Fxq -- "$title"; then echo "Already told: $title"; continue; fi
   labels=needs-review
-  case "$title" in Claude*) labels+=,claude;; ChatGPT*) labels+=,chatgpt;; esac
+  case "$title" in Claude*) labels+=,claude;; ChatGPT*|Codex*) labels+=,chatgpt;; esac
   case "$title" in *'look at this now') labels+=,urgent;; esac
   { printf '> **Not yet checked by a person.** A program made this result, and it can be wrong. Please do not quote it as a fact before it carries the label `confirmed`.\n'
     tail -n +2 "$f"

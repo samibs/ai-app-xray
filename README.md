@@ -1,6 +1,6 @@
 # AI app X-ray
 
-Checks the Claude and ChatGPT apps installed on your computer for hidden features and backdoors, and writes a report you can read, print or send. It can check other apps too.
+Checks the Claude and ChatGPT apps, Claude Code and the Codex command line installed on your computer for hidden features and backdoors, and writes a report you can read, print or send. It can check other apps too.
 
 It changes nothing in the apps and sends no data about you or your computer. A recording starts and stops the app you name.
 
@@ -25,7 +25,7 @@ It takes about a minute per app. Each check gets its own folder in `reports/`:
 | You want to | Type |
 |---|---|
 | Check another app, folder or downloaded file | `node xray.js check FOLDER` |
-| Record what an app does when you leave it alone (Linux) | `node xray.js record claude` or `record chatgpt` |
+| Record what an app does when you leave it alone (Linux) | `node xray.js record claude`, `chatgpt`, `claudecode` or `codex` |
 | Record for longer | add `--minutes 60` |
 | See your earlier checks | `node xray.js list` |
 | See what changed between two of them | `node xray.js compare 2 1` |
@@ -33,15 +33,19 @@ It takes about a minute per app. Each check gets its own folder in `reports/`:
 
 After an app updates, run it again. The report then shows what is new and what is gone since the last version.
 
+### Programs for the command line
+
+Claude Code and Codex come as one large compiled file. Its texts can be read, its code cannot. A word such as “password” in there can be part of a protection, so such words are not counted as findings. The report says what could not be judged. A recording can still show what the program really does.
+
 ## Following new versions
 
 ```
 node xray.js watch
 ```
 
-This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppliers' own addresses. Each new one is downloaded to a temporary folder, unpacked, examined and deleted. It is not installed or started by this command.
+This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppliers' own addresses, and of Claude Code and the Codex command line for Linux and Windows on npm, the public store where both suppliers publish them. Each new one is downloaded to a temporary folder, unpacked, examined and deleted. It is not installed or started by this command.
 
-- **Where a file comes from.** Linux packages must carry the supplier's signature, or they are refused. Mac files have no signature that this program can check. They must come from the supplier's address, and are compared with the file Homebrew received.
+- **Where a file comes from.** Linux packages must carry the supplier's signature, or they are refused. Packages from npm must carry npm's signature for that name, version and fingerprint. Mac files have no signature that this program can check. They must come from the supplier's address, and are compared with the file Homebrew received.
 - **What it remembers.** `history/` keeps the result of every version. A name can therefore be new, back after it was removed, or gone.
 - **What it tells you.** `history/README.md` lists every version examined. For a new version it writes a short letter in `history/letters/` when something is worse than before, or new and not explained.
 
@@ -55,7 +59,7 @@ GitHub also starts the newest Linux version of each app for three minutes, witho
 
 This shows the first minutes before signing in, and nothing else. A function that waits for an account, a date or a signal from the supplier stays invisible. Mac versions are examined but not started. Do not use this command on your own computer: `node xray.js record claude` is made for that.
 
-It cannot see code that the app downloads after sign-in, and it does not follow the Windows versions. It learns names, not new rules: a new kind of trick still needs a person to look at it.
+It cannot see code that the app downloads after sign-in, and it does not follow the Windows versions of the two desktop apps. It learns names, not new rules: a new kind of trick still needs a person to look at it.
 
 ## Recording
 

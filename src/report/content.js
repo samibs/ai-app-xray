@@ -32,7 +32,7 @@ export function content(r,change,recording=null,about={}){
  // the names of the fields say nothing about the reader, so the public edition keeps them
  const sent=(r.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>({service:s.service,address:s.address,script:!!Object.keys(s.means||{}).length,...explain(s.names,s.means)}));
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
- if(rec&&!about.public)rec.flow=traffic(rec);const app=appOf(r),signs=rec?.signs||[],by=id=>signs.filter(s=>s.proves.includes(id));
+ if(rec&&!about.public)rec.flow=traffic(rec);const app=appOf(r),signs=rec?.signs||[],same=id=>id.replace(/^claudecode:/,'claude:').replace(/^codex:/,'chatgpt:'),by=id=>signs.filter(s=>s.proves.includes(id)||s.proves.includes(same(id)));
  const make=(id,x)=>{const[prove,clear]=proof(id),[matter,action,owner]=advice(id==='activity'&&words(r,id)[0].includes('idle')?'idle':id),seen=by(id);return{id,...x,ev:readable(x.ev),prove,clear,matter,action,owner,seen,...place(r,id)}};
  let findings=[...own(r).filter(x=>x.hit).map(({c,hit})=>make(r.app+':'+c[0],{level:c[1],title:c[4],text:c[5],reason:'',files:hit.files,ev:hit.ev})),
   ...cards(r).map(f=>make(f.id,{level:f.level,title:words(r,f.id)[0]+(f.engine?' (only in the built-in browser engine, which many applications share)':''),text:words(r,f.id)[1],reason:words(r,f.id)[2],engine:f.engine,files:f.files,ev:f.ev}))];

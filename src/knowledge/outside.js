@@ -43,4 +43,4 @@ export const byHost=h=>SERVICES.find(s=>s[3].test(h));
 const cut=s=>(s.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])/g)||[]).map(x=>x.toLowerCase());
 export const bySetting=s=>{const w=cut(s);return SERVICES.find(x=>x[2].split('|').some(k=>k[0]==='^'?w[0]===k.slice(1):w.includes(k)))};
 // addresses that belong to the supplier itself
-export const OWNERS={claude:/(?:^|\.)(?:anthropic\.com|claude\.ai|claude\.com|claudeusercontent\.com|claudemcpcontent\.com)$/,chatgpt:/(?:^|\.)(?:openai\.com|chatgpt\.com|oaistatic\.com|oaiusercontent\.com|openai\.org)$/};
+export const OWNERS={claude:/(?:^|\.)(?:anthropic\.com|claude\.ai|claude\.com|claudeusercontent\.com|claudemcpcontent\.com)$/,chatgpt:/(?:^|\.)(?:openai\.com|chatgpt\.com|oaistatic\.com|oaiusercontent\.com|openai\.org)$/,claudecode:/(?:^|\.)(?:anthropic\.com|claude\.ai|claude\.com|claudeusercontent\.com|claudemcpcontent\.com)$/,codex:/(?:^|\.)(?:openai\.com|chatgpt\.com|oaistatic\.com|oaiusercontent\.com|openai\.org)$/};

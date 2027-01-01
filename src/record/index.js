@@ -22,13 +22,15 @@ const writes=(pid,f)=>{try{return/^flags:\s*\d*[12]$/m.test(readFileSync(`/proc/
 
 export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{},stop,env=process.env,args=[]}={}){
  if(process.platform!=='linux')throw Error('Recording works on Linux only for now.');
- const folder=app.path,files=new Map,programs=new Map,addresses=new Map,waiting=new Map,asked=new Map,own=new Set,counted=new Map,nets=new Map,meter=which('ss');
+ const folder=app.bin===app.path?path.dirname(app.path):app.path,files=new Map,programs=new Map,addresses=new Map,waiting=new Map,asked=new Map,own=new Set,counted=new Map,nets=new Map,meter=which('ss');
  // a protected program hides its path, but not the name it was started with. Helper parts carry --type=
  const isMain=p=>(p.exe===app.bin||(!p.exe&&p.args[0]===app.bin))&&!p.args.some(a=>a.startsWith('--type=')),before=members(processes(),folder),running=before.some(isMain),old=new Set(before.map(p=>p.pid));
  const tmp=mkdtempSync(path.join(os.tmpdir(),'xray-rec-')),logFile=path.join(tmp,'net.json');let child=null,full=false,t0=Date.now(),lines=0,blocked=new Set,busy=null,failed='',said='',refusal='',refused='';
  const at=()=>Math.round((Date.now()-t0)/1000);
  const note=(map,key,make)=>{let e=map.get(key);if(!e){if(map.size>=LIMIT)return null;map.set(key,e={times:0,first:at(),...make()})}e.times++;return e};
- const program=(exe,argv)=>{if(exe.startsWith(folder+'/')||exe==='/proc/self/exe')return;note(programs,hide([exe,...argv.slice(1)].join(' ')).slice(0,300),()=>({exe}))};
+ const program=(exe,argv)=>{if(exe.startsWith(folder+'/')||exe==='/proc/self/exe')return;
+  // the tool that makes the terminal, and the shell it uses for that, belong to this program and not to the app
+  if(app.terminal&&(/\/script$/.test(exe)||(argv[1]==='-c'&&argv[2]?.includes(app.bin))))return;note(programs,hide([exe,...argv.slice(1)].join(' ')).slice(0,300),()=>({exe}))};
  const address=(to,port,kind)=>note(addresses,to+' '+port,()=>({to,port,kind}));
  const connection=(ino,to,port,kind)=>{const o=nets.get(ino);if(o?.to===to&&o.port===port)return o;if(o)nets.set(ino+' '+nets.size,o);const n={to,port,kind,name:'',first:at(),sent:0,received:0,own:0};nets.set(ino,n);return n};
  const measure=async()=>{const all=meter&&await ask(meter);if(all)for(const[ino,a]of all){const n=nets.get(ino);if(n){n.seen=true;n.sent=Math.max(n.sent,a.sent);n.received=Math.max(n.received,a.received)}}};
@@ -40,14 +42,18 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
   else if(e.type==='sent'){const n=nets.get(e.ino);if(n){n.own+=e.bytes;if(e.bytes<100)n.small=(n.small||0)+e.bytes;n.sent=Math.max(n.sent,n.own);if(e.wanted&&!n.name)n.name=e.wanted}}});
 
  async function start(traced,log){said='';
-  const flags=[...(log?['--log-net-log='+logFile]:[]),...args],e={...env};delete e.ELECTRON_RUN_AS_NODE;
-  const cmd=traced?[which('strace'),'-f','-qq','-y','-s','4096','--seccomp-bpf','-e','trace=open,openat,openat2,execve,connect,sendto,sendmmsg','-e','signal=none',app.bin,...flags]:[app.bin,...flags];
-  child=spawn(cmd[0],cmd.slice(1),{stdio:['ignore','ignore','pipe'],env:e,detached:true,cwd:os.homedir()});let gone=false;child.on('error',x=>{gone=true;failed=x.message});child.on('exit',()=>gone=true);
+  const flags=[...(log&&!app.terminal?['--log-net-log='+logFile]:[]),...args],e={...env,...(app.terminal?{TERM:'xterm-256color'}:{})};delete e.ELECTRON_RUN_AS_NODE;
+  // an app can behave differently when it notices an automatic test, so these hints are taken away
+  for(const k of Object.keys(e))if(/^(?:CI$|GITHUB_|RUNNER_|ACTIONS_)/.test(k))delete e[k];
+  if(app.terminal&&!which('script'))throw Error('A program for the command line needs the tool “script”, which makes a terminal for it.');
+  const quote=s=>"'"+s.replaceAll("'","'\\''")+"'",target=app.terminal?[which('script'),'-qfec',[app.bin,...flags].map(quote).join(' '),'/dev/null']:[app.bin,...flags];
+  const cmd=traced?[which('strace'),'-f','-qq','-y','-s','4096','--seccomp-bpf','-e','trace=open,openat,openat2,execve,connect,sendto,sendmmsg','-e','signal=none',...target]:target;
+  child=spawn(cmd[0],cmd.slice(1),{stdio:[app.terminal?'pipe':'ignore','ignore','pipe'],env:e,detached:true,cwd:os.homedir()});let gone=false;child.on('error',x=>{gone=true;failed=x.message});child.on('exit',()=>gone=true);
   createInterface({input:child.stderr}).on('line',l=>{if(/refus/i.test(l)&&!/^(?:\[pid|\d+ )/.test(l)&&!/ECONNREFUSED|ERR_/.test(l))said=l.trim().slice(0,240);if(traced)seen(l)});
   for(let i=0;i<40;i++){await wait(200);if(gone&&!members(processes(),folder).some(p=>isMain(p)&&!old.has(p.pid)))return false;if(i>=25&&members(processes(),folder).some(p=>isMain(p)&&!old.has(p.pid)))return true}
   return members(processes(),folder).some(p=>isMain(p)&&!old.has(p.pid))}
  // some apps refuse to start with a network log. That is worth telling, and it is respected
- async function attempt(traced){for(const log of[true,false]){t0=Date.now();if(await start(traced,log)){if(!log&&refusal)refused=refusal;return true}refusal=log?said||refusal:refusal;await close();for(const m of[files,programs,addresses,asked,nets])m.clear();lines=0;own.clear()}return false}
+ async function attempt(traced){for(const log of app.terminal?[false]:[true,false]){t0=Date.now();if(await start(traced,log)){if(!log&&refusal)refused=refusal;return true}refusal=log?said||refusal:refusal;await close();for(const m of[files,programs,addresses,asked,nets])m.clear();lines=0;own.clear()}return false}
  async function close(){const mine=()=>members(processes(),folder).filter(p=>!old.has(p.pid));const first=mine().filter(isMain).sort((a,b)=>+a.born-b.born)[0];
   try{if(first)process.kill(first.pid,'SIGTERM')}catch{}for(let i=0;i<40&&mine().length;i++)await wait(200);for(const p of mine())try{process.kill(p.pid,'SIGKILL')}catch{}try{if(child?.exitCode===null)child.kill('SIGKILL')}catch{}await wait(200)}
 

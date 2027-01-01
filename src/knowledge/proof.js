@@ -39,6 +39,10 @@ commands:['A recording that shows programs starting while the user does nothing.
 native:['Reading the add-on and finding undisclosed behaviour.','It is used for the terminal, notifications and shortcuts only.'],
 'claude:umber':['The trace files or a recording of the approval request.','A version where the file and its switch are gone, such as 20.3155.2 or later.'],
 'claude:bridge':['A recording that shows it writing into a browser’s folder without asking.','It only does so after the user installs the extension.'],
+'claudecode:mood':['A recording shows that the words themselves leave the computer.','The supplier documents that only a yes or no is sent.'],
+'claudecode:hush':['A note asks to hide something that matters to the user, such as a change in quality, cost or data.','Every note is about small technical matters.'],
+'claudecode:share':['A conversation is uploaded although the user did not agree.','It is uploaded only after the user chose Yes.'],
+'chatgpt:diffs':['A recording with a test project shows code in what is sent.','The function is no longer in the application.'],
 'claude:ticket':['A recording that shows the approval request.','No such request in a recording made from the start of the app.'],
 'claude:installid':['The same number is sent with every request, also after a change of account.','The number stays on this computer.'],
 'chatgpt:history':['A recording that shows it listening to the keyboard while the feature is off.','It only listens after the user turns the feature on.'],
@@ -47,5 +51,5 @@ native:['Reading the add-on and finding undisclosed behaviour.','It is used for 
 'chatgpt:remotectl':['A device the user did not add can control it.','It needs a pairing step that only the user can approve.'],
 'chatgpt:device':['A recording that shows the proof being requested, and reading what it contains.','It proves only that the app is genuine and carries no computer ID.'],
 'chatgpt:promo':['Adverts shown or chosen from what the user writes.','It only shows offers for its own plans.']};
-const SAME={'claude:usage':'tracking','claude:errors':'tracking','chatgpt:usage':'tracking','chatgpt:errors':'tracking','claude:remote':'switches','chatgpt:remote':'switches'};
+const SAME={'claudecode:usage':'tracking','claudecode:errors':'tracking','claudecode:remote':'switches','claudecode:bridge':'reach','codex:usage':'tracking','codex:errors':'tracking','codex:remote':'switches','codex:diffs':'chatgpt:diffs','codex:remotectl':'chatgpt:remotectl','claudecode:ticket':'claude:ticket','codex:installid':'claude:installid','claude:usage':'tracking','claude:errors':'tracking','chatgpt:usage':'tracking','chatgpt:errors':'tracking','claude:remote':'switches','chatgpt:remote':'switches'};
 export const proof=id=>PROOF[id]||PROOF[SAME[id]]||['',''];

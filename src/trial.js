@@ -20,7 +20,7 @@ import {code,list,load,many,overview} from './watch.js';
 
 // goes up when recordings are made or judged in another way, so that the newest versions are recorded again
 const RECORDER=8;
-const linux=channels=>channels.filter(c=>c.kind==='apt'),at=(home,c)=>path.join(home,'recordings',c.id);
+const linux=channels=>channels.filter(c=>c.kind==='apt'||c.starts),at=(home,c)=>path.join(home,'recordings',c.id);
 // the newest version of each app that has not been started yet. A failed start is tried again only after an improvement of this program
 export async function pending(home,channels=CHANNELS){const out=[];for(const c of linux(channels)){const v=(await load(path.join(home,'versions',c.id))).at(-1)?.pkg.version;if(!v)continue;const old=(await load(at(home,c))).find(x=>x.pkg.version===v);if(!old||old.recorder!==RECORDER||(old.failed&&old.by!==VERSION))out.push(c.id+'@'+v)}return out}
 
@@ -29,7 +29,7 @@ export async function trial({wanted,out,minutes=3,channels=CHANNELS,dirs,say=con
  for(const w of wanted){const[id,version]=w.split('@'),c=linux(channels).find(x=>x.id===id);if(!c||!/^\d+(?:\.\d+)+$/.test(version||''))throw Error(`“${w}” is not a version that can be started here.`);
   const tmp=await mkdtemp(path.join(os.tmpdir(),'xray-try-'));let x={kind:'recording',id:Date.now(),app:c.app,failed:''};say(`${c.name} ${version}`);
   try{const v=(await versions(c)).find(v=>v.version===version);if(!v)throw Error('This version is no longer offered.');
-   const got=await download(c,v,tmp),root=await open(c,got.file,tmp),app=findIn(c.app,['usr/lib/','opt/'].flatMap(d=>[c.pack,'Claude','ChatGPT'].map(n=>path.join(root,d+n))));if(!app?.bin)throw Error('The program that starts the app was not found in its package.');
+   const got=await download(c,v,tmp),root=await open(c,got.file,tmp),app=findIn(c.app,c.kind==='npm'?[root,path.join(root,'vendor/x86_64-unknown-linux-musl')]:['usr/lib/','opt/'].flatMap(d=>[c.pack,'Claude','ChatGPT'].map(n=>path.join(root,d+n))));if(app)app.terminal=c.kind==='npm';if(!app?.bin)throw Error('The program that starts the app was not found in its package.');
    say(`  Starting it for ${minutes} ${minutes===1?'minute':'minutes'}, without signing in.`);x=await record(app,{minutes,say:s=>say('  '+s),...options});
    // where this version keeps its cache and storage is read from the recording itself
    x.profile=[...new Set(x.files.filter(f=>f.write).map(f=>/^(\/.+?)\/(?:Partitions\/[^/]+\/)?(?:Cache|Network|Local Storage|LocalStorage|Session Storage)(?:\/|$|-)/.exec(f.path)?.[1]).filter(Boolean))].slice(0,20);

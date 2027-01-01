@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.7.0
+
+- Checks and follows two more programs: Claude Code and the Codex command line, for Linux and Windows. The Linux versions are also started and recorded, in a terminal and without signing in.
+- New signs for Claude Code: it looks for swear words, and it tells the assistant to keep a note from the user.
+- The function that sent code changes from ChatGPT is looked for in the Codex command line too.
+- These programs are compiled, so words in their texts are not counted as proof of what they do. The report says what could not be judged.
+- Downloads from npm are accepted only with npm's signature.
+
 ## 8.6.2
 
 - Public record: OpenAI confirmed that ChatGPT sent code changes against the privacy setting, and switched it off.

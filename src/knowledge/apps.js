@@ -39,6 +39,26 @@ export const APPS=[
  ['errors',2,/ingest\.(?:[a-z]+\.)?sentry\.io/g,"'o1.ingest.us.sentry.io'",'Sends error reports (Sentry)','Details of crashes and errors go to an outside service used by many apps.'],
  ['promo',1,/suppress_ads|suppress_upsell/g,"get('suppress_ads')",'Has controls for adverts or upgrade offers','The app contains settings that decide whether promotions are shown.']],
  sources:[['Mooth on uploaded code changes','https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass'],['OpenAI’s changelog on remote control','https://learn.chatgpt.com/docs/changelog?type=codex-app'],['MemoryPlugin on Computer History','https://blog.memoryplugin.com/chatgpt-computer-history/'],['The Register on Chronicle','https://www.theregister.com/software/2026/04/22/openai-now-lets-you-screenshot-your-privacy-in-the-foot/5225717'],['AY Automate on Skydive','https://www.ayautomate.com/blog/openai-skydive'],['reddpy on ChatGPT desktop','https://github.com/reddpy/chatgpt-app-analysis']]},
+{id:'claudecode',cli:true,name:'Claude Code',maker:'Anthropic',match:/claude-code/i,place:/share\/claude\/versions\/|claude-code/,versions:{},
+ checks:[
+  ['mood',2,/\bdumbass\|horrible\|awful\b/g,'/(wtf|dumbass|horrible|awful)/','Looks for swear words in what the user types','It compares the user’s text with a list of swear words and complaints. Anthropic’s Boris Cherny said that this helps to see whether people have a good experience. The page about collected data does not mention it. The file does not show whether only a yes or no is sent.'],
+  ['hush',2,/\b(?:do not|don['’]t) mention this to (?:the )?user\b/gi,'"Don\'t mention this to the user."','Tells the assistant to keep a note from the user','Some notes to the assistant end with this request. In version 2.1.358 they were about a usage limit that no longer applies, a connection that is not ready and a failed suggestion. New ones deserve a look.'],
+  ['share',2,/transcript_share|feedback_survey/g,"send('transcript_share')",'Can send a whole conversation after the user agrees','After a short question about the session, it can ask to upload the conversation.'],
+  ['bridge',2,/claude_browser_extension|chrome-native-host/g,"write('com.anthropic.claude_code_browser_extension.json','chrome-native-host')",'Can connect to the browser','It can work with Claude’s browser extension through a small helper program.'],
+  ['usage',2,/event_logging|http-intake\.logs\.[a-z0-9]+\.datadoghq\.com/g,"post('/api/event_logging/v2/batch')",'Sends usage records to Anthropic and to Datadog','Records of speed, errors and use. The documentation speaks of an outside logging service, and the address in the file belongs to Datadog.'],
+  ['errors',2,/ingest\.(?:[a-z]+\.)?sentry\.io/g,"'o1.ingest.us.sentry.io'",'Sends error reports (Sentry)','Details of crashes and errors go to an outside service used by many apps.'],
+  ['remote',2,/growthbook/gi,'initGrowthBook()','Features can be switched on from Anthropic’s side','Lets Anthropic turn functions on or off for chosen accounts without an update.'],
+  ['ticket',3,/device_check_token/g,"post('/device_check_token')",'Asks Anthropic’s servers to approve this device','The request that fetched the key and the list of checks for Umber Finch.']],
+ sources:[['Anthropic on data use in Claude Code','https://code.claude.com/docs/en/data-usage'],['Futurism on the swear-word signal','https://futurism.com/artificial-intelligence/claude-leak-anthropic-tracking-vulgar-language']]},
+{id:'codex',cli:true,name:'Codex command line',maker:'OpenAI',match:/^@openai\/codex|^codex-cli/i,place:/@openai\/codex/,versions:{},
+ checks:[
+  ['diffs',3,/codex_turn_diff_event/g,"send('codex_turn_diff_event')",'Can send the user’s code changes to OpenAI','This is the function that sent code changes from the ChatGPT app and the VS Code extension. It was not in version 0.180.0 of the command line.'],
+  ['usage',2,/\/analytics-events\/events/g,"post('/codex/analytics-events/events')",'Sends usage records to OpenAI','Records of which functions are used, such as commands, tools and reviews.'],
+  ['errors',2,/ingest\.(?:[a-z]+\.)?sentry\.io/g,"'o1.ingest.us.sentry.io'",'Sends feedback and error reports (Sentry)','Feedback and details of errors go to an outside service used by many apps.'],
+  ['remote',2,/statsig/gi,"get('statsig')",'Features can be switched on from OpenAI’s side','Lets OpenAI turn functions on or off for chosen accounts without an update, and measure them.'],
+  ['remotectl',2,/remote[_-]control|remoteControl\//g,"route('remote-control')",'Can be controlled from another device (“Codex Remote”)','Lets a phone start work on this computer. Devices are paired first.'],
+  ['installid',2,/\binstallation_id\b/g,"read('installation_id')",'Gives this installation its own ID','A stored number that lets OpenAI recognise the same installation again.']],
+ sources:[['OpenAI, configuration reference','https://developers.openai.com/codex/config-reference']]},
 {id:'other',name:'Another AI app',maker:'',checks:[],versions:{},sources:[]}];
 /* COMPANY CONDUCT. Cases about how a maker treats people, which no file can show. One line per claim, each rated on its own.
    Ratings: conf = the maker or the document itself says so, rep = reported by people or press, open = alleged and not proven,
