@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.6.0
+
+- Explains every field that Sift receives in plain language, sorted by subject. The meaning is read from Sift's own script in the app's cache, so it stays right when the script changes. A field that the script does not explain is shown as unexplained.
+- Names what the script can also send but did not, such as the account number before signing in.
+
 ## 8.5.2
 
 - Quick connections (QUIC) are marked: what they received is “not measured” instead of zero, and the small messages that confirm a download are not counted as data sent.

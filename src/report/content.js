@@ -3,6 +3,7 @@ import {advice} from '../knowledge/advice.js';
 import {CASES,CONDUCT} from '../knowledge/cases.js';
 import {proof} from '../knowledge/proof.js';
 import {LV} from '../knowledge/texts.js';
+import {explain} from '../knowledge/fields.js';
 import {traffic} from './traffic.js';
 import {network} from '../record/owners.js';
 import {CHECKED} from '../knowledge/purpose.js';
@@ -28,6 +29,8 @@ function anonymous(r,x){const tidy=x&&{...x,signs:x.signs.map(s=>({...s,examples
  if(tidy?.flows)tidy.flow=traffic(x,true);return[{...r,folder:'',cache:null,prints:r.prints?.map(x=>({...x,detail:''})),traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
 
 export function content(r,change,recording=null,about={}){
+ // the names of the fields say nothing about the reader, so the public edition keeps them
+ const sent=(r.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>({service:s.service,address:s.address,script:!!Object.keys(s.means||{}).length,...explain(s.names,s.means)}));
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
  if(rec&&!about.public)rec.flow=traffic(rec);const app=appOf(r),signs=rec?.signs||[],by=id=>signs.filter(s=>s.proves.includes(id));
  const make=(id,x)=>{const[prove,clear]=proof(id),[matter,action,owner]=advice(id==='activity'&&words(r,id)[0].includes('idle')?'idle':id),seen=by(id);return{id,...x,ev:readable(x.ev),prove,clear,matter,action,owner,seen,...place(r,id)}};
@@ -59,7 +62,7 @@ export function content(r,change,recording=null,about={}){
  if(kinds.job.length)actions.push({action:'Keep the approval prompts on, and switch off the disclosed functions that are not needed.',owner:'User',when:'Routine',refs:kinds.job.map(f=>f.ref)});
  const ORDER={'Before further use':0,Next:1,Routine:2};actions.sort((a,b)=>ORDER[a.when]-ORDER[b.when]);
  const d=new Date(r.id),p=x=>String(x).padStart(2,'0');
- return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,outside:r.outside||[],cache:r.cache||null,dns:r.dns||null,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
+ return{r,app,change,rec,full,about,name,grade,verdict,actions,num,version,outside:r.outside||[],sent,cache:r.cache||null,dns:r.dns||null,covers:covers(r),veiled:r.parts?.veiled||[],odd:r.parts?.words||[],findings:main,minor,kinds,unsaid,checked:CHECKED,rules:answers,groups,traces,
   reference:`XR-${(r.app==='other'?r.pkg?.name||r.source:r.app).toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12)}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`,
   date:date(r.id),moment:moment(r.id),size:size(r.bytes),missing:own(r).filter(x=>!x.hit).map(x=>x.c[4]),named:r.sw.filter(x=>x[1]).length,noclue:r.sw.filter(x=>swIn(x,'none')).length,
   titleOf:id=>(id.includes(':')?app.checks.find(c=>c[0]===id.split(':')[1])?.[4]:words(r,id)?.[0])||id,
