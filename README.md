@@ -67,7 +67,7 @@ A check shows what an app is able to do. A recording shows what it really does b
 
 If the app is already open, it is watched as it is and stays open, but its start is missed. For the full view, install `strace` (on Arch: `sudo pacman -S strace`). Without it, very short actions can be missed. No administrator rights are needed to record.
 
-Messages are encrypted, so a recording shows where data went and not what was in it. To put names to addresses, the program asks your normal internet name service about names found in the app.
+The report shows which companies received data, who really answers behind each address, and how much was sent. Amounts need the tool `ss`, which most Linux systems have. Messages are encrypted, so a recording shows where data went and how much, and not what was in it. To put names to addresses, the program asks your normal internet name service about names found in the app.
 
 ## How to read the results
 

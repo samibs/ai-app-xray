@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.5.0
+
+- Shows who received data during a recording and how much: one bar for each company, and a table with every address, who really answers there, and the amounts sent and received.
+- Names each secure connection from its own first message, which is more exact than looking the address up afterwards.
+- Follows every address that was used to the company that answers it. An outside tracking or fraud company behind the supplier's name is reported by itself, also when it was not known before.
+- A public report names only the supplier and well-known companies, never the reader's own servers.
+- Recognises New Relic, Dynatrace and Adobe Analytics.
+
 ## 8.4.0
 
 - Published under the Apache License 2.0.

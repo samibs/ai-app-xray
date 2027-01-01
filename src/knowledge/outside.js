@@ -26,6 +26,9 @@ export const SERVICES=[
  ['Google Analytics','collects usage records','googleanalytics|gtag',/(?:^|\.)(?:google-analytics|googletagmanager)\.com$/,'watch'],
  ['Statsig','switches features on and measures them','statsig',/(?:^|\.)(?:statsig(?:api)?\.(?:com|net)|featuregates\.org|featureassets\.org|prodregistryv2\.org)$/,'watch'],
  ['LaunchDarkly','switches features on','launchdarkly',/(?:^|\.)launchdarkly\.com$/,'watch'],
+ ['New Relic','collects errors and performance records','relic',/(?:^|\.)(?:newrelic\.com|nr-data\.net)$/,'watch'],
+ ['Dynatrace','records how an app or page is used','dynatrace',/(?:^|\.)(?:dynatrace(?:labs)?\.com|ruxit\.com)$/,'watch'],
+ ['Adobe Analytics','collects usage records','omniture',/(?:^|\.)(?:omtrdc\.net|2o7\.net|adobedc\.net)$/,'watch'],
  ['Intercom','runs the help chat','intercom',/(?:^|\.)(?:intercom\.(?:io|com)|intercomcdn\.com)$/,'help'],
  ['hCaptcha','checks for automated use','hcaptcha',/(?:^|\.)hcaptcha\.com$/,'watch'],
  ['Atlassian Statuspage','shows the service status','statuspage',/(?:^|\.)(?:statuspage\.io|atlassian\.(?:com|net))$/,'help']];

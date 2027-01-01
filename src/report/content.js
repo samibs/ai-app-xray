@@ -3,6 +3,7 @@ import {advice} from '../knowledge/advice.js';
 import {CASES,CONDUCT} from '../knowledge/cases.js';
 import {proof} from '../knowledge/proof.js';
 import {LV} from '../knowledge/texts.js';
+import {traffic} from './traffic.js';
 import {network} from '../record/owners.js';
 import {CHECKED} from '../knowledge/purpose.js';
 import {appOf,cards,has,label,own,place,rules,shape,size,words,RB,ST,SWG,swClue,swIn,WORST,covers} from '../rules.js';
@@ -24,11 +25,11 @@ function anonymous(r,x){const tidy=x&&{...x,signs:x.signs.map(s=>({...s,examples
   addresses:x.addresses.filter(a=>a.place==='internet'&&a.port!==22&&!/Unknown/.test(a.whose)).map(a=>({...a,name:a.name||a.whose+' network'})),others:x.addresses.filter(a=>a.place!=='here'&&a.port!==53&&(a.place!=='internet'||a.port===22||/Unknown/.test(a.whose))).length,
   asked:x.asked.filter(a=>/(?:^|\.)(?:anthropic|claude|openai|chatgpt|oaistatic|oaiusercontent|claudeusercontent|google|googleapis|gvt1|gstatic|sentry|datadoghq|statsig|statsigapi|featuregates)\.(?:com|ai|io|net|org)$/.test(a.name)),
   programs:Object.values(x.programs.reduce((o,p)=>{const k=p.command.split(' ')[0].split('/').pop();(o[k]??={command:k,times:0}).times+=p.times;return o},{}))};
- return[{...r,folder:'',cache:null,prints:r.prints?.map(x=>({...x,detail:''})),traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
+ if(tidy?.flows)tidy.flow=traffic(x,true);return[{...r,folder:'',cache:null,prints:r.prints?.map(x=>({...x,detail:''})),traces:r.traces&&{...r.traces,dir:'',files:r.traces.files.map(f=>({...f})),lines:r.traces.lines.map(l=>({file:l.file,text:''}))}},tidy]}
 
 export function content(r,change,recording=null,about={}){
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
- const app=appOf(r),signs=rec?.signs||[],by=id=>signs.filter(s=>s.proves.includes(id));
+ if(rec&&!about.public)rec.flow=traffic(rec);const app=appOf(r),signs=rec?.signs||[],by=id=>signs.filter(s=>s.proves.includes(id));
  const make=(id,x)=>{const[prove,clear]=proof(id),[matter,action,owner]=advice(id==='activity'&&words(r,id)[0].includes('idle')?'idle':id),seen=by(id);return{id,...x,ev:readable(x.ev),prove,clear,matter,action,owner,seen,...place(r,id)}};
  let findings=[...own(r).filter(x=>x.hit).map(({c,hit})=>make(r.app+':'+c[0],{level:c[1],title:c[4],text:c[5],reason:'',files:hit.files,ev:hit.ev})),
   ...cards(r).map(f=>make(f.id,{level:f.level,title:words(r,f.id)[0]+(f.engine?' (only in the built-in browser engine, which many applications share)':''),text:words(r,f.id)[1],reason:words(r,f.id)[2],engine:f.engine,files:f.files,ev:f.ev}))];

@@ -79,7 +79,7 @@ jobs:
       - name: Prepare a screen and the recorder
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb strace dbus-x11 libgtk-3-0t64 libnotify4 libsecret-1-0 libxss1 libasound2t64 libgbm1 libnss3 libxtst6 >/dev/null
+          sudo apt-get install -y -qq xvfb strace iproute2 dbus-x11 libgtk-3-0t64 libnotify4 libsecret-1-0 libxss1 libasound2t64 libgbm1 libnss3 libxtst6 >/dev/null
           # lets the app use its own protection, as it does on a normal computer
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Start the apps and record them

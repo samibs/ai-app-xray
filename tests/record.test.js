@@ -17,8 +17,8 @@ const lines=(...l)=>{const out=[],r=reader(e=>out.push(e));l.forEach(x=>r(x));re
 test('reads strace lines, also when they are cut in two',()=>{
  assert.deepEqual(lines('[pid  7] openat(AT_FDCWD</h>, "a b", O_RDONLY|O_CLOEXEC) = 5</h/a b>')[0],{type:'file',pid:7,path:'/h/a b',ok:true,write:false});
  assert.equal(lines('[pid 7] openat(AT_FDCWD</h>, "x", O_WRONLY|O_CREAT, 0666 <unfinished ...>','[pid 8] execve("/bin/ls", ["ls"], 0x1 /* 9 vars */) = 0','[pid 7] <... openat resumed>)            = -1 ENOENT (No such file or directory)').find(e=>e.type==='file').ok,false);
- assert.deepEqual(lines('connect(3<TCP:[1]>, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("1.2.3.4")}, 16) = -1 EINPROGRESS (Operation now in progress)')[0],{type:'address',pid:0,to:'1.2.3.4',port:443,ok:true,kind:'tcp'});
- assert.equal(lines(String.raw`sendto(5<UDP:[1]>, "\253\1\1\0\0\1\0\0\0\0\0\0\6claude\2ai\0\0\1\0\1", 27, MSG_NOSIGNAL, NULL, 0) = 27`)[0].name,'claude.ai');
+ assert.deepEqual(lines('connect(3<TCP:[1]>, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("1.2.3.4")}, 16) = -1 EINPROGRESS (Operation now in progress)')[0],{type:'address',pid:0,to:'1.2.3.4',port:443,ok:true,ino:'1',kind:'tcp'});
+ assert.equal(lines(String.raw`sendto(5<UDP:[1]>, "\253\1\1\0\0\1\0\0\0\0\0\0\6claude\2ai\0\0\1\0\1", 27, MSG_NOSIGNAL, NULL, 0) = 27`).find(e=>e.type==='name').name,'claude.ai');
  assert.equal(lines(String.raw`sendto(9<UNIX>, "{\"method\":\"io.systemd.Resolve.ResolveHostname\",\"parameters\":{\"name\":\"api.x.com\",\"flags\":0}}\0", 90, 0, NULL, 0) = 90`)[0].name,'api.x.com');
  assert.equal(lines(String.raw`sendto(5<TCP>, "\27\3\3\0\0\1\0\0private text", 22, 0, NULL, 0) = 22`).length,0)});
 test('reads numeric addresses',()=>{assert.equal(ip('0100007F'),'127.0.0.1');assert.equal(ip('0000000000000000FFFF000001020304'),'4.3.2.1');assert.equal(ip('B80D0120000000000000000001000000'),'2001:db8::1')});
