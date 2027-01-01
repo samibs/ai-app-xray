@@ -6,5 +6,21 @@ ChatGPT for Linux: 26.1218.102019 is the newest. 1 version to examine.
   26.1218.102019: No hidden check found, 6 principles need checking. Read again with the improved program.
 ChatGPT for Mac: 26.1218.102019 is the newest. 1 version to examine.
   26.1218.102019: No hidden check found, 6 principles need checking. Read again with the improved program.
+Claude Code for Linux: 2.1.358 is the newest. 3 versions to examine.
+  2.1.356: No hidden check found, 2 principles need checking. First version seen.
+  2.1.357: No hidden check found, 2 principles need checking. Nothing new that matters.
+  2.1.358: No hidden check found, 2 principles need checking. Nothing new that matters.
+Claude Code for Windows: 2.1.358 is the newest. 3 versions to examine.
+  2.1.356: No hidden check found, 2 principles need checking. First version seen.
+  2.1.357: No hidden check found, 2 principles need checking. Nothing new that matters.
+  2.1.358: No hidden check found, 2 principles need checking. Nothing new that matters.
+Codex command line for Linux: 0.180.0 is the newest. 3 versions to examine.
+  0.178.0: No hidden check found, 1 principle needs checking. First version seen.
+  0.179.0: No hidden check found, 1 principle needs checking. Nothing new that matters.
+  0.180.0: No hidden check found, 1 principle needs checking. Nothing new that matters.
+Codex command line for Windows: 0.180.0 is the newest. 3 versions to examine.
+  0.178.0: No hidden check found, 1 principle needs checking. First version seen.
+  0.179.0: No hidden check found, 1 principle needs checking. Nothing new that matters.
+  0.180.0: No hidden check found, 1 principle needs checking. Nothing new that matters.
 
-4 examined. The list is in /home/runner/work/ai-app-xray/ai-app-xray/history/README.md
+16 examined. The list is in /home/runner/work/ai-app-xray/ai-app-xray/history/README.md

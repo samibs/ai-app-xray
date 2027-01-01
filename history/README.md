@@ -44,3 +44,35 @@ When it was started without signing in:
 | 26.1218.51550 | 2026-12-31 | No hidden check found, 6 principles need checking | Nothing new that matters | 0 | 1 |
 | 26.1218.42203 | 2026-12-31 | No hidden check found, 6 principles need checking | First version seen |  |  |
 
+## Claude Code for Linux
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 2.1.358 | 2027-01-01 | No hidden check found, 2 principles need checking | Nothing new that matters | 0 | 0 |
+| 2.1.357 | 2027-01-01 | No hidden check found, 2 principles need checking | Nothing new that matters | 0 | 0 |
+| 2.1.356 | 2027-01-01 | No hidden check found, 2 principles need checking | First version seen |  |  |
+
+## Claude Code for Windows
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 2.1.358 | 2027-01-01 | No hidden check found, 2 principles need checking | Nothing new that matters | 0 | 0 |
+| 2.1.357 | 2027-01-01 | No hidden check found, 2 principles need checking | Nothing new that matters | 0 | 0 |
+| 2.1.356 | 2027-01-01 | No hidden check found, 2 principles need checking | First version seen |  |  |
+
+## Codex command line for Linux
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 0.180.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
+| 0.179.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
+| 0.178.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | First version seen |  |  |
+
+## Codex command line for Windows
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 0.180.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
+| 0.179.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
+| 0.178.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | First version seen |  |  |
+
