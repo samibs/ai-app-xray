@@ -19,7 +19,7 @@ import {VERSION} from './version.js';
 import {code,list,load,many,overview} from './watch.js';
 
 // goes up when recordings are made or judged in another way, so that the newest versions are recorded again
-const RECORDER=7;
+const RECORDER=8;
 const linux=channels=>channels.filter(c=>c.kind==='apt'),at=(home,c)=>path.join(home,'recordings',c.id);
 // the newest version of each app that has not been started yet. A failed start is tried again only after an improvement of this program
 export async function pending(home,channels=CHANNELS){const out=[];for(const c of linux(channels)){const v=(await load(path.join(home,'versions',c.id))).at(-1)?.pkg.version;if(!v)continue;const old=(await load(at(home,c))).find(x=>x.pkg.version===v);if(!old||old.recorder!==RECORDER||(old.failed&&old.by!==VERSION))out.push(c.id+'@'+v)}return out}

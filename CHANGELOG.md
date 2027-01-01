@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.6.1
+
+- Recognises every kind of fixed value in the script.
+
 ## 8.6.0
 
 - Explains every field that Sift receives in plain language, sorted by subject. The meaning is read from Sift's own script in the app's cache, so it stays right when the script changes. A field that the script does not explain is shown as unexplained.

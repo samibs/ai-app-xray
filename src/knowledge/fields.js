@@ -11,7 +11,7 @@ const WORDS={
  tamperedLanguage:['alter','language looks altered'],tamperedResolution:['alter','screen size looks altered'],tamperedOS:['alter','operating system looks altered'],tamperedBrowser:['alter','browser looks altered'],adBlock:['alter','advertising blocker'],isPrivate:['alter','private window'],browserName:['alter','real browser behind the description'],webdriver:['alter','controlled by a program'],
  beaconKey:['tech','the supplier’s customer key at Sift'],time:['tech','time'],random:['tech','a random number for each request'],version:['tech','version of the script'],priority:['tech','priority'],duration:['tech','time the collection took'],fixed:['tech','a fixed value']};
 // two values are prepared a few lines earlier in the script, and the end mark is added last
-const AHEAD={fph:'plugins',fsw:'screenResolution'},PAIR=/([A-Za-z]{1,5}):(?:([\w$]+\()?[\w$]+\.(\w+?)_?(?:\.value(?:\[\d\]|\.\w+)*)?\)?|("0")|([\w$]))(?=[,}])/g;
+const AHEAD={fph:'plugins',fsw:'screenResolution'},PAIR=/([A-Za-z]{1,5}):(?:([\w$]+\()?[\w$]+\.(\w+?)_?(?:\.value(?:\[\d\]|\.\w+)*)?\)?|("[^"]{0,40}"|'[^']{0,40}'|![01]|\d+)|([\w$]))(?=[,}])/g;
 export const isSift=t=>t.includes('beaconKey_')&&t.includes('_trackPageview');
 export function decode(script){const out={};if(!isSift(script))return out;
  for(const start of[/\{\s*bk:/,/\{\s*fph:/]){const at=script.search(start);if(at<0)continue;const part=script.slice(at,at+2500),end=part.search(/,pfe:|\}/);
