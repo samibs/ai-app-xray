@@ -30,7 +30,7 @@ function anonymous(r,x){const tidy=x&&{...x,signs:x.signs.map(s=>({...s,examples
 
 export function content(r,change,recording=null,about={}){
  // the names of the fields say nothing about the reader, so the public edition keeps them
- const sent=(r.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>({service:s.service,address:s.address,script:!!Object.keys(s.means||{}).length,...explain(s.names,s.means)}));
+ const sent=(r.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>({service:s.service,address:s.address,script:!!Object.keys(s.means||{}).length,starts:s.starts||[],...explain(s.names,s.means)}));
  let rec=clean(recording);if(about.public)[r,rec]=anonymous(r,rec);
  if(rec&&!about.public)rec.flow=traffic(rec);const app=appOf(r),signs=rec?.signs||[],same=id=>id.replace(/^claudecode:/,'claude:').replace(/^codex:/,'chatgpt:'),by=id=>signs.filter(s=>s.proves.includes(id)||s.proves.includes(same(id)));
  const make=(id,x)=>{const[prove,clear]=proof(id),[matter,action,owner]=advice(id==='activity'&&words(r,id)[0].includes('idle')?'idle':id),seen=by(id);return{id,...x,ev:readable(x.ev),prove,clear,matter,action,owner,seen,...place(r,id)}};

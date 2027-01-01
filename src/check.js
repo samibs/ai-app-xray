@@ -10,6 +10,7 @@ import {later} from './later.js';
 import {footprints} from './footprints.js';
 import {follow,outside} from './outside.js';
 import {decode} from './knowledge/fields.js';
+import {starters} from './knowledge/starter.js';
 import {byHost,KNOWN,OWNERS} from './knowledge/outside.js';
 export {VERSION};
 
@@ -26,13 +27,13 @@ export async function check(target,{app,progress=()=>{},traces=true,online=false
  const engine=()=>makeEngine(APPS.flatMap(a=>a.checks.map(c=>[a.id+':'+c[0],c[1],c[2]])));
  const started=Date.now(),r=await engine()(inputs,progress),scripts=r.scripts;delete r.scripts;
  r.closed.push(...unread);
- let means={};
+ let means={},starts=[];
  const seen=known({...r,source:name});
  Object.assign(r,{id:started,took:Date.now()-started,by:VERSION,source:name,folder:root,computer:process.platform,app:seen||app||'other',sure:!!seen});
  if(appOf(r).cli){const words=r.found.filter(f=>NEEDS_CODE.includes(f.id));r.found=r.found.filter(f=>!words.includes(f));r.textOnly=words.map(f=>f.id);r.closed.push({path:r.sha?.[0]?.[0]||name,why:'It is a compiled program. Its texts were read, but its code is not readable, so what the program does with them was not judged.'});
   r.pkg={...r.pkg,name:appOf(r).name,version:/^\d+(?:\.\d+)+/.exec(r.pkg?.version||name)?.[0]||''}}
  // code the app fetched after installation, as far as its cache still holds it
- if(traces&&OWNERS[r.app]){const l=await later(r.app,scripts,dirs),x=(means=await meanings(l.inputs),l.inputs.length)?await engine()(l.inputs,progress):null;r.later={looked:l.looked,scripts:l.scripts,same:l.same,read:l.inputs.length,unread:l.unread,why:l.why,found:[]};
+ if(traces&&OWNERS[r.app]){const l=await later(r.app,scripts,dirs),x=(means=await meanings(l.inputs),starts=await starters(l.inputs),l.inputs.length)?await engine()(l.inputs,progress):null;r.later={looked:l.looked,scripts:l.scripts,same:l.same,read:l.inputs.length,unread:l.unread,why:l.why,found:[]};
   if(x){for(const f of x.found.filter(f=>LATER.includes(f.id))){const o=r.found.find(y=>y.id===f.id);r.later.found.push({id:f.id,only:!o,ev:f.ev});if(o){o.n+=f.n;o.files+=f.files;o.ev.push(...f.ev)}else r.found.push(f)}
    for(const[k,c]of Object.entries(x.checks)){if(!k.startsWith(r.app+':'))continue;const o=r.checks[k];r.later.found.push({id:k,only:!o,ev:c.ev});if(o){o.n+=c.n;o.files+=c.files;o.ev.push(...c.ev)}else r.checks[k]=c}
    for(const s of x.settings)if(!r.settings.some(y=>y.address===s.address))r.settings.push(s)}}
@@ -41,6 +42,6 @@ export async function check(target,{app,progress=()=>{},traces=true,online=false
  r.dns=online||ask?await follow(to,ask):null;r.outside=outside(r.settings,own,r.dns);
  for(const[id,level,test]of[['cloaked',3,x=>x.sure>1],['cloak',2,x=>x.sure===1]]){const a=r.outside.filter(test);if(a.length)r.found.push({id,level,n:a.length,files:a.length,ev:a.map(x=>({path:x.path||'Internet addresses named in the app',text:x.address+(x.leads?' leads to '+x.leads:'')+' ('+x.service+')'+(x.setting?', set as '+x.setting:''),eng:false}))})}
  r.found.sort((a,b)=>b.level-a.level||b.files-a.files);
- if(traces&&OWNERS[r.app]){r.cache=await study(r.app,dirs);for(const s of r.cache.services)if(s.service==='Sift')s.means=means;r.prints=await footprints(r.app,{dirs})}
+ if(traces&&OWNERS[r.app]){r.cache=await study(r.app,dirs);for(const s of r.cache.services)if(s.service==='Sift'){s.means=means;s.starts=starts}r.prints=await footprints(r.app,{dirs})}
  if(traces&&appOf(r).trace)r.traces=await umberTraces();
  return r}

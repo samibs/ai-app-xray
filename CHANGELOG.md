@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.8.0
+
+- Reads the supplier's own script that starts Sift, as far as the app's cache holds it: what it hides in page addresses, whether it has a rule for chat titles, whether it passes the account number, and whether the supplier's staff are exempt. Only these facts are kept, not the code.
+- Public record: two more findings by an independent tester, with what could and could not be confirmed.
+
 ## 8.7.2
 
 - Public record: Anthropic admitted that it sent chat titles and page addresses to Sift by mistake. The questions that its notice leaves open are listed.
