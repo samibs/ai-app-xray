@@ -1,0 +1,46 @@
+# Versions examined
+
+Made by the watcher after every run. Newest first. “New” counts what no earlier version in this record had.
+
+A program makes these results. Nobody has checked them, unless an issue about the version carries the label “confirmed”.
+
+## Claude for Linux
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 20.12914.0 | 2027-01-01 | Concerns found on 1 of 12 principles | Nothing new that matters | 7 | 21 |
+| 20.10192.1 | 2026-12-31 | Concerns found on 1 of 12 principles | Nothing new that matters | 0 | 1 |
+| 20.10192.0 | 2026-12-31 | Concerns found on 1 of 12 principles | First version seen |  |  |
+
+When it was started without signing in:
+
+| Version | Recorded | Addresses | Other companies | What it did |
+|---|---|---:|---|---|
+| 20.12914.0 | 2027-01-01 | 11 | `*.w.hcaptcha.com`, `api.hcaptcha.com`, `js.hcaptcha.com`, `newassets.hcaptcha.com`, `s-cdn.anthropic.com`, which leads to Sift | Contacted an outside fraud-check company. Opened the terminal’s shell and read its settings. Refused to start when asked to log its own network traffic |
+
+## Claude for Mac
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 20.12914.0 | 2027-01-01 | Concerns found on 1 of 12 principles | First version seen |  |  |
+
+## ChatGPT for Linux
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 26.1218.102019 | 2027-01-01 | No hidden check found, 6 principles need checking | First version seen |  |  |
+
+When it was started without signing in:
+
+| Version | Recorded | Addresses | Other companies | What it did |
+|---|---|---:|---|---|
+| 26.1218.102019 | 2027-01-01 | 14 | `github.com`, `ip-10-0-139-165.us-west-2.compute.internal` | Sent usage or error records. Looked at other running programs. Opened the terminal’s shell and read its settings. Read the make and model of the computer |
+
+## ChatGPT for Mac
+
+| Version | Examined | Result | Compared with the version before | New parts | New switches |
+|---|---|---|---|---:|---:|
+| 26.1218.102019 | 2027-01-01 | No hidden check found, 6 principles need checking | Nothing new that matters | 0 | 0 |
+| 26.1218.51550 | 2026-12-31 | No hidden check found, 6 principles need checking | Nothing new that matters | 0 | 1 |
+| 26.1218.42203 | 2026-12-31 | No hidden check found, 6 principles need checking | First version seen |  |  |
+
