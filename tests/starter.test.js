@@ -1,7 +1,7 @@
 // the supplier's own script that starts an outside service
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {starter,starters,tells} from '../src/knowledge/starter.js';
+import {dated,starter,starters,tells} from '../src/knowledge/starter.js';
 import {content} from '../src/report/content.js';
 import {html} from '../src/report/html.js';
 import {look} from './helpers.js';
@@ -10,3 +10,5 @@ test('reads what the starting script hides and for whom it runs',()=>{const s=st
 test('a staff check far away in a large file is not taken for a rule about Sift',()=>{const far='f(e.endsWith("@anthropic.com"));'+' '.repeat(9000);assert.equal(starter(far+S).staff,false);assert.equal(starter('if(e.endsWith("@anthropic.com"))return;'+S).staff,true);assert.equal(starter('if(r.titleCarriesUserContent)return;'+S).title,true)});
 test('the report shows it without any code',async()=>{const list=await starters([{path:'Downloaded later/x.example/sift-1.js',blob:new Blob([S])},{path:'b.js',blob:new Blob(['1'])}]);assert.equal(list.length,1);const r=await look({'main.js':'let a=1'});r.app='claude';r.outside=[];r.cache={looked:true,files:1,others:[],services:[{service:'Sift',address:'s-cdn.anthropic.com',requests:1,scripts:1,first:1,last:1,titles:0,chats:0,accounts:0,fields:6,names:['a','b','c','d','e','f'],means:{a:'title'},starts:list}]};
  for(const o of[{},{public:true}]){const page=html(content(r,null,null,o));assert.match(page,/How the supplier starts Sift/);assert.match(page,/sift-1\.js/);assert.doesNotMatch(page,/_setTrackerUrl|hipaa/)}});
+test('scripts that say the same are one entry with its days',async()=>{const f=(p,at,t=S)=>({path:p,at,blob:new Blob([t])}),d=x=>Date.parse(x);let l=await starters([f('a.js',d('2026-12-12')),f('c.js',d('2026-12-30'),'if(r.titleCarriesUserContent)return;'+S)]);l=await starters([f('b.js',d('2026-12-20'))],l);assert.deepEqual(l.map(x=>[x.path,x.n,x.title]),[['c.js',1,true],['b.js',2,false]]);assert.match(dated(l[1]),/2 versions of it were found, downloaded between 12 December 2026 and 20 December 2026/);
+ const r=await look({'main.js':'let a=1'});r.app='claude';r.outside=[];r.cache={looked:true,files:1,others:[],services:[{service:'Sift',address:'s-cdn.anthropic.com',requests:1,scripts:1,first:1,last:1,titles:0,chats:0,accounts:0,fields:6,names:['a','b','c','d','e','f'],means:{},starts:l}]};assert.match(html(content(r,null,null,{})),/How the supplier starts Sift/,'also without Sift’s own script')});

@@ -33,10 +33,12 @@ export async function check(target,{app,progress=()=>{},traces=true,online=false
  if(appOf(r).cli){const words=r.found.filter(f=>NEEDS_CODE.includes(f.id));r.found=r.found.filter(f=>!words.includes(f));r.textOnly=words.map(f=>f.id);r.closed.push({path:r.sha?.[0]?.[0]||name,why:'It is a compiled program. Its texts were read, but its code is not readable, so what the program does with them was not judged.'});
   r.pkg={...r.pkg,name:appOf(r).name,version:/^\d+(?:\.\d+)+/.exec(r.pkg?.version||name)?.[0]||''}}
  // code the app fetched after installation, as far as its cache still holds it
- if(traces&&OWNERS[r.app]){const l=await later(r.app,scripts,dirs),x=(means=await meanings(l.inputs),starts=await starters(l.inputs),l.inputs.length)?await engine()(l.inputs,progress):null;r.later={looked:l.looked,scripts:l.scripts,same:l.same,read:l.inputs.length,unread:l.unread,why:l.why,found:[]};
-  if(x){for(const f of x.found.filter(f=>LATER.includes(f.id))){const o=r.found.find(y=>y.id===f.id);r.later.found.push({id:f.id,only:!o,ev:f.ev});if(o){o.n+=f.n;o.files+=f.files;o.ev.push(...f.ev)}else r.found.push(f)}
-   for(const[k,c]of Object.entries(x.checks)){if(!k.startsWith(r.app+':'))continue;const o=r.checks[k];r.later.found.push({id:k,only:!o,ev:c.ev});if(o){o.n+=c.n;o.files+=c.files;o.ev.push(...c.ev)}else r.checks[k]=c}
-   for(const s of x.settings)if(!r.settings.some(y=>y.address===s.address))r.settings.push(s)}}
+ if(traces&&OWNERS[r.app]){const found=[],note=(id,o,f)=>{const old=found.find(x=>x.id===id),ev=f.ev.slice(0,Math.max(0,400-(old?.ev.length||0)));if(old)old.ev.push(...ev);else found.push({id,only:!o,ev:[...ev]});if(o){o.n+=f.n;o.files+=f.files;o.ev.push(...ev)}return o};
+  const l=await later(r.app,scripts,dirs,async inputs=>{if(!Object.keys(means).length)means=await meanings(inputs);starts=await starters(inputs,starts);const x=await engine()(inputs,progress);
+   for(const f of x.found.filter(f=>LATER.includes(f.id)))if(!note(f.id,r.found.find(y=>y.id===f.id),f))r.found.push(f);
+   for(const[k,c]of Object.entries(x.checks))if(k.startsWith(r.app+':')&&!note(k,r.checks[k],c))r.checks[k]=c;
+   for(const s of x.settings)if(!r.settings.some(y=>y.address===s.address))r.settings.push(s)});
+  r.later={looked:l.looked,scripts:l.scripts,same:l.same,read:l.read,unread:l.unread,why:l.why,found}}
  // who answers at the addresses that carry the supplier’s name
  const own=(r.named||[]).filter(h=>OWNERS[r.app]?.test(h)).sort(),to=[...new Set([...own,...r.settings.filter(s=>s.under).map(s=>s.address)])].filter(h=>!/staging|example|localhost/.test(h)).slice(0,160);delete r.named;
  r.dns=online||ask?await follow(to,ask):null;r.outside=outside(r.settings,own,r.dns);

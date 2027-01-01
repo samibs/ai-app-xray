@@ -11,7 +11,7 @@ import {verdict} from './cache.js';
 import {KNOWN,OWNERS} from './knowledge/outside.js';
 import {T} from './knowledge/texts.js';
 import {explain,spoken} from './knowledge/fields.js';
-import {tells} from './knowledge/starter.js';
+import {dated,tells} from './knowledge/starter.js';
 import {clock,nameAddresses,record} from './record/index.js';
 import {CHANNELS,download,open,order,versions} from './releases.js';
 import {write} from './report/index.js';
@@ -58,7 +58,7 @@ export function startLetter(c,x,n){const title=n.level==='alarm'?'look at this n
   list('What it did'+word,a.signs,s=>`${s.title}${s.examples?.length?': '+code(s.examples[0]):''}. ${s.reason}`),list('Addresses of other companies'+word,other,named),list('Addresses of the supplier and of Google’s browser services'+word,mine,code,40),list('Other programs it started'+word,a.programs,code),
   list('Found in the code it downloaded after starting'+word,a.later,f=>f.title+(f.only?'. This is not in the installed files':'')),
   x.failed?'':x.later?.looked?`\n${many(x.later.read,'downloaded script was','downloaded scripts were')} examined${x.later.unread?`, and ${x.later.unread} could not be read`:''}.`:'\nIts cache was not found, so downloaded code could not be examined.',x.failed||!x.cache?.looked?'':'Tracking and fraud-check companies: '+verdict(x.cache),...(x.failed?[]:(x.cache?.services||[]).filter(s=>s.names?.length>5).map(s=>`\n**Names of the fields sent to ${s.service}** (the values are not kept)\n\n${(e=>e.groups.map(g=>`- ${g.title}: ${spoken(g)}`).join('\n')+(e.unknown.length?`\n- ${s.means&&Object.keys(s.means).length?'Not explained by its script':'Not explained, because its script was not in the cache'}: ${e.unknown.map(code).join(', ')}`:''))(explain(s.names,s.means))}\n`)),
-  ...(x.cache?.services||[]).flatMap(s=>s.starts||[]).map(y=>`\n**How the supplier starts it**\n\nScript ${code(y.path.split('/').pop())}. ${tells(y).join(' ')}\n`),...(x.prints||[]).map(p=>`${p.name}: ${p.text}`),
+  ...(x.cache?.services||[]).flatMap(s=>s.starts||[]).map(y=>`\n**How the supplier starts it**\n\nScript ${code(y.path.split('/').pop())}. ${y.n?dated(y)+' ':''}${tells(y).join(' ')}\n`),...(x.prints||[]).map(p=>`${p.name}: ${p.text}`),
   '','This shows only the first minutes before signing in. A function that waits for an account, for a date or for a signal from the supplier stays invisible here.',`Recorded ${new Date(x.id).toISOString().slice(0,16).replace('T',' ')} UTC with AI App X-ray ${x.by}.`].join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
 
 // Takes the results of the other computer. It ran a program that is not trusted, so only what was expected is accepted.

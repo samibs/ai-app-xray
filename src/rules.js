@@ -6,7 +6,8 @@ export const known=r=>{const n=r.pkg?.name||'';const p=[r.source,...r.map.slice(
 export const appOf=r=>APPS.find(a=>a.id===r.app)||APPS.find(a=>a.id==='other');
 export const size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0)+' MB';
 export const when=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-export const label=r=>r.pkg?r.pkg.name+(r.pkg.version?' '+r.pkg.version:''):r.source;
+// the package of the ChatGPT desktop app calls itself “Codex”, which is also the name of OpenAI’s command line
+export const label=r=>r.pkg?(r.app==='chatgpt'&&r.pkg.name==='Codex'?'ChatGPT':r.pkg.name)+(r.pkg.version?' '+r.pkg.version:''):r.source;
 export const has=(r,...ids)=>ids.filter(i=>r.found.some(f=>f.id===i&&!f.engine));
 export const HIDE=['locked','misname','blob','section'];
 // the shape of a hidden check, whatever it is called: something sealed, plus the means to open and run it

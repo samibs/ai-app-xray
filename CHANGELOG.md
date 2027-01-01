@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.8.2
+
+- Reads all downloaded scripts in the cache, in portions. Before, a well-used app had more than half of them skipped.
+- Shows on which days page titles went to an outside company, and how many requests came after the last one.
+- Shows the scripts that start Sift with the days on which they were downloaded, also when Sift’s own script is no longer in the cache.
+- Names the ChatGPT desktop app “ChatGPT”. Its package calls itself “Codex”, like the command line.
+- An outside company with several addresses is counted once.
+
 ## 8.8.1
 
 - Says more carefully what a rule near the start of Sift does and does not show.
