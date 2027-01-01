@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.8.1
+
+- Says more carefully what a rule near the start of Sift does and does not show.
+
 ## 8.8.0
 
 - Reads the supplier's own script that starts Sift, as far as the app's cache holds it: what it hides in page addresses, whether it has a rule for chat titles, whether it passes the account number, and whether the supplier's staff are exempt. Only these facts are kept, not the code.
