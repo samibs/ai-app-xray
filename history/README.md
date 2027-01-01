@@ -52,6 +52,12 @@ When it was started without signing in:
 | 2.1.357 | 2027-01-01 | No hidden check found, 2 principles need checking | Nothing new that matters | 0 | 0 |
 | 2.1.356 | 2027-01-01 | No hidden check found, 2 principles need checking | First version seen |  |  |
 
+When it was started without signing in:
+
+| Version | Recorded | Addresses | Other companies | What it did |
+|---|---|---:|---|---|
+| 2.1.358 | 2027-01-01 | 3 | `raw.githubusercontent.com` | Read an ID that is unique to this computer |
+
 ## Claude Code for Windows
 
 | Version | Examined | Result | Compared with the version before | New parts | New switches |
@@ -67,6 +73,12 @@ When it was started without signing in:
 | 0.180.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
 | 0.179.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | Nothing new that matters | 0 | 0 |
 | 0.178.0 | 2027-01-01 | No hidden check found, 1 principle needs checking | First version seen |  |  |
+
+When it was started without signing in:
+
+| Version | Recorded | Addresses | Other companies | What it did |
+|---|---|---:|---|---|
+| 0.180.0 | 2027-01-01 | 5 | `api.github.com`, `github.com`, `ip-10-0-134-250.us-west-2.compute.internal`, `raw.githubusercontent.com` | Nothing on the watch list |
 
 ## Codex command line for Windows
 
