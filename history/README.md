@@ -28,6 +28,7 @@ When it was started without signing in:
 
 | Version | Examined | Result | Compared with the version before | New parts | New switches |
 |---|---|---|---|---:|---:|
+| 26.1218.151242 | 2027-01-01 | No hidden check found, 5 principles need checking | Nothing new that matters | 0 | 0 |
 | 26.1218.102019 | 2027-01-01 | No hidden check found, 6 principles need checking | First version seen |  |  |
 
 When it was started without signing in:
@@ -40,6 +41,7 @@ When it was started without signing in:
 
 | Version | Examined | Result | Compared with the version before | New parts | New switches |
 |---|---|---|---|---:|---:|
+| 26.1218.151242 | 2027-01-01 | No hidden check found, 5 principles need checking | Nothing new that matters | 0 | 0 |
 | 26.1218.102019 | 2027-01-01 | No hidden check found, 6 principles need checking | Nothing new that matters | 0 | 0 |
 | 26.1218.51550 | 2026-12-31 | No hidden check found, 6 principles need checking | Nothing new that matters | 0 | 1 |
 | 26.1218.42203 | 2026-12-31 | No hidden check found, 6 principles need checking | First version seen |  |  |
