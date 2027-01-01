@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.7.2
+
+- Public record: Anthropic admitted that it sent chat titles and page addresses to Sift by mistake. The questions that its notice leaves open are listed.
+
 ## 8.7.1
 
 - No issue is opened when a new version brings nothing that matters.

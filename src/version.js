@@ -1,2 +1,2 @@
 // The version of the program.
-export const VERSION='8.7.1';
+export const VERSION='8.7.2';
