@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.6.2
+
+- Public record: OpenAI confirmed that ChatGPT sent code changes against the privacy setting, and switched it off.
+- Public record: the swear-word check in Claude Code, with what we could and could not confirm in the official file.
+
 ## 8.6.1
 
 - Recognises every kind of fixed value in the script.

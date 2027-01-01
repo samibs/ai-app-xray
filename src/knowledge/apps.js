@@ -27,7 +27,7 @@ export const APPS=[
  mac:['Open Terminal, paste this, and press Enter. It makes a copy called chatgpt-resources in your home folder.','ditto /Applications/ChatGPT.app/Contents/Resources ~/chatgpt-resources'],
  versions:{},
  checks:[
-  ['diffs',3,/codex_turn_diff_event/g,"send('codex_turn_diff_event')",'Can send the user’s code changes to OpenAI','A report of 31 December 2026 says that ChatGPT for Mac sent the text of changed files, up to 1 MB at a time, to OpenAI after each task, even with training and usage records switched off.'],
+  ['diffs',3,/codex_turn_diff_event/g,"send('codex_turn_diff_event')",'Can send the user’s code changes to OpenAI','OpenAI confirmed on 31 December 2026 that a bug sent changed files to its servers after each task since June, even with usage records switched off. It says the function is now switched off on its side. The code for it is still in this version.'],
   ['diffcopies',2,/turn-diff-snapshots/g,"open('turn-diff-snapshots')",'Keeps copies of the user’s changed files','It stores snapshots of changed files in a hidden folder (.codex/turn-diff-snapshots) for up to seven days.'],
  ['history',3,/skysight|computer-history/gi,"open('skysight')",'Records clicks and typing (“Computer History”)','Turns clicks, typed text and app switches from the apps the user allows into memories. OpenAI announced it, and it is off until the user turns it on. It is reported for Mac only. Check Settings, Integrations, Computer history.'],
  ['chronicle',3,/codex_chronicle|chronicle-settings/g,"run('codex_chronicle')",'Records the screen to build memories (“Chronicle”)','An earlier preview that took regular screen captures. OpenAI described it as optional. Its code can remain in the app after the feature is retired.'],
