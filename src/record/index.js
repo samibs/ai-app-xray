@@ -37,7 +37,7 @@ export async function record(app,{minutes=10,every=200,say=()=>{},progress=()=>{
   else if(e.type==='name')note(asked,e.name,()=>({}));
   else if(e.type==='program')program(e.exe,e.args);
   else if(e.type==='address'){address(e.to,e.port,e.kind);if(e.ino)connection(e.ino,e.to,e.port,e.kind)}
-  else if(e.type==='sent'){const n=nets.get(e.ino);if(n){n.own+=e.bytes;n.sent=Math.max(n.sent,n.own);if(e.wanted&&!n.name)n.name=e.wanted}}});
+  else if(e.type==='sent'){const n=nets.get(e.ino);if(n){n.own+=e.bytes;if(e.bytes<100)n.small=(n.small||0)+e.bytes;n.sent=Math.max(n.sent,n.own);if(e.wanted&&!n.name)n.name=e.wanted}}});
 
  async function start(traced,log){said='';
   const flags=[...(log?['--log-net-log='+logFile]:[]),...args],e={...env};delete e.ELECTRON_RUN_AS_NODE;

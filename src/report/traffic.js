@@ -13,7 +13,7 @@ const ORDER={watch:0,named:1,unknown:2,other:3,supplier:4};
 export function traffic(x,open=false){if(!Array.isArray(x?.flows)||!x.measured)return null;const rows=new Map,num=v=>Number.isFinite(v)&&v>0?v:0;let apart=0;
  for(const f of x.flows){if(f.place!=='internet'||f.port===53)continue;const all=[...new Set((f.names||[]).map(short))],name=(f.names||[])[0]||'',several=!f.sure&&all.length>1?all.slice(0,3).join(' or '):'',c=company(x.app,name,f.to,x.leads);
   // a public report names only the supplier and companies that are well known, never the reader’s own servers
-  if(open&&(f.port===22||c.kind==='named'||(c.kind==='unknown'&&c.who==='Not known'))){apart++;continue}
+  if(open&&(f.port===22||c.kind==='named'||(c.kind==='unknown'&&c.who==='Not known'))){if(f.sent||f.received)apart++;continue}
   const k=(several||short(name)||c.who+f.to)+c.who,o=rows.get(k)||{address:several||short(name)||(open?'Address without a name':f.to),...c,sent:0,received:0,times:0,first:f.first,counted:0,uncounted:0};
   o.sent+=num(f.sent);o.received+=num(f.received);o.times+=num(f.times);o.first=Math.min(o.first,f.first);if(f.counted===false)o.uncounted++;else o.counted++;rows.set(k,o)}
  const all=[...rows.values()].sort((a,b)=>ORDER[a.kind]-ORDER[b.kind]||b.sent-a.sent),used=all.filter(r=>r.sent||r.received),by=new Map;

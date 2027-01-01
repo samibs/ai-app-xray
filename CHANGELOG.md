@@ -1,8 +1,8 @@
 # Changelog
 
-## 8.5.1
+## 8.5.2
 
-- Quick connections (QUIC) are marked: what they received is “not measured” instead of zero, and the report says that their sent amount also counts receipts for downloads.
+- Quick connections (QUIC) are marked: what they received is “not measured” instead of zero, and the small messages that confirm a download are not counted as data sent.
 - An address is named only when it is certain. Otherwise all the candidates are shown.
 
 ## 8.5.0
