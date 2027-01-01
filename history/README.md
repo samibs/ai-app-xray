@@ -34,7 +34,7 @@ When it was started without signing in:
 
 | Version | Recorded | Addresses | Other companies | What it did |
 |---|---|---:|---|---|
-| 26.1218.102019 | 2027-01-01 | 14 | `github.com`, `ip-10-0-139-165.us-west-2.compute.internal` | Sent usage or error records. Looked at other running programs. Opened the terminal’s shell and read its settings. Read the make and model of the computer |
+| 26.1218.102019 | 2027-01-01 | 12 | `github.com` | Sent usage or error records. Looked at other running programs. Opened the terminal’s shell and read its settings. Read the make and model of the computer |
 
 ## ChatGPT for Mac
 
