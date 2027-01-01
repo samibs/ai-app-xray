@@ -2,7 +2,8 @@
 name: Watch new versions of Claude, ChatGPT, Claude Code and Codex
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    # GitHub can delay or skip a planned run, so it is planned every hour
+    - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
       back:

@@ -51,7 +51,7 @@ This looks for new versions of Claude and ChatGPT for Linux and Mac at the suppl
 
 It needs `gpg` and `dpkg-deb` (on Arch: `sudo pacman -S dpkg`). The first time, it also learns from up to three earlier versions, or more with `--back 10`.
 
-On GitHub this runs by itself every three hours on a fresh computer that is thrown away afterwards (`.github/workflows/watch.yml`). A letter that needs a person becomes an issue there, marked as not yet checked. The full reports are attached to the run for 90 days.
+On GitHub this is planned every hour on a fresh computer (GitHub can delay or skip a run) that is thrown away afterwards (`.github/workflows/watch.yml`). A letter that needs a person becomes an issue there, marked as not yet checked. The full reports are attached to the run for 90 days.
 
 ### Starting a new version
 
