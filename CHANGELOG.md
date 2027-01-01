@@ -2,6 +2,7 @@
 
 ## 8.8.2
 
+- Adds `hourly.sh`, which starts the watcher on GitHub every hour from a computer that is on.
 - Reads all downloaded scripts in the cache, in portions. Before, a well-used app had more than half of them skipped.
 - Shows on which days page titles went to an outside company, and how many requests came after the last one.
 - Shows the scripts that start Sift with the days on which they were downloaded, also when Sift’s own script is no longer in the cache.

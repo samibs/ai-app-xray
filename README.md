@@ -53,6 +53,14 @@ It needs `gpg` and `dpkg-deb` (on Arch: `sudo pacman -S dpkg`). The first time, 
 
 On GitHub this is planned every hour on a fresh computer (GitHub can delay or skip a run) that is thrown away afterwards (`.github/workflows/watch.yml`). A letter that needs a person becomes an issue there, marked as not yet checked. The full reports are attached to the run for 90 days.
 
+If GitHub skips its planned runs, a Linux computer that is on can start them instead. This needs the program `gh`, signed in with an account that may start runs in the repository. It does nothing when a run started less than 50 minutes ago.
+
+```
+bash hourly.sh on
+bash hourly.sh status
+bash hourly.sh off
+```
+
 ### Starting a new version
 
 GitHub also starts the newest Linux version of each app for three minutes, without signing in, and records what it does (`node xray.js try --disposable`). The work is split over separate computers. The one that starts the app can read this repository but not change it. Another one checks the result and saves it in `history/recordings/`.
